@@ -1,0 +1,3181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoundOBD · 通用 BLE OBD-II 圆屏交互原型</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800&family=Noto+Sans+SC:wght@500;600;700&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070707;
+      --surface: rgba(16, 16, 16, 0.82);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --txt: #f2efe9;
+      --muted: #85827c;
+      --accent: #ff2424;
+      --accent-rgb: 255, 36, 36;
+      --live: #12e865;
+      --live-rgb: 18, 232, 101;
+      --warn: #ff2424;
+      --warn-rgb: 255, 36, 36;
+      --font-num: 'Montserrat', 'Inter', -apple-system, sans-serif;
+      --font-ui: 'Inter', 'Noto Sans SC', -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 68% 58% at 36% 46%, rgba(44, 42, 38, 0.24), transparent 65%),
+        linear-gradient(180deg, #0b0b0b 0%, #050505 100%);
+      color: var(--txt);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 26px 36px 0;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+    .brand-name {
+      margin: 0;
+      font-family: var(--font-num);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--txt);
+    }
+    .brand-sub { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .top-hint { font-size: 12px; color: var(--muted); }
+
+    .studio {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 36px 36px;
+      min-height: calc(100vh - 68px);
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    @media (max-width: 980px) {
+      .topbar { padding: 20px 18px 0; flex-direction: column; gap: 4px; }
+      .studio { grid-template-columns: 1fr; justify-items: center; padding: 16px 14px 36px; gap: 28px; }
+    }
+
+    .hardware-col { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+
+    .hardware-assembly {
+      position: relative;
+      width: 560px;
+      height: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .desk-shadow {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      transform: translate(14px, 34px);
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.92) 48%, rgba(0, 0, 0, 0.45) 70%, transparent 82%);
+      filter: blur(24px);
+      pointer-events: none;
+    }
+
+    .usb-port-shadow {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 56px;
+      border-radius: 6px 0 0 6px;
+      background: linear-gradient(180deg, #1b1e25 0%, #0c0e12 50%, #191c23 100%);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-right: none;
+      box-shadow: -6px 10px 18px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+    }
+    .usb-port-shadow::after {
+      content: "";
+      position: absolute;
+      left: -18px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 14px;
+      border-radius: 4px 0 0 4px;
+      background: linear-gradient(180deg, #272b34 0%, #101217 65%, #1e2129 100%);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14);
+    }
+
+    .chassis-svg { position: absolute; inset: 0; width: 560px; height: 560px; pointer-events: none; }
+
+    .phys-btn {
+      position: absolute;
+      right: 11px;
+      width: 16px;
+      border: none;
+      padding: 0;
+      border-radius: 2px 6px 6px 2px;
+      background: linear-gradient(180deg, #4b5262 0%, #2c313c 18%, #161920 52%, #292e39 84%, #434959 100%);
+      box-shadow:
+        3px 6px 14px rgba(0, 0, 0, 0.7),
+        inset -1px 0 1px rgba(255, 255, 255, 0.25),
+        inset 0 1px 1px rgba(255, 255, 255, 0.3),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.8);
+      cursor: pointer;
+      transition: transform 0.07s ease, filter 0.12s ease;
+    }
+    .phys-btn:hover { filter: brightness(1.18); }
+
+    .phys-pwr { top: 174px; height: 62px; transform-origin: left center; transform: rotate(-13deg); }
+    .phys-pwr:active { transform: rotate(-13deg) translateX(-3px); }
+
+    .phys-boot { top: 326px; height: 50px; transform-origin: left center; transform: rotate(13deg); }
+    .phys-boot:active { transform: rotate(13deg) translateX(-3px); }
+
+    .phys-label {
+      position: absolute;
+      left: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-num);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: rgba(180, 190, 208, 0.45);
+      pointer-events: none;
+    }
+
+    .glass-aperture {
+      position: relative;
+      width: 466px;
+      height: 466px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #000000;
+      box-shadow:
+        0 0 0 12px #050608,
+        0 0 0 13.5px rgba(255, 255, 255, 0.08),
+        inset 0 0 10px rgba(0, 0, 0, 0.9);
+      cursor: grab;
+      z-index: 2;
+      touch-action: none;
+    }
+    .glass-aperture:active { cursor: grabbing; }
+
+    #amoled { width: 466px; height: 466px; display: block; border-radius: 50%; background: #000000; }
+
+    .sapphire-reflection {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.025) 26%, transparent 52%),
+        radial-gradient(circle at 76% 86%, rgba(160, 185, 220, 0.04) 0%, transparent 36%);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.16),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.85),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .mode-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .mode-btn:hover { color: var(--txt); }
+    .mode-btn.active {
+      color: var(--txt);
+      background: rgba(var(--accent-rgb), 0.18);
+      border-color: rgba(var(--accent-rgb), 0.55);
+    }
+
+    .dial-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 580px; }
+
+    .hike-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-pill.on { border-color: rgba(var(--live-rgb), 0.6); background: rgba(var(--live-rgb), 0.15); color: var(--txt); }
+    .btn-pill.danger-on { border-color: rgba(var(--warn-rgb), 0.7); background: rgba(var(--warn-rgb), 0.2); color: var(--txt); }
+
+    .dial-tab {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .dial-tab:hover { color: var(--txt); background: rgba(255, 255, 255, 0.04); }
+    .dial-tab.active { color: var(--txt); background: rgba(255, 255, 255, 0.07); border-color: var(--border-strong); }
+
+    .controls-col { display: flex; flex-direction: column; gap: 16px; max-width: 386px; width: 100%; }
+
+    .watchface-note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .wf-name { font-size: 12.5px; font-weight: 600; color: var(--txt); }
+    .wf-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .wf-next {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--txt);
+      font-size: 11.5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .wf-next:hover { background: rgba(255, 255, 255, 0.1); }
+
+    .sim-card {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .sim-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .sim-title { font-size: 13.5px; font-weight: 600; color: var(--txt); }
+    .sim-live-speed { font-family: var(--font-num); font-size: 11.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .pedals { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+
+    .pedal {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+      color: var(--txt);
+      padding: 15px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.06s, border-color 0.14s, background 0.14s;
+    }
+    .pedal:hover { background: rgba(255, 255, 255, 0.08); }
+    .pedal.pressed, .pedal:active { transform: scale(0.96); }
+    .pedal-gas.pressed, .pedal-gas:active { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.16); }
+    .pedal-brake.pressed, .pedal-brake:active { border-color: var(--warn); background: rgba(var(--warn-rgb), 0.18); }
+    .pedal-shift.ready { border-color: var(--live); background: rgba(var(--live-rgb), 0.16); }
+    .pedal-label { font-size: 13px; font-weight: 600; }
+    .pedal-key { font-family: var(--font-num); font-size: 10.5px; color: var(--muted); }
+
+    .primary-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn-pill {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--txt);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .btn-pill:hover { background: rgba(255, 255, 255, 0.08); }
+    .btn-pill.accent { border-color: rgba(var(--accent-rgb), 0.52); background: rgba(var(--accent-rgb), 0.12); color: var(--txt); }
+    .btn-pill.accent:hover { background: rgba(var(--accent-rgb), 0.22); }
+
+    details.bench-drawer { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 13px 16px; }
+    details.bench-drawer summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.bench-drawer summary::-webkit-details-marker { display: none; }
+    details.bench-drawer summary:hover { color: var(--txt); }
+    details.bench-drawer summary::after { content: "+"; font-family: var(--font-num); font-size: 15px; }
+    details.bench-drawer[open] summary::after { content: "−"; }
+
+    .drawer-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 11px; }
+    .slider-line { display: flex; align-items: center; gap: 10px; }
+    .slider-line label { font-size: 12px; color: var(--muted); min-width: 68px; }
+    .slider-line input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .slider-line span { font-family: var(--font-num); font-size: 11.5px; min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+    .drawer-btns { display: flex; gap: 8px; }
+    .drawer-btns .btn-pill { flex: 1; font-size: 11.5px; padding: 8px; }
+
+    .kbd-footer { font-size: 11.5px; line-height: 1.85; color: var(--muted); padding: 0 4px; }
+    .kbd {
+      display: inline-block;
+      padding: 0 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      font-family: var(--font-num);
+      font-size: 10.5px;
+      color: #cfd6e3;
+      margin: 0 2px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <h1 class="brand-name">ROUNDOBD</h1>
+      <span class="brand-sub">通用 BLE OBD-II · Dieter Rams × Leica · 466×466 AMOLED</span>
+    </div>
+    <span class="top-hint">诊断屏与设置屏支持在圆屏内直接上下滑动 / 滚轮滚动</span>
+  </header>
+
+  <main class="studio">
+    <section class="hardware-col">
+      <div class="hardware-assembly">
+        <div class="desk-shadow"></div>
+        <div class="usb-port-shadow"></div>
+
+        <svg class="chassis-svg" viewBox="0 0 560 560" aria-hidden="true">
+          <defs>
+            <linearGradient id="outerMetal" x1="15%" y1="10%" x2="85%" y2="90%">
+              <stop offset="0%" stop-color="#4e5563" />
+              <stop offset="22%" stop-color="#22262f" />
+              <stop offset="48%" stop-color="#12151b" />
+              <stop offset="76%" stop-color="#2b303b" />
+              <stop offset="100%" stop-color="#171a21" />
+            </linearGradient>
+            <linearGradient id="chamferHighlight" x1="12%" y1="8%" x2="88%" y2="92%">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.42)" />
+              <stop offset="28%" stop-color="rgba(255,255,255,0.06)" />
+              <stop offset="65%" stop-color="rgba(0,0,0,0.6)" />
+              <stop offset="100%" stop-color="rgba(255,255,255,0.2)" />
+            </linearGradient>
+            <radialGradient id="bezelBody" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#282d37" />
+              <stop offset="55%" stop-color="#14171d" />
+              <stop offset="100%" stop-color="#0b0d11" />
+            </radialGradient>
+            <linearGradient id="innerChamfer" x1="20%" y1="15%" x2="80%" y2="85%">
+              <stop offset="0%" stop-color="#050608" />
+              <stop offset="50%" stop-color="#252a34" />
+              <stop offset="100%" stop-color="#090b0f" />
+            </linearGradient>
+          </defs>
+
+          <circle cx="280" cy="280" r="266" fill="url(#outerMetal)" />
+          <circle cx="280" cy="280" r="265" fill="none" stroke="url(#chamferHighlight)" stroke-width="2" />
+          <circle cx="280" cy="280" r="259" fill="url(#bezelBody)" />
+          <circle cx="280" cy="280" r="252" fill="none" stroke="rgba(255,255,255,0.045)" stroke-width="1" />
+          <line x1="280" y1="22" x2="280" y2="30" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-linecap="round" />
+          <line x1="280" y1="530" x2="280" y2="538" stroke="rgba(255,255,255,0.14)" stroke-width="1.5" stroke-linecap="round" />
+          <line x1="22" y1="280" x2="30" y2="280" stroke="rgba(255,255,255,0.14)" stroke-width="1.5" stroke-linecap="round" />
+          <line x1="530" y1="280" x2="538" y2="280" stroke="rgba(255,255,255,0.14)" stroke-width="1.5" stroke-linecap="round" />
+          <circle cx="280" cy="280" r="247" fill="url(#innerChamfer)" />
+        </svg>
+
+        <button class="phys-btn phys-pwr" id="btnPwr" title="PWR 键：秒表页=开始/暂停，其它页=息屏/唤醒">
+          <span class="phys-label">PWR</span>
+        </button>
+        <button class="phys-btn phys-boot" id="btnBoot" title="BOOT 键：快捷切换配色">
+          <span class="phys-label">BOOT</span>
+        </button>
+
+        <div class="glass-aperture" id="touchSurface">
+          <canvas id="amoled" width="466" height="466"></canvas>
+          <div class="sapphire-reflection"></div>
+        </div>
+      </div>
+
+      <div class="mode-switch" role="tablist" aria-label="使用场景切换">
+        <button class="mode-btn active" id="modeCar" role="tab" aria-selected="true">车载 OBD</button>
+        <button class="mode-btn" id="modeHike" role="tab" aria-selected="false">户外徒步</button>
+      </div>
+
+      <nav class="dial-strip" id="screenNav" aria-label="圆屏表盘选择"></nav>
+    </section>
+
+    <aside class="controls-col">
+      <div class="watchface-note" id="wfCard">
+        <div>
+          <div class="wf-name" id="wfName">TYPE / BOLD · 粗体海报</div>
+          <div class="wf-desc" id="wfDesc">无秒针极简静谧排版</div>
+        </div>
+        <button class="wf-next" id="btnNextWf">换表盘</button>
+      </div>
+
+      <div id="carConsole">
+        <div class="sim-card" style="margin-bottom: 16px;">
+          <div class="sim-head">
+            <span class="sim-title">虚拟驾驶控制</span>
+            <span class="sim-live-speed" id="liveBrief">0 km/h · 820 rpm · N</span>
+          </div>
+
+          <div class="pedals">
+            <button class="pedal pedal-gas" id="btnGas">
+              <span class="pedal-label">油门</span>
+              <span class="pedal-key">按住 W</span>
+            </button>
+            <button class="pedal pedal-shift" id="btnShift">
+              <span class="pedal-label">升挡 +</span>
+              <span class="pedal-key">Shift</span>
+            </button>
+            <button class="pedal pedal-brake" id="btnBrake">
+              <span class="pedal-label">刹车</span>
+              <span class="pedal-key">按住 S</span>
+            </button>
+          </div>
+
+          <div class="primary-actions">
+            <button class="btn-pill accent" id="btnStage">进入直线加速</button>
+            <button class="btn-pill" id="btnDemoRun">AI 演示跑一次</button>
+          </div>
+        </div>
+
+        <details class="bench-drawer">
+          <summary>工况与异常模拟（水温 / 过弯 / 故障码）</summary>
+          <div class="drawer-body">
+            <div class="slider-line">
+              <label for="coolantSlider">水温</label>
+              <input id="coolantSlider" type="range" min="72" max="115" value="90" />
+              <span id="coolantVal">90 °C</span>
+            </div>
+            <div class="slider-line">
+              <label for="steerSlider">过弯侧倾</label>
+              <input id="steerSlider" type="range" min="-100" max="100" value="0" />
+              <span id="steerVal">0.00 G</span>
+            </div>
+            <div class="drawer-btns">
+              <button class="btn-pill" id="btnFault">注入 / 清除故障码</button>
+              <button class="btn-pill" id="btnOpenSettings">打开圆屏设置</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div id="hikeConsole" style="display: none;">
+        <div class="sim-card">
+          <div class="sim-head">
+            <span class="sim-title">户外徒步模拟（LC76G GNSS）</span>
+            <span class="sim-live-speed" id="hikeBrief">2140 m · +300m</span>
+          </div>
+          <div class="hike-actions">
+            <button class="btn-pill on" id="btnHikeWalk">暂停行进</button>
+            <button class="btn-pill" id="btnHikeZoom">缩放视野 300m</button>
+            <button class="btn-pill" id="btnHikeOff">模拟偏航</button>
+            <button class="btn-pill" id="btnHikeBack">原路返航</button>
+            <button class="btn-pill" id="btnHikeMark">标记当前路点</button>
+            <button class="btn-pill accent" id="btnHikeSos">应急 SOS</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kbd-footer" id="kbdFooter">
+        <strong>手势</strong>：左右滑切换表盘；<strong>诊断 / 设置</strong>屏支持<strong>上下拖动或触控板滚轮</strong>浏览全部项目；<strong>直线加速</strong>进入先确认安全提示 → 选模式 → 开始。<br />
+        键盘：<span class="kbd">W</span>油门 <span class="kbd">S</span>刹车
+        <span class="kbd">A</span>/<span class="kbd">D</span>过弯
+        <span class="kbd">Shift</span>升挡 <span class="kbd">Space</span>确认
+        <span class="kbd">←</span>/<span class="kbd">→</span>切表
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      // ============================================================
+      // 1. UNIFIED DIETER RAMS (BRAUN) × LEICA PALETTES
+      //    Single source of truth — ZERO stray hexes in any dial!
+      // ============================================================
+      const SKINS = {
+        LEICA: {
+          name: 'LEICA',
+          bg: '#000000',
+          surface: '#111111',
+          surfaceHi: '#1c1c1c',
+          rim: '#1f1f1f',
+          hairline: '#282828',
+          tickDim: '#3c3b39',
+          tickMid: '#7c7a74',
+          tickMajor: '#f7f5f0',
+          muted: '#8c8982',
+          subText: '#cfccc5',
+          bone: '#f7f5f0',
+          signal: '#ff2424',
+          signalRgb: '255, 36, 36',
+          signalDim: '#4c0d0d',
+          danger: '#ff2424',
+          dangerRgb: '255, 36, 36',
+          dangerDim: '#4c0d0d',
+          amber: '#ffb800',
+          amberRgb: '255, 184, 0',
+          go: '#12e865',
+          goRgb: '18, 232, 101',
+        },
+        BRAUN: {
+          name: 'BRAUN',
+          bg: '#000000',
+          surface: '#131210',
+          surfaceHi: '#201e1a',
+          rim: '#23211d',
+          hairline: '#2d2a25',
+          tickDim: '#423e37',
+          tickMid: '#827d73',
+          tickMajor: '#faf6ee',
+          muted: '#918c82',
+          subText: '#d4cfc5',
+          bone: '#faf6ee',
+          signal: '#ffb800',
+          signalRgb: '255, 184, 0',
+          signalDim: '#4a3300',
+          danger: '#ff2820',
+          dangerRgb: '255, 40, 32',
+          dangerDim: '#4c100c',
+          amber: '#ff7a00',
+          amberRgb: '255, 122, 0',
+          go: '#14eb6a',
+          goRgb: '20, 235, 106',
+        },
+        MONO: {
+          name: 'MONO',
+          bg: '#000000',
+          surface: '#101010',
+          surfaceHi: '#1c1c1c',
+          rim: '#1d1d1d',
+          hairline: '#262626',
+          tickDim: '#383838',
+          tickMid: '#767676',
+          tickMajor: '#ffffff',
+          muted: '#888888',
+          subText: '#d4d4d4',
+          bone: '#ffffff',
+          signal: '#ffffff',
+          signalRgb: '255, 255, 255',
+          signalDim: '#303030',
+          danger: '#ff2424',
+          dangerRgb: '255, 36, 36',
+          dangerDim: '#4a0d0d',
+          amber: '#e0e0e0',
+          amberRgb: '224, 224, 224',
+          go: '#14eb6a',
+          goRgb: '20, 235, 106',
+        },
+      };
+
+      const SKIN_ORDER = ['LEICA', 'BRAUN', 'MONO'];
+      const RPM_SCALES = [8000, 7000, 6000];
+      const DRIVE_MODES = ['AT', 'MT', 'HEV'];
+      const BRIGHT_OPTS = ['自动', '100%', '70%', '40% 夜间'];
+      const TEMP_WARN_OPTS = [105, 100, 110, 0];
+      const SPEED_WARN_OPTS = [120, 100, 140, 0];
+      const SHIFT_WARN_OPTS = [0, 5500, 6000, 6500, 7000]; // 0 = auto 85% of scale
+
+      const CLOCK_FACES = [
+        { id: 'BOLD', title: 'TYPE / BOLD · 粗体海报', desc: '无秒针极简静谧排版' },
+        { id: 'BRAUN', title: 'DIETER RAMS · 博朗功能主义', desc: '致敬 Braun AW10 · 1Hz 黄秒针 + 3 点日历窗' },
+        { id: 'SBB', title: 'HANS HILFIKER · 瑞士铁路钟', desc: '致敬 Mondaine SBB · 58.5s 红棒棒糖停顿韵律' },
+        { id: 'VIGNELLI', title: 'MASSIMO VIGNELLI · 瑞士网格', desc: '无秒针国际主义排版 · 粗细字重对比与留白' },
+      ];
+
+      const SCR = {
+        CLOCK: 'CLOCK', DIGITAL: 'DIGITAL', ANALOG: 'ANALOG', RPM: 'RPM',
+        DRAG: 'DRAG', CHRONO: 'CHRONO', GMETER: 'GMETER', OBD: 'OBD', SETUP: 'SETUP',
+        HIKE_NAV: 'HIKE_NAV', HIKE_ALT: 'HIKE_ALT', HIKE_SOS: 'HIKE_SOS',
+      };
+      const SCREEN_META = {
+        CLOCK: '时钟', DIGITAL: '数字仪表', ANALOG: '模拟指针', RPM: '转速表',
+        DRAG: '直线加速', CHRONO: '秒表', GMETER: 'G 值', OBD: '诊断', SETUP: '设置',
+        HIKE_NAV: '循迹导航', HIKE_ALT: '海拔爬升', HIKE_SOS: '应急 SOS',
+      };
+      const MODE_SCREENS = {
+        CAR: [SCR.CLOCK, SCR.DIGITAL, SCR.ANALOG, SCR.RPM, SCR.DRAG, SCR.CHRONO, SCR.GMETER, SCR.OBD, SCR.SETUP],
+        HIKE: [SCR.CLOCK, SCR.HIKE_NAV, SCR.HIKE_ALT, SCR.CHRONO, SCR.HIKE_SOS, SCR.SETUP],
+      };
+      const HIKE_SCALES = [150, 300, 600]; // meters radius visible in breadcrumb circle
+
+      // Realistic alpine ridge GPX route in local meters (x = East, y = North, alt = meters)
+      const HIKE_TRAIL = [
+        { x: 0, y: 0, alt: 1840, name: '停车点' },
+        { x: 25, y: 85, alt: 1862 },
+        { x: 80, y: 155, alt: 1890 },
+        { x: 42, y: 240, alt: 1925 },
+        { x: -35, y: 310, alt: 1960 },
+        { x: -18, y: 405, alt: 2002 },
+        { x: 55, y: 470, alt: 2045 },
+        { x: 140, y: 520, alt: 2090, name: '水源' },
+        { x: 185, y: 605, alt: 2135 },
+        { x: 130, y: 690, alt: 2178 },
+        { x: 65, y: 765, alt: 2220 },
+        { x: 95, y: 860, alt: 2265 },
+        { x: 180, y: 925, alt: 2305 },
+        { x: 245, y: 1005, alt: 2345, name: '垭口' },
+        { x: 210, y: 1105, alt: 2390 },
+        { x: 145, y: 1185, alt: 2438 },
+        { x: 190, y: 1280, alt: 2485 },
+        { x: 275, y: 1345, alt: 2530 },
+        { x: 330, y: 1435, alt: 2582 },
+        { x: 285, y: 1530, alt: 2630 },
+        { x: 250, y: 1625, alt: 2680, name: '山顶' },
+      ];
+      const HIKE_SEG_LEN = [];
+      let HIKE_TOTAL_M = 0;
+      for (let i = 0; i < HIKE_TRAIL.length - 1; i++) {
+        const d = Math.hypot(HIKE_TRAIL[i + 1].x - HIKE_TRAIL[i].x, HIKE_TRAIL[i + 1].y - HIKE_TRAIL[i].y);
+        HIKE_SEG_LEN.push(d);
+        HIKE_TOTAL_M += d;
+      }
+
+      // ============================================================
+      // 2. WEB AUDIO SYNTH (Onboard ES8311)
+      // ============================================================
+      let audioCtx = null;
+      function ensureAudio() {
+        if (!state.soundOn) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+      function playTone(freq, dur = 0.08, type = 'sine', gainVal = 0.11) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ac.currentTime);
+        g.gain.setValueAtTime(gainVal, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start();
+        osc.stop(ac.currentTime + dur + 0.01);
+      }
+      function playShiftGood() {
+        playTone(880, 0.055, 'triangle', 0.13);
+        setTimeout(() => playTone(1320, 0.09, 'triangle', 0.13), 50);
+      }
+      function playShiftEarly() {
+        playTone(360, 0.06, 'sine', 0.09);
+        setTimeout(() => playTone(280, 0.08, 'sine', 0.08), 55);
+      }
+      function playShiftLate() {
+        playTone(540, 0.06, 'sawtooth', 0.09);
+        setTimeout(() => playTone(240, 0.11, 'sawtooth', 0.09), 55);
+      }
+      function playF1Light() {
+        playTone(440, 0.11, 'square', 0.065);
+      }
+      function playF1LightsOut() {
+        playTone(880, 0.16, 'triangle', 0.14);
+        setTimeout(() => playTone(1320, 0.22, 'triangle', 0.12), 45);
+      }
+      function playOverrev() { playTone(430, 0.05, 'sawtooth', 0.08); }
+      function playFinish() {
+        playTone(784, 0.07, 'triangle', 0.12);
+        setTimeout(() => playTone(1046, 0.07, 'triangle', 0.12), 80);
+        setTimeout(() => playTone(1568, 0.18, 'triangle', 0.13), 160);
+      }
+
+      // ============================================================
+      // 3. UNIVERSAL VEHICLE STATE + SCROLLABLE LISTS
+      // ============================================================
+      const GEAR_RATIOS = [0, 3.55, 2.12, 1.46, 1.11, 0.90, 0.74];
+      const FINAL_DRIVE = 3.55;
+      const IDLE_RPM = 820;
+
+      const state = {
+        appMode: 'CAR',       // 'CAR' | 'HIKE'
+        screen: SCR.CLOCK,
+        clockFaceIdx: 0,
+        skinKey: 'LEICA',
+        rpmScaleIdx: 1,       // 7000 RPM default
+        driveModeIdx: 0,      // AT / MT / HEV
+        brightIdx: 0,
+        tempWarnIdx: 0,       // 105°C default
+        speedWarnIdx: 0,      // 120 km/h default
+        shiftWarnIdx: 0,      // Auto
+        autoReconnect: true,
+        autoSleep: true,
+        screenOff: false,
+        hudMirror: false,
+        bleConnected: true,
+        bleLatencyMs: 18,
+        devBatPct: 92,
+        gpsSats: 11,
+        soundOn: true,
+        launchMode: 'TREE',
+
+        // Outdoor Hiking Mode (LC76G GNSS + QMI8658 IMU + microSD GPX)
+        hikeWalking: true,
+        hikeProgress: 7.4,    // starts near stream -> climbing toward pass & summit
+        hikeScaleIdx: 1,      // 300m default
+        hikeOffTrack: false,
+        hikeOffDist: 0,       // smooth animated lateral drift in meters
+        hikeTrackBack: false,
+        hikeHeading: 0.4,     // radians clockwise from North
+        hikeSteps: 3680,
+        hikeGpxLog: true,
+        hikeOffAlert: true,
+        hikeWaypoints: [],
+        hikeOffBeepCd: 0,
+        hikeHoldStart: 0,
+        hikeHoldActive: false,
+        hikeDidLongMenu: false,
+        hikeMarkMenu: false,
+        hikeToastText: '',
+        hikeToastCol: '',
+        hikeToastUntil: 0,
+        sosActive: false,
+        sosTimer: 0,
+        sosStepIdx: 0,
+
+        // Scrollable list states (smooth inertia!)
+        obdScroll: 0,
+        obdVel: 0,
+        setupScroll: 0,
+        setupVel: 0,
+
+        // Stopwatch (unchanged - approved!)
+        swRunning: false,
+        swBaseMs: 0,
+        swStartPerf: 0,
+        swHoldStart: 0,
+        swHoldActive: false,
+        swDidLongReset: false,
+        swResetNoticeUntil: 0,
+
+        // Driving controls
+        gas: false,
+        brake: false,
+        steer: 0,
+        demoAi: false,
+        gasHoldTime: 0,
+
+        // Universal Standard SAE J1979 OBD-II Live PIDs (12+ items!)
+        evActive: false,
+        regenActive: false,
+        rpm: IDLE_RPM,
+        displayRpm: IDLE_RPM,
+        speed: 0,
+        gear: 1,
+        throttle: 12,         // PID 0x11 (%)
+        mapKpa: 36,           // PID 0x0B (kPa)
+        mafGs: 3.4,           // PID 0x10 (g/s)
+        coolant: 90,          // PID 0x05 (°C)
+        intakeTemp: 32,       // PID 0x0F (°C)
+        oilTemp: 94,          // PID 0x5C (°C)
+        voltage: 14.2,        // PID 0x42 (V)
+        load: 18,             // PID 0x04 (%)
+        timingDeg: 14.5,      // PID 0x0E (°)
+        stft: 0.8,            // PID 0x06 (%)
+        ltft: -1.2,           // PID 0x07 (%)
+        lambda: 1.00,         // PID 0x24 (λ)
+        fuelRateLh: 0.8,      // Derived L/h
+        hvSoc: 68.0,
+        longG: 0,
+        latG: 0,
+        peakG: 0,
+        gTrail: [],
+        dtcs: [],
+
+        // Drag State Machine: 'WARNING' -> 'SELECT' -> 'STAGING'/'ARMED' -> 'RUNNING' -> 'FINISHED'
+        dragPhase: 'WARNING',
+        stageStep: 0,           // 0..5 red lights lit, 6 = LIGHTS OUT
+        stageTimer: 0,
+        stageHoldDur: 1.5,      // randomized F1 suspense hold after 5th red light (1.0s - 2.4s)
+        lightsOutAt: 0,
+        dragTime: 0,
+        dragDist: 0,
+        split60: null,
+        split100: null,
+        split120: null,
+        dragPeakG: 0,
+        perfectShifts: 0,
+        totalShifts: 0,
+        launchBonus: '',
+        slopePct: -0.2,
+        pb100: 5.20,
+        pb400: 13.40,
+        pbCurve: [],
+        ghostDelta: null,
+
+        calloutTitle: '',
+        calloutColor: '#2fa866',
+        calloutStart: 0,
+        calloutDur: 1100,
+        calloutUntil: 0,
+        overrevBeepCd: 0,
+        shiftLockTimer: 0,
+        swipeOffset: 0,
+      };
+
+      function getMaxRpm() { return RPM_SCALES[state.rpmScaleIdx]; }
+      function getRedlineRpm() {
+        const custom = SHIFT_WARN_OPTS[state.shiftWarnIdx];
+        return custom > 0 ? Math.min(getMaxRpm() - 300, custom) : Math.round(getMaxRpm() * 0.86);
+      }
+      function getShiftLow() { return Math.round(getRedlineRpm() * 0.88); }
+      function getShiftHigh() { return getRedlineRpm() + 80; }
+      function getLaunchLow() { return Math.round(getMaxRpm() * 0.38); }
+      function getLaunchHigh() { return Math.round(getMaxRpm() * 0.52); }
+      function getDriveMode() { return DRIVE_MODES[state.driveModeIdx]; }
+      function getTempWarnLimit() { return TEMP_WARN_OPTS[state.tempWarnIdx]; }
+      function getSpeedWarnLimit() { return SPEED_WARN_OPTS[state.speedWarnIdx]; }
+
+      function seedPbCurve(t100) {
+        state.pbCurve = [];
+        for (let t = 0; t <= 24; t += 0.1) {
+          state.pbCurve.push({ t, spd: 265 * (1 - Math.exp(-t / (t100 * 2.1))) });
+        }
+      }
+      seedPbCurve(state.pb100);
+
+      function swElapsedMs(now) { return state.swRunning ? state.swBaseMs + (now - state.swStartPerf) : state.swBaseMs; }
+      function swToggleRun() {
+        const now = performance.now();
+        if (state.swRunning) { state.swBaseMs += now - state.swStartPerf; state.swRunning = false; playTone(540, 0.05, 'sine', 0.08); }
+        else { state.swStartPerf = now; state.swRunning = true; playTone(880, 0.05, 'sine', 0.09); }
+      }
+      function swReset(now) {
+        state.swRunning = false; state.swBaseMs = 0; state.swResetNoticeUntil = now + 900;
+        playTone(640, 0.05, 'triangle', 0.09);
+        setTimeout(() => playTone(420, 0.08, 'triangle', 0.09), 55);
+      }
+
+      function showCallout(title, color, ms = 1100) {
+        const now = performance.now();
+        state.calloutTitle = title;
+        state.calloutColor = color;
+        state.calloutStart = now;
+        state.calloutDur = ms;
+        state.calloutUntil = now + ms;
+      }
+
+      function resetDragData() {
+        state.stageStep = 0; state.stageTimer = 0;
+        state.stageHoldDur = +(1.0 + Math.random() * 1.4).toFixed(2);
+        state.lightsOutAt = 0;
+        state.dragTime = 0; state.dragDist = 0;
+        state.split60 = null; state.split100 = null; state.split120 = null;
+        state.dragPeakG = 0; state.perfectShifts = 0; state.totalShifts = 0;
+        state.launchBonus = ''; state.ghostDelta = null;
+        state.calloutUntil = 0;
+        state.speed = 0; state.gear = 1;
+        state.evActive = getDriveMode() === 'HEV';
+        state.rpm = state.evActive ? 0 : IDLE_RPM;
+        state.displayRpm = state.rpm;
+        state.longG = 0; state.demoAi = false; state.gasHoldTime = 0;
+        state.slopePct = +((-0.5 + Math.random() * 0.9).toFixed(1));
+      }
+
+      function enterDragWarning() { resetDragData(); state.dragPhase = 'WARNING'; }
+      function enterDragSelect() { resetDragData(); state.dragPhase = 'SELECT'; }
+
+      function beginSelectedDragMode() {
+        resetDragData();
+        state.screen = SCR.DRAG;
+        syncNav();
+        if (state.launchMode === 'AUTO') {
+          state.dragPhase = 'ARMED';
+          playTone(720, 0.06, 'sine', 0.09);
+        } else {
+          state.dragPhase = 'STAGING';
+          state.stageStep = 0;
+          state.stageTimer = 0;
+          playTone(320, 0.06, 'sine', 0.05);
+        }
+      }
+
+      function triggerLaunch(fromTree) {
+        state.dragPhase = 'RUNNING'; state.dragTime = 0; state.dragDist = 0;
+        state.lightsOutAt = performance.now();
+        const t = SKINS[state.skinKey];
+        if (fromTree) {
+          if (state.rpm >= getLaunchLow() && state.rpm <= getLaunchHigh()) {
+            state.launchBonus = 'PERFECT';
+            showCallout('完美起步', t.go, 1150);
+            playShiftGood();
+          } else if (state.rpm > getLaunchHigh()) {
+            state.launchBonus = 'SPIN';
+            showCallout('起步打滑', t.amber, 1100);
+            playShiftEarly();
+          } else {
+            state.launchBonus = 'GOOD';
+            showCallout('熄灯出发', t.go, 850);
+          }
+        } else {
+          state.launchBonus = 'AUTO';
+          showCallout('自动起表', t.go, 800);
+          playTone(1046, 0.1, 'triangle', 0.12);
+        }
+      }
+
+      function performShiftUp() {
+        if (getDriveMode() === 'HEV' || state.gear >= 6 || state.shiftLockTimer > 0) return;
+        const rpmNow = state.rpm;
+        const isDrag = state.screen === SCR.DRAG && state.dragPhase === 'RUNNING';
+        const t = SKINS[state.skinKey];
+
+        state.gear++;
+        // Let flywheel inertia smoothly pull RPM down to the new gear ratio (no 1-frame teleport)
+        state.shiftLockTimer = 0.22;
+
+        if (isDrag) {
+          state.totalShifts++;
+          if (rpmNow >= getShiftLow() && rpmNow <= getShiftHigh()) {
+            state.perfectShifts++;
+            showCallout('完美换挡', t.go, 1100);
+            playShiftGood();
+            state.speed += 2.2;
+          } else if (rpmNow > getShiftHigh()) {
+            showCallout('换挡过慢', t.danger, 1100);
+            playShiftLate();
+          } else {
+            showCallout('换挡过早', t.amber, 1050);
+            playShiftEarly();
+          }
+        } else {
+          playTone(720, 0.035, 'triangle', 0.05);
+        }
+      }
+
+      function startAiDemo() {
+        state.screen = SCR.DRAG; syncNav(); state.launchMode = 'TREE';
+        beginSelectedDragMode(); state.demoAi = true;
+      }
+
+      // ============================================================
+      // 4. LIST DEFINITIONS (PURE SINGLE-LINE BRAUN × LEICA ROWS)
+      // ============================================================
+      const LIST_TOP = 88;
+      const SETUP_LIST_TOP = 106;
+      const LIST_BOT = 408;
+      const LIST_VIEW_H = LIST_BOT - LIST_TOP;
+      const SETUP_VIEW_H = LIST_BOT - SETUP_LIST_TOP;
+      const OBD_ROW_H = 50;
+      const SETUP_ROW_H = 52;
+
+      function getObdRows(t) {
+        const tempLim = getTempWarnLimit();
+        const overTemp = tempLim > 0 && state.coolant >= tempLim;
+        const hasFault = state.dtcs.length > 0;
+        const avail = state.bleConnected;
+        const v = s => avail ? s : '--';
+        return [
+          {
+            id: 'dtc',
+            label: hasFault ? `故障 ${state.dtcs[0].code}` : '故障码',
+            val: hasFault ? '清除' : '无故障',
+            col: hasFault ? t.danger : t.go,
+            dotCol: hasFault ? t.danger : t.go,
+            action: () => { if (state.dtcs.length > 0) { state.dtcs = []; playShiftGood(); } },
+          },
+          { label: '冷却液温度', val: v(`${state.coolant} °C`), col: overTemp ? t.danger : t.bone },
+          { label: '机油温度', val: v(`${state.oilTemp} °C`), col: state.oilTemp >= 120 ? t.danger : t.bone },
+          { label: '电瓶电压', val: v(`${state.voltage.toFixed(1)} V`), col: state.voltage < 12.0 ? t.danger : t.bone },
+          { label: '发动机转速', val: v(`${Math.round(state.rpm)}`), col: t.bone },
+          { label: '实时车速', val: v(`${Math.round(state.speed)} km/h`), col: t.bone },
+          { label: '进气压力', val: v(`${Math.round(state.mapKpa)} kPa`), col: t.bone },
+          { label: '空气流量', val: v(`${state.mafGs.toFixed(1)} g/s`), col: t.bone },
+          { label: '发动机负荷', val: v(`${state.load} %`), col: state.load > 92 ? t.amber : t.bone },
+          { label: '节气门开度', val: v(`${Math.round(state.throttle)} %`), col: t.bone },
+          { label: '进气温度', val: v(`${state.intakeTemp} °C`), col: t.bone },
+          { label: '点火提前角', val: v(`${state.timingDeg >= 0 ? '+' : ''}${state.timingDeg.toFixed(1)}°`), col: t.bone },
+          { label: '短期燃油修正', val: v(`${state.stft >= 0 ? '+' : ''}${state.stft.toFixed(1)} %`), col: Math.abs(state.stft) > 10 ? t.danger : t.bone },
+          { label: '长期燃油修正', val: v(`${state.ltft >= 0 ? '+' : ''}${state.ltft.toFixed(1)} %`), col: Math.abs(state.ltft) > 10 ? t.danger : t.bone },
+          { label: '空燃比', val: v(`${state.lambda.toFixed(2)} λ`), col: t.bone },
+          { label: '瞬时油耗', val: v(`${state.fuelRateLh.toFixed(1)} L/h`), col: t.bone },
+        ];
+      }
+
+      const SETTING_ROWS = [
+        {
+          id: 'appmode',
+          modes: ['CAR', 'HIKE'],
+          name: '使用场景',
+          getVal: () => state.appMode === 'CAR' ? '车载 OBD' : '户外徒步',
+          getCol: t => t.signal,
+          dot: t => t.signal,
+          toggle: () => { setAppMode(state.appMode === 'CAR' ? 'HIKE' : 'CAR', false); },
+        },
+        {
+          id: 'ble',
+          modes: ['CAR'],
+          name: '蓝牙 OBD',
+          getVal: () => state.bleConnected ? `已连 ${state.bleLatencyMs}ms` : '未连接',
+          getCol: t => state.bleConnected ? t.go : t.danger,
+          dot: t => state.bleConnected ? t.go : t.danger,
+          toggle: () => { state.bleConnected = !state.bleConnected; },
+        },
+        {
+          id: 'autoreconn',
+          modes: ['CAR'],
+          name: '自动重连',
+          getVal: () => state.autoReconnect ? '开启' : '关闭',
+          getCol: t => state.autoReconnect ? t.bone : t.muted,
+          toggle: () => { state.autoReconnect = !state.autoReconnect; },
+        },
+        {
+          id: 'gpxlog',
+          modes: ['HIKE'],
+          name: 'GPX 轨迹记录',
+          getVal: () => state.hikeGpxLog ? '记录中' : '关闭',
+          getCol: t => state.hikeGpxLog ? t.go : t.muted,
+          dot: t => state.hikeGpxLog ? t.go : t.muted,
+          toggle: () => { state.hikeGpxLog = !state.hikeGpxLog; },
+        },
+        {
+          id: 'offalert',
+          modes: ['HIKE'],
+          name: '偏航报警 (>30m)',
+          getVal: () => state.hikeOffAlert ? '开启' : '关闭',
+          getCol: t => state.hikeOffAlert ? t.bone : t.muted,
+          toggle: () => { state.hikeOffAlert = !state.hikeOffAlert; },
+        },
+        {
+          id: 'skin',
+          modes: ['CAR', 'HIKE'],
+          name: '仪表配色',
+          getVal: () => ({ LEICA: '徕卡', BRAUN: '博朗', MONO: '纯黑' }[state.skinKey]),
+          getCol: t => t.signal,
+          toggle: () => { applySkin(SKIN_ORDER[(SKIN_ORDER.indexOf(state.skinKey) + 1) % SKIN_ORDER.length]); },
+        },
+        {
+          id: 'scale',
+          modes: ['CAR'],
+          name: '转速量程',
+          getVal: () => `${getMaxRpm() / 1000}k`,
+          getCol: t => t.bone,
+          toggle: () => { state.rpmScaleIdx = (state.rpmScaleIdx + 1) % RPM_SCALES.length; },
+        },
+        {
+          id: 'redline',
+          modes: ['CAR'],
+          name: '红线预警',
+          getVal: () => SHIFT_WARN_OPTS[state.shiftWarnIdx] === 0 ? `自动 ${getRedlineRpm()}` : `${SHIFT_WARN_OPTS[state.shiftWarnIdx]}`,
+          getCol: t => t.amber,
+          toggle: () => { state.shiftWarnIdx = (state.shiftWarnIdx + 1) % SHIFT_WARN_OPTS.length; },
+        },
+        {
+          id: 'drive',
+          modes: ['CAR'],
+          name: '动力类型',
+          getVal: () => ({ AT: '自动', MT: '手动', HEV: '混动' }[getDriveMode()]),
+          getCol: t => t.bone,
+          toggle: () => {
+            state.driveModeIdx = (state.driveModeIdx + 1) % DRIVE_MODES.length;
+            if (getDriveMode() === 'HEV') state.rpmScaleIdx = 2;
+          },
+        },
+        {
+          id: 'bright',
+          modes: ['CAR', 'HIKE'],
+          name: '屏幕亮度',
+          getVal: () => BRIGHT_OPTS[state.brightIdx],
+          getCol: t => t.bone,
+          toggle: () => { state.brightIdx = (state.brightIdx + 1) % BRIGHT_OPTS.length; },
+        },
+        {
+          id: 'tempwarn',
+          modes: ['CAR'],
+          name: '水温预警',
+          getVal: () => getTempWarnLimit() > 0 ? `${getTempWarnLimit()} °C` : '关闭',
+          getCol: t => getTempWarnLimit() > 0 ? t.danger : t.muted,
+          toggle: () => { state.tempWarnIdx = (state.tempWarnIdx + 1) % TEMP_WARN_OPTS.length; },
+        },
+        {
+          id: 'spdwarn',
+          modes: ['CAR'],
+          name: '超速提醒',
+          getVal: () => getSpeedWarnLimit() > 0 ? `${getSpeedWarnLimit()} km/h` : '关闭',
+          getCol: t => getSpeedWarnLimit() > 0 ? t.bone : t.muted,
+          toggle: () => { state.speedWarnIdx = (state.speedWarnIdx + 1) % SPEED_WARN_OPTS.length; },
+        },
+        {
+          id: 'sound',
+          modes: ['CAR', 'HIKE'],
+          name: '提示音效',
+          getVal: () => state.soundOn ? '开启' : '静音',
+          getCol: t => state.soundOn ? t.bone : t.muted,
+          toggle: () => { state.soundOn = !state.soundOn; },
+        },
+        {
+          id: 'mirror',
+          modes: ['CAR'],
+          name: '前挡镜像',
+          getVal: () => state.hudMirror ? '开启' : '关闭',
+          getCol: t => state.hudMirror ? t.go : t.muted,
+          toggle: () => { state.hudMirror = !state.hudMirror; },
+        },
+        {
+          id: 'sleep',
+          modes: ['CAR', 'HIKE'],
+          name: '省电息屏',
+          getVal: () => state.autoSleep ? '开启' : '常亮',
+          getCol: t => state.autoSleep ? t.bone : t.muted,
+          toggle: () => { state.autoSleep = !state.autoSleep; },
+        },
+        {
+          id: 'about',
+          modes: ['CAR', 'HIKE'],
+          name: '固件版本',
+          getVal: () => 'v1.0',
+          getCol: t => t.muted,
+          toggle: () => {},
+        },
+      ];
+
+      function getSettingRows() {
+        return SETTING_ROWS.filter(r => r.modes.includes(state.appMode));
+      }
+
+      // Hiking Trail Sampler (returns position, tangent heading, altitude, distance walked & remaining)
+      function sampleHikeTrail(prog) {
+        const maxIdx = HIKE_TRAIL.length - 1;
+        const clamped = Math.max(0, Math.min(maxIdx, prog));
+        const idx = Math.min(maxIdx - 1, Math.floor(clamped));
+        const frac = clamped - idx;
+        const a = HIKE_TRAIL[idx], b = HIKE_TRAIL[idx + 1];
+        const tx = a.x + (b.x - a.x) * frac;
+        const ty = a.y + (b.y - a.y) * frac;
+        const alt = a.alt + (b.alt - a.alt) * frac;
+        // Tangent heading (clockwise from North = +y)
+        let dx = b.x - a.x, dy = b.y - a.y;
+        if (state.hikeTrackBack) { dx = -dx; dy = -dy; }
+        const hdg = Math.atan2(dx, dy);
+        // Perpendicular unit vector (for simulated off-trail drift)
+        const len = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
+        const px = -(b.y - a.y) / len, py = (b.x - a.x) / len;
+        let walkedM = 0;
+        for (let i = 0; i < idx; i++) walkedM += HIKE_SEG_LEN[i];
+        walkedM += HIKE_SEG_LEN[idx] * frac;
+        return {
+          trailX: tx, trailY: ty,
+          x: tx + px * state.hikeOffDist,
+          y: ty + py * state.hikeOffDist,
+          alt, hdg, walkedM, remainM: Math.max(0, HIKE_TOTAL_M - walkedM),
+          gainM: Math.max(0, alt - HIKE_TRAIL[0].alt),
+        };
+      }
+
+      // International Morse SOS pattern: ... --- ...
+      const SOS_PATTERN = [
+        { on: true, d: 0.14 }, { on: false, d: 0.12 },
+        { on: true, d: 0.14 }, { on: false, d: 0.12 },
+        { on: true, d: 0.14 }, { on: false, d: 0.28 },
+        { on: true, d: 0.36 }, { on: false, d: 0.12 },
+        { on: true, d: 0.36 }, { on: false, d: 0.12 },
+        { on: true, d: 0.36 }, { on: false, d: 0.28 },
+        { on: true, d: 0.14 }, { on: false, d: 0.12 },
+        { on: true, d: 0.14 }, { on: false, d: 0.12 },
+        { on: true, d: 0.14 }, { on: false, d: 0.90 },
+      ];
+
+      // ============================================================
+      // 5. PHYSICS & INERTIAL SCROLL STEP
+      // ============================================================
+      let lastTs = performance.now();
+      let gestureAxis = null;
+
+      function clampScroll(val, itemCount, rowH, viewH) {
+        const max = Math.max(0, itemCount * rowH - viewH);
+        return Math.max(0, Math.min(max, val));
+      }
+
+      function stepPhysics(dt, now) {
+        // Inertial coasting for OBD & Setup lists
+        if (gestureAxis !== 'y') {
+          if (Math.abs(state.obdVel) > 4) {
+            state.obdScroll += state.obdVel * dt;
+            state.obdVel *= Math.pow(0.06, dt);
+          } else state.obdVel = 0;
+
+          if (Math.abs(state.setupVel) > 4) {
+            state.setupScroll += state.setupVel * dt;
+            state.setupVel *= Math.pow(0.06, dt);
+          } else state.setupVel = 0;
+        }
+        state.obdScroll = clampScroll(state.obdScroll, 16, OBD_ROW_H, LIST_VIEW_H);
+        state.setupScroll = clampScroll(state.setupScroll, getSettingRows().length, SETUP_ROW_H, SETUP_VIEW_H);
+
+        // Outdoor Hiking Simulation (smooth breadcrumb trail walking + off-trail drift + SOS Morse)
+        if (state.appMode === 'HIKE') {
+          if (state.hikeWalking) {
+            const dir = state.hikeTrackBack ? -1 : 1;
+            state.hikeProgress += dir * dt * 0.24; // smooth brisk demo pace along ridge
+            if (state.hikeProgress >= HIKE_TRAIL.length - 1) {
+              state.hikeProgress = HIKE_TRAIL.length - 1;
+              state.hikeTrackBack = true;
+            } else if (state.hikeProgress <= 0) {
+              state.hikeProgress = 0;
+              state.hikeTrackBack = false;
+            }
+            state.hikeSteps += dt * 1.9;
+          }
+          const targetOff = state.hikeOffTrack ? 42 : 0;
+          state.hikeOffDist += (targetOff - state.hikeOffDist) * Math.min(1, dt * 4.5);
+          const sample = sampleHikeTrail(state.hikeProgress);
+          // Shortest-angle smooth compass heading rotation (Heading-Up)
+          let dh = sample.hdg - state.hikeHeading;
+          while (dh > Math.PI) dh -= Math.PI * 2;
+          while (dh < -Math.PI) dh += Math.PI * 2;
+          state.hikeHeading += dh * Math.min(1, dt * 4.5);
+
+          if (state.hikeOffAlert && state.hikeOffDist > 30 && state.screen === SCR.HIKE_NAV) {
+            state.hikeOffBeepCd -= dt;
+            if (state.hikeOffBeepCd <= 0) {
+              playShiftLate();
+              state.hikeOffBeepCd = 2.6;
+            }
+          } else {
+            state.hikeOffBeepCd = 0;
+          }
+        }
+        if (state.sosActive) {
+          state.sosTimer -= dt;
+          if (state.sosTimer <= 0) {
+            const step = SOS_PATTERN[state.sosStepIdx];
+            if (step.on) playTone(2680, step.d * 0.9, 'square', 0.09);
+            state.sosTimer = step.d;
+            state.sosStepIdx = (state.sosStepIdx + 1) % SOS_PATTERN.length;
+          }
+        }
+
+        const maxRpm = getMaxRpm();
+        const revLim = Math.round(maxRpm * 0.94);
+        const mode = getDriveMode();
+        if (state.shiftLockTimer > 0) state.shiftLockTimer -= dt;
+        if (state.overrevBeepCd > 0) state.overrevBeepCd -= dt;
+
+        if (state.demoAi) {
+          if (state.dragPhase === 'STAGING') {
+            state.gas = state.rpm < (getLaunchLow() + getLaunchHigh()) / 2;
+            state.brake = false;
+          } else if (state.dragPhase === 'RUNNING') {
+            state.gas = true; state.brake = false;
+            if (mode === 'MT' && state.rpm >= getShiftHigh() - 250 && state.gear < 6) performShiftUp();
+          } else if (state.dragPhase === 'FINISHED') {
+            state.gas = false; state.brake = state.speed > 5;
+            if (state.speed <= 5) state.demoAi = false;
+          }
+        }
+
+        if (state.dragPhase === 'STAGING') {
+          state.stageTimer += dt;
+          // Authentic F1 cadence: 0.5s grid settle -> 5 red lights 1.0s apart -> random 1.0~2.4s hold -> LIGHTS OUT!
+          const preDelay = 0.5;
+          const stepDur = 1.0;
+          const lightsDoneAt = preDelay + stepDur * 4; // 4.5s when 5th red light turns on
+          if (state.stageTimer >= preDelay) {
+            const targetStep = Math.min(5, Math.floor((state.stageTimer - preDelay) / stepDur) + 1);
+            if (targetStep > state.stageStep) {
+              state.stageStep = targetStep;
+              playF1Light();
+            }
+          }
+          if (state.stageTimer >= lightsDoneAt + state.stageHoldDur) {
+            state.stageStep = 6;
+            playF1LightsOut();
+            triggerLaunch(true);
+          }
+        }
+
+        state.throttle += ((state.gas ? 92 : 12) - state.throttle) * Math.min(1, dt * 14);
+        state.gasHoldTime = state.gas ? state.gasHoldTime + dt : 0;
+
+        if (state.dragPhase === 'STAGING') {
+          state.evActive = mode === 'HEV' && !state.gas && state.rpm < 500;
+          const targetCap = maxRpm * 0.72;
+          if (state.gas) state.rpm += (targetCap - state.rpm) * dt * 2.8 + 1200 * dt;
+          else state.rpm -= (state.rpm - (mode === 'HEV' ? 0 : IDLE_RPM)) * dt * 4.5;
+          state.rpm = Math.max(mode === 'HEV' ? 0 : IDLE_RPM, Math.min(maxRpm * 0.82, state.rpm));
+          state.speed = 0; state.longG = 0;
+        } else {
+          if (state.screen === SCR.DRAG && state.dragPhase === 'ARMED' && state.gas && state.speed < 2) {
+            triggerLaunch(false);
+          }
+
+          const v0 = state.speed / 3.6;
+          const aeroDrag = v0 > 0.2 ? (0.13 + 0.00036 * v0 * v0) : 0;
+          state.regenActive = false;
+
+          let accel = 0;
+          if (state.gas && state.shiftLockTimer <= 0) {
+            const launchMult = (state.launchBonus === 'PERFECT' && state.speed < 48) ? 1.12 : 1.0;
+            if (mode === 'HEV') {
+              const eBoost = Math.max(0, 1 - state.speed / 65) * 1.4;
+              accel = Math.min(5.8, (2.25 + 2.8 / (1 + v0 * 0.032) + eBoost) * launchMult) - aeroDrag;
+            } else {
+              if (state.rpm >= revLim) {
+                state.rpm = revLim - 140 + Math.random() * 180;
+                accel = -aeroDrag * 0.4;
+                if (state.overrevBeepCd <= 0 && state.screen === SCR.DRAG && state.dragPhase === 'RUNNING') {
+                  playOverrev(); state.overrevBeepCd = 0.16;
+                }
+              } else {
+                const ratio = GEAR_RATIOS[state.gear];
+                const rpmNorm = (state.rpm - IDLE_RPM) / (maxRpm - IDLE_RPM);
+                const torque = 0.80 + 0.42 * Math.sin(Math.min(1, Math.max(0, rpmNorm)) * Math.PI);
+                accel = Math.min(7.2, 2.55 * ratio * torque * launchMult) - aeroDrag;
+              }
+            }
+          } else if (state.brake) {
+            accel = v0 > 0.2 ? (-9.4 - aeroDrag) : 0;
+            state.regenActive = mode === 'HEV' && v0 > 2;
+          } else {
+            accel = v0 > 0.2 ? (-0.32 - aeroDrag) : 0;
+            state.regenActive = mode === 'HEV' && v0 > 4;
+          }
+
+          const v1 = Math.max(0, v0 + accel * dt);
+          state.speed = Math.min(262, v1 * 3.6);
+
+          if (mode === 'HEV') {
+            const needIce = state.gas && (state.speed > 28 || state.gasHoldTime > 0.45 || state.dragPhase === 'RUNNING');
+            state.evActive = !needIce && state.speed <= 80;
+            const targetRpm = state.evActive ? 0 : Math.min(revLim, 1800 + state.speed * 17 + state.throttle * 18);
+            state.rpm += (targetRpm - state.rpm) * Math.min(1, dt * 8.5);
+            if (state.rpm < 40 && state.evActive) state.rpm = 0;
+            if (state.gas) state.hvSoc = Math.max(30, state.hvSoc - (state.evActive ? 0.18 : 0.04) * dt);
+            else if (state.regenActive) state.hvSoc = Math.min(82, state.hvSoc + (state.brake ? 0.25 : 0.08) * dt);
+          } else {
+            state.evActive = false;
+            if (mode === 'AT' && state.gas && state.rpm >= getShiftHigh() - 120 && state.gear < 6 && state.shiftLockTimer <= 0) {
+              performShiftUp();
+            }
+            if (state.gear > 1 && state.rpm < 1500 && !state.gas) state.gear--;
+            if (state.speed < 2 && !state.gas) state.gear = 1;
+
+            const scaleAdj = maxRpm / 8000;
+            const wheelRpm = (v1 / 1.98) * 60;
+            const coupledRpm = wheelRpm * GEAR_RATIOS[state.gear] * FINAL_DRIVE * scaleAdj;
+            const targetRpm = (state.speed < 14 && state.gas)
+              ? Math.max(coupledRpm, (2300 + state.speed * 110) * scaleAdj)
+              : Math.max(IDLE_RPM, coupledRpm);
+            const targetCapped = Math.min(revLim + 60, targetRpm);
+            if (state.rpm < revLim || !state.gas || targetCapped < state.rpm) {
+              const rate = targetCapped < state.rpm ? 9.5 : 16;
+              state.rpm += (targetCapped - state.rpm) * Math.min(1, dt * rate);
+            }
+          }
+
+          const rawG = ((v1 - v0) / Math.max(dt, 0.001)) / 9.81;
+          state.longG += (rawG - state.longG) * Math.min(1, dt * 12);
+        }
+
+        // Asymmetric gauge display damping: snappy throttle response, smooth mechanical drop on upshift
+        const dispRate = state.rpm >= state.displayRpm ? 22 : 9.5;
+        state.displayRpm += (state.rpm - state.displayRpm) * Math.min(1, dt * dispRate);
+        if (state.evActive && state.rpm === 0 && state.displayRpm < 15) state.displayRpm = 0;
+
+        const targetLatG = state.steer * (0.4 + 0.85 * Math.min(1, state.speed / 60));
+        state.latG += (targetLatG - state.latG) * Math.min(1, dt * 10);
+        const magG = Math.hypot(state.latG, state.longG);
+        if (magG > state.peakG) state.peakG = magG;
+        state.gTrail.push({ x: state.latG, y: state.longG });
+        if (state.gTrail.length > 14) state.gTrail.shift();
+
+        // Derived rich OBD-II sensor readings
+        const targetMap = state.evActive ? 101 : (state.gas ? Math.min(210, 82 + (state.rpm / maxRpm) * 125) : 34);
+        state.mapKpa += (targetMap - state.mapKpa) * Math.min(1, dt * 7);
+        state.mafGs = state.evActive ? 0 : +(2.4 + (state.rpm / maxRpm) * (state.gas ? 118 : 14)).toFixed(1);
+        state.load = state.evActive ? 0 : Math.round(Math.min(99, Math.max(15, 16 + (state.gas ? 74 : 2))));
+        state.voltage = +(14.1 + (state.rpm > 1400 ? 0.2 : 0)).toFixed(1);
+        state.intakeTemp = Math.round(30 + Math.max(0, state.mapKpa - 100) * 0.14);
+        state.oilTemp = Math.round(state.coolant + 4 + (state.speed > 120 ? 5 : 0));
+        state.timingDeg = state.evActive ? 0 : +(12 + (state.rpm / maxRpm) * 24 - (state.gas ? 6 : 0)).toFixed(1);
+        state.stft = state.evActive ? 0.0 : +((Math.sin(now * 0.002) * 1.5) + (state.gas ? 0.9 : -0.3)).toFixed(1);
+        state.lambda = state.evActive ? 1.00 : +(state.gas ? 0.88 : 1.00).toFixed(2);
+        state.fuelRateLh = state.evActive ? 0 : +(state.mafGs * 0.255).toFixed(1);
+
+        if (state.dragPhase === 'RUNNING') {
+          state.dragTime += dt;
+          state.dragDist += (state.speed / 3.6) * dt;
+          if (state.longG > state.dragPeakG) state.dragPeakG = state.longG;
+          if (state.split60 === null && state.speed >= 60) { state.split60 = state.dragTime; playTone(1180, 0.06, 'sine', 0.11); }
+          if (state.split100 === null && state.speed >= 100) {
+            state.split100 = state.dragTime; playTone(1320, 0.08, 'triangle', 0.12);
+            if (state.split100 < state.pb100) {
+              state.pb100 = +state.split100.toFixed(2); seedPbCurve(state.pb100);
+              showCallout('刷新纪录', SKINS[state.skinKey].go, 1200);
+            }
+          }
+          if (state.speed > 10 && state.pbCurve.length > 1) {
+            const m = state.pbCurve.find(p => p.spd >= state.speed);
+            if (m) state.ghostDelta = state.dragTime - m.t;
+          }
+          if (state.speed >= 120) {
+            state.split120 = state.dragTime;
+            state.dragPhase = 'FINISHED'; playFinish();
+          } else if (state.split100 !== null && state.dragTime - state.split100 > 2.2 && !state.gas) {
+            state.dragPhase = 'FINISHED';
+          }
+        }
+      }
+
+      function getDriveBadge(t) {
+        if (!state.bleConnected) return { text: '--', col: t.muted, sub: '状态' };
+        const mode = getDriveMode();
+        if (mode === 'HEV') {
+          if (state.regenActive) return { text: 'CHG', col: t.go, sub: '混动' };
+          if (state.evActive) return { text: 'EV', col: t.go, sub: '混动' };
+          return { text: 'HEV', col: state.rpm >= getRedlineRpm() ? t.danger : t.amber, sub: '混动' };
+        }
+        return {
+          text: state.speed < 1 && !state.gas ? 'N' : `G${state.gear}`,
+          col: state.rpm >= getRedlineRpm() ? t.danger : t.bone,
+          sub: '挡位',
+        };
+      }
+
+      // ============================================================
+      // 6. DIETER RAMS × LEICA 466×466 RENDERING PRIMITIVES
+      // ============================================================
+      const canvas = document.getElementById('amoled');
+      const ctx = canvas.getContext('2d');
+      const DPR = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = 466 * DPR;
+      canvas.height = 466 * DPR;
+      ctx.scale(DPR, DPR);
+
+      const CENTER = 233;
+      const RAD = Math.PI / 180;
+
+      function polar(cx, cy, r, deg) { return { x: cx + r * Math.cos(deg * RAD), y: cy + r * Math.sin(deg * RAD) }; }
+      function withGlow(color, blur, fn) {
+        ctx.save();
+        ctx.shadowColor = color;
+        ctx.shadowBlur = blur;
+        fn();
+        ctx.restore();
+      }
+      function arc(cy, radius, startDeg, endDeg, width, color, cx = CENTER, cap = 'butt') {
+        if (endDeg <= startDeg) return;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, startDeg * RAD, endDeg * RAD);
+        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = cap; ctx.stroke();
+      }
+      function circle(cx, cy, radius, width, color) {
+        ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+      }
+      function dot(cx, cy, diameter, color) {
+        ctx.beginPath(); ctx.arc(cx, cy, diameter / 2, 0, Math.PI * 2);
+        ctx.fillStyle = color; ctx.fill();
+      }
+      function line(x1, y1, x2, y2, width, color, cap = 'round') {
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = cap; ctx.stroke();
+      }
+      function mark(cy, deg, fromR, toR, width, color) {
+        const a = polar(CENTER, cy, fromR, deg); const b = polar(CENTER, cy, toR, deg);
+        line(a.x, a.y, b.x, b.y, width, color, 'butt');
+      }
+      function triangle(a, b, c, color) {
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y);
+        ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+      }
+      function frameBox(x, y, w, h, r, fill, border, borderW = 1) {
+        ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (border && borderW > 0) { ctx.strokeStyle = border; ctx.lineWidth = borderW; ctx.stroke(); }
+      }
+      function label(text, x, y, size, weight, color, align = 'center', family = '"Montserrat", "Inter", "Noto Sans SC", sans-serif') {
+        ctx.font = `${weight} ${size}px ${family}`;
+        ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y);
+      }
+      function drawTrackedText(text, cx, y, size, weight, color, tracking = 3, family = '"Montserrat", "Inter", sans-serif') {
+        ctx.font = `${weight} ${size}px ${family}`;
+        ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const chars = [...text];
+        const widths = chars.map(ch => ctx.measureText(ch).width);
+        const total = widths.reduce((a, b) => a + b, 0) + tracking * Math.max(0, chars.length - 1);
+        let cur = cx - total / 2;
+        chars.forEach((ch, i) => { ctx.fillText(ch, cur + widths[i] / 2, y); cur += widths[i] + tracking; });
+      }
+      function drawHand(deg, backLen, frontLen, backW, frontW, color, cy = CENTER) {
+        ctx.save(); ctx.translate(CENTER, cy); ctx.rotate(deg * RAD);
+        ctx.beginPath();
+        ctx.moveTo(-backLen, -backW / 2); ctx.lineTo(frontLen, -frontW / 2);
+        ctx.lineTo(frontLen, frontW / 2); ctx.lineTo(-backLen, backW / 2);
+        ctx.closePath(); ctx.fillStyle = color; ctx.fill(); ctx.restore();
+      }
+      function drawBraunButton(t, cx, cy, r, active, borderCol) {
+        circle(cx, cy, r + 4, 1, t.rim);
+        const g = ctx.createLinearGradient(cx, cy - r, cx, cy + r);
+        g.addColorStop(0, active ? t.signalDim : t.surfaceHi); g.addColorStop(1, t.surface);
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = g; ctx.fill();
+        circle(cx, cy, r, 1.4, borderCol);
+      }
+      // Curved right-edge round-screen scrollbar (pure watch/Leica polish)
+      function drawArcScrollbar(t, scroll, maxScroll) {
+        if (maxScroll <= 0) return;
+        const trackStart = -28, trackEnd = 28;
+        const trackSpan = trackEnd - trackStart;
+        arc(CENTER, 214, trackStart, trackEnd, 2.5, t.rim, CENTER, 'round');
+        const thumbSpan = 16;
+        const frac = scroll / maxScroll;
+        const t0 = trackStart + frac * (trackSpan - thumbSpan);
+        arc(CENTER, 214, t0, t0 + thumbSpan, 3, t.tickMid, CENTER, 'round');
+      }
+      // Top & bottom OLED fade masks for scrollable lists
+      function drawScrollFade(topY, botY) {
+        const gTop = ctx.createLinearGradient(0, topY, 0, topY + 22);
+        gTop.addColorStop(0, 'rgba(0,0,0,1)');
+        gTop.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = gTop;
+        ctx.fillRect(0, topY, 466, 22);
+
+        const gBot = ctx.createLinearGradient(0, botY - 26, 0, botY);
+        gBot.addColorStop(0, 'rgba(0,0,0,0)');
+        gBot.addColorStop(1, 'rgba(0,0,0,1)');
+        ctx.fillStyle = gBot;
+        ctx.fillRect(0, botY - 26, 466, 26);
+      }
+
+      function drawPageDots(t) {
+        if (state.screen === SCR.CLOCK && Math.abs(state.swipeOffset) < 2) return;
+        const list = MODE_SCREENS[state.appMode];
+        const curIdx = list.indexOf(state.screen);
+        const gap = 9;
+        const sx = CENTER - ((list.length - 1) * gap) / 2;
+        for (let i = 0; i < list.length; i++) {
+          dot(sx + i * gap, 444, i === curIdx ? 5 : 2.8, i === curIdx ? t.bone : t.tickDim);
+        }
+      }
+
+      function drawGlobalWarn(t, now) {
+        if (state.appMode === 'HIKE') return;
+        const tempLim = getTempWarnLimit();
+        const overheat = tempLim > 0 && state.coolant >= tempLim;
+        const hasDtc = state.dtcs.length > 0 && state.screen !== SCR.OBD;
+        if (!overheat && !hasDtc) return;
+        const pulse = 0.55 + 0.45 * Math.sin(now * 0.012);
+        const msg = overheat ? `高温 ${state.coolant}°C` : `故障 ${state.dtcs[0].code}`;
+        frameBox(CENTER - 64, 34, 128, 24, 4, t.surface, t.danger, 1.2);
+        dot(CENTER - 48, 46, 5.5, `rgba(${t.dangerRgb}, ${pulse})`);
+        label(msg, CENTER + 6, 46.5, 11.5, 700, t.danger);
+      }
+
+      // ============================================================
+      // 00. CLOCK (4 Master Watchfaces — Unified Theme Neutrals)
+      // ============================================================
+      function drawDialClock(t, now) {
+        const d = new Date();
+        const hr24 = d.getHours(), mn = d.getMinutes(), ss = d.getSeconds(), ms = d.getMilliseconds();
+        const hh = String(hr24).padStart(2, '0'), mm = String(mn).padStart(2, '0');
+        const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+        const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+        const dayStr = days[d.getDay()], monStr = months[d.getMonth()], dom = String(d.getDate()).padStart(2, '0');
+        const face = CLOCK_FACES[state.clockFaceIdx].id;
+
+        if (face === 'BOLD') {
+          dot(CENTER, 40, 7, t.signal);
+          label(hh, CENTER, 146, 152, 900, t.bone, 'center', '"Rubik", "Montserrat", sans-serif');
+          line(CENTER - 20, 232, CENTER + 20, 232, 4.5, t.signal, 'round');
+          label(mm, CENTER, 316, 152, 900, t.bone, 'center', '"Rubik", "Montserrat", sans-serif');
+          drawTrackedText(`${dayStr} ${dom} ${monStr}`, CENTER, 408, 13.5, 600, t.muted, 2.8);
+        } else if (face === 'BRAUN') {
+          for (let i = 0; i < 60; i++) {
+            const deg = i * 6 - 90, maj = i % 5 === 0;
+            mark(CENTER, deg, maj ? 194 : 200, 212, maj ? 2.4 : 1, maj ? t.bone : t.tickDim);
+          }
+          triangle({ x: CENTER, y: 54 }, { x: CENTER - 5.5, y: 44 }, { x: CENTER + 5.5, y: 44 }, t.signal);
+          for (let h = 1; h <= 12; h++) {
+            if (h === 3) continue;
+            const p = polar(CENTER, CENTER, 165, h * 30 - 90);
+            label(String(h), p.x, p.y, 19, 700, t.bone, 'center', '"Inter", sans-serif');
+          }
+          drawTrackedText('ROUNDOBD', CENTER, 136, 10, 700, t.tickMid, 3.2);
+          frameBox(364, CENTER - 16, 38, 32, 4, t.surface, t.tickDim, 1.2);
+          label(dom, 383, CENTER + 0.5, 16, 700, t.bone);
+          drawHand(((hr24 % 12) + mn / 60) * 30 - 90, 18, 114, 8.5, 6.5, t.bone);
+          drawHand((mn + ss / 60) * 6 - 90, 22, 164, 5.5, 4.5, t.bone);
+          drawHand(ss * 6 - 90, 34, 182, 2.2, 1.8, t.signal);
+          dot(CENTER, CENTER, 14, t.signal);
+          dot(CENTER, CENTER, 5, t.surface);
+        } else if (face === 'SBB') {
+          for (let i = 0; i < 60; i++) {
+            const deg = i * 6 - 90, maj = i % 5 === 0;
+            if (maj) mark(CENTER, deg, i === 0 ? 162 : 168, 212, i % 15 === 0 ? 8.5 : 7, t.bone);
+            else mark(CENTER, deg, 196, 212, 2.2, t.tickMid);
+          }
+          drawTrackedText('SBB · CFF', CENTER, 144, 10.5, 700, t.tickMid, 3.5);
+          const sbbSec = Math.min(60, ((ss + ms / 1000) / 58.5) * 60);
+          drawHand(((hr24 % 12) + mn / 60) * 30 - 90, 26, 126, 13, 10, t.bone);
+          drawHand(mn * 6 - 90, 30, 180, 10, 7.5, t.bone);
+          const secAngle = sbbSec * 6 - 90;
+          drawHand(secAngle, 46, 144, 3.2, 2.8, t.signal);
+          const disc = polar(CENTER, CENTER, 144, secAngle);
+          dot(disc.x, disc.y, 24, t.signal);
+          dot(CENTER, CENTER, 10, t.signal);
+          dot(CENTER, CENTER, 4, t.bg);
+        } else {
+          line(76, 144, 390, 144, 1, t.hairline, 'butt');
+          line(76, 326, 390, 326, 1, t.hairline, 'butt');
+          label(dayStr, 102, 118, 13.5, 700, t.muted, 'left');
+          label(`${dom} ${monStr}`, 364, 118, 13.5, 600, t.muted, 'right');
+          label(hh, CENTER - 82, 238, 126, 800, t.bone, 'center', '"Inter", sans-serif');
+          ctx.fillStyle = t.signal;
+          ctx.fillRect(CENTER - 4, 224, 8, 8);
+          label(mm, CENTER + 84, 238, 126, 400, t.muted, 'center', '"Inter", sans-serif');
+          const foot = state.speed > 1 ? `${Math.round(state.speed)} km/h` : (state.bleConnected ? '已连接' : '待机');
+          label(foot, CENTER, 358, 12.5, 600, t.tickMid);
+        }
+        drawGlobalWarn(t, now);
+      }
+
+      // ============================================================
+      // 01. DIGITAL INSTRUMENT (Razor 11px Power Arc + Generous Breathing Space)
+      // ============================================================
+      function drawDialDigital(t, now) {
+        const avail = state.bleConnected;
+        const maxRpm = getMaxRpm(), redRpm = getRedlineRpm(), maxK = maxRpm / 1000;
+        const start = 142, span = 256;
+        const rpmVis = state.displayRpm;
+        const ratio = avail ? Math.min(rpmVis, maxRpm) / maxRpm : 0;
+        const redStart = redRpm / maxRpm;
+        const curEnd = start + span * ratio;
+
+        arc(CENTER, 216, start, start + span * redStart, 11, t.rim);
+        arc(CENTER, 216, start + span * redStart, start + span, 11, t.dangerDim);
+
+        if (avail) {
+          if (state.evActive && rpmVis < 100) {
+            withGlow(t.go, 8, () => arc(CENTER, 216, start, start + 5, 11, t.go));
+          } else if (ratio > 0.005) {
+            const safeEnd = Math.min(curEnd, start + span * redStart);
+            const inHigh = rpmVis >= getShiftLow();
+            const inRed = curEnd > start + span * redStart;
+            const barCol = inHigh ? t.amber : t.bone;
+            withGlow(barCol, inHigh ? 8 : 4, () => arc(CENTER, 216, start, safeEnd, 11, barCol));
+            if (inRed) withGlow(t.danger, 10, () => arc(CENTER, 216, start + span * redStart, curEnd, 11.5, t.danger));
+            // Razor-crisp bright leading edge marker
+            mark(CENTER, curEnd, 210.5, 221.5, 2, t.bone);
+          }
+        }
+
+        const totalTicks = maxK * 5;
+        for (let i = 0; i <= totalTicks; i++) {
+          const a = start + (span * i) / totalTicks;
+          const maj = i % 5 === 0;
+          const isRed = (i / totalTicks) >= redStart - 0.001;
+          const col = isRed ? t.danger : maj ? t.tickMajor : t.tickDim;
+          mark(CENTER, a, maj ? 188 : 196, 204, maj ? 2.8 : 1.2, col);
+          if (maj) {
+            const p = polar(CENTER, CENTER, 165, a);
+            label(String(i / 5), p.x, p.y, 22, 800, isRed ? t.danger : t.bone);
+          }
+        }
+
+        label('×1000', CENTER, 108, 11, 700, t.muted);
+
+        const spdLim = getSpeedWarnLimit();
+        const overSpd = spdLim > 0 && state.speed >= spdLim;
+        if (avail) label(String(Math.round(state.speed)), CENTER, 204, 140, 800, overSpd ? t.danger : t.bone);
+        else { line(184, 208, 222, 208, 8, t.tickDim); line(244, 208, 282, 208, 8, t.tickDim); }
+        label('km/h', CENTER, 276, 13, 700, t.muted);
+
+        line(112, 302, 354, 302, 1, t.hairline, 'butt');
+        line(CENTER, 318, CENTER, 384, 1, t.hairline, 'butt');
+
+        const badge = getDriveBadge(t);
+        label(badge.text, 168, 340, 36, 800, badge.col);
+        label(badge.sub, 168, 374, 11.5, 600, t.muted);
+
+        const tempLim = getTempWarnLimit();
+        const isHev = getDriveMode() === 'HEV' && !(tempLim > 0 && state.coolant >= tempLim);
+        const rightVal = !avail ? '--' : (isHev ? `${Math.round(state.hvSoc)}%` : `${state.coolant}°`);
+        const rightCol = (tempLim > 0 && state.coolant >= tempLim) ? t.danger : t.bone;
+        label(rightVal, 298, 340, 36, 800, rightCol);
+        label(isHev ? '电量' : '水温', 298, 374, 11.5, 600, t.muted);
+
+        drawGlobalWarn(t, now);
+      }
+
+      // ============================================================
+      // 02. ANALOG TACHOMETER (Razor-Tapered Spear Needle + Crisp 6px Redline)
+      // ============================================================
+      function drawDialAnalog(t, now) {
+        const avail = state.bleConnected;
+        const maxRpm = getMaxRpm(), redRpm = getRedlineRpm(), maxK = maxRpm / 1000;
+        const cy = 224, start = 148, span = 244;
+        const ratio = avail ? Math.min(state.displayRpm, maxRpm) / maxRpm : 0;
+        const redStart = redRpm / maxRpm;
+        const angle = start + span * ratio;
+
+        arc(cy, 210, start, start + span, 1.2, t.hairline);
+        withGlow(t.danger, 8, () => arc(cy, 210, start + span * redStart, start + span, 6, t.danger));
+
+        const totalTicks = maxK * 10;
+        for (let i = 0; i <= totalTicks; i++) {
+          const a = start + (span * i) / totalTicks;
+          const isThou = i % 10 === 0, isHalf = i % 5 === 0 && !isThou;
+          const isRed = (i / totalTicks) >= redStart - 0.001;
+          const inner = isThou ? 182 : isHalf ? 192 : 199;
+          const col = isRed ? t.danger : isThou ? t.tickMajor : isHalf ? t.tickMid : t.tickDim;
+          mark(cy, a, inner, 207, isThou ? 3.2 : isHalf ? 1.6 : 1, col);
+          if (isThou) {
+            const p = polar(CENTER, cy, 158, a);
+            label(String(i / 10), p.x, p.y, 25, 800, isRed ? t.danger : t.bone);
+          }
+        }
+
+        label('×1000', CENTER, 134, 11, 700, t.muted);
+
+        const spdLim = getSpeedWarnLimit();
+        const overSpd = spdLim > 0 && state.speed >= spdLim;
+        if (avail) label(String(Math.round(state.speed)), CENTER, 316, 70, 800, overSpd ? t.danger : t.bone);
+        else label('--', CENTER, 316, 62, 800, t.muted);
+
+        const badge = getDriveBadge(t);
+        line(142, 360, 324, 360, 1, t.hairline, 'butt');
+        label(badge.text, 166, 382, 18, 800, badge.col);
+        label('KM/H', CENTER, 382, 13, 700, t.muted);
+        const tempLim = getTempWarnLimit();
+        const isHev = getDriveMode() === 'HEV' && !(tempLim > 0 && state.coolant >= tempLim);
+        const rightStat = isHev ? `${Math.round(state.hvSoc)}%` : `${state.coolant}°`;
+        label(avail ? rightStat : '--', 300, 382, 18, 800, (tempLim > 0 && state.coolant >= tempLim) ? t.danger : t.bone);
+
+        if (avail) {
+          // Sharp 4:1 tapered motorsport spear needle (9px base -> razor 2.2px tip)
+          const needleGlow = ratio > 0.65 ? 10 : 6;
+          withGlow(t.signal, needleGlow, () => drawHand(angle, 30, 186, 9, 2.2, t.signal, cy));
+          drawHand(angle, 12, 174, 1.4, 0.8, 'rgba(255, 255, 255, 0.4)', cy);
+        }
+        dot(CENTER, cy, 28, t.surfaceHi);
+        circle(CENTER, cy, 14, 1.4, t.tickDim);
+        dot(CENTER, cy, 9, t.bone);
+
+        drawGlobalWarn(t, now);
+      }
+
+      // ============================================================
+      // 03. PURE RPM GAUGE (Crisp Fig 1 Dual-Ring — Tight Optical Luminosity)
+      // ============================================================
+      function drawDialRpm(t, now) {
+        const avail = state.bleConnected;
+        const maxRpm = getMaxRpm(), redRpm = getRedlineRpm();
+        const rpmVis = state.displayRpm;
+        const ratio = avail ? Math.min(rpmVis, maxRpm) / maxRpm : 0;
+        const redStart = redRpm / maxRpm;
+        const isHigh = avail && rpmVis >= getShiftLow();
+        const isRed = avail && rpmVis >= redRpm;
+        const isMid = avail && rpmVis >= 2200 && !isHigh;
+
+        // 1. Outer 360° Crisp Status Ring (6px razor-sharp, tight 6-10px halo)
+        const ringCol = !avail ? t.tickDim : isHigh ? t.danger : isMid ? t.go : t.bone;
+        const ringBlur = !avail ? 0 : isHigh ? 10 : isMid ? 8 : 4;
+        if (ringBlur > 0) withGlow(ringCol, ringBlur, () => circle(CENTER, CENTER, 224, 6, ringCol));
+        else circle(CENTER, CENTER, 224, 6, ringCol);
+
+        // 2. Inner Crisp 270° RPM Power Band (14px clean mass, clear black gap inside outer ring)
+        const start = 135, span = 270;
+        arc(CENTER, 203, start, start + span, 14, t.rim);
+
+        const redDeg = start + span * redStart;
+        mark(CENTER, redDeg, 196, 210, 2.5, t.danger);
+
+        if (avail && ratio > 0.005) {
+          const curEnd = start + span * ratio;
+          const sweepCol = isRed ? t.danger : t.signal;
+          withGlow(sweepCol, isRed ? 10 : 7, () => arc(CENTER, 203, start, curEnd, 14, sweepCol));
+        }
+
+        // 3. Minimal Braun × Leica Top Signature
+        line(CENTER - 32, 114, CENTER - 11, 114, 1.2, t.hairline, 'round');
+        line(CENTER + 11, 114, CENTER + 32, 114, 1.2, t.hairline, 'round');
+        dot(CENTER, 114, 7, isRed ? t.danger : t.signal);
+
+        // 4. Crisp Hero Center RPM Readout (92px Bold Tabular, zero blurry text)
+        if (avail) {
+          const rpmStr = String(Math.round(rpmVis));
+          label(rpmStr, CENTER, 232, 92, 900, isRed ? t.danger : t.bone);
+        } else {
+          line(CENTER - 40, 232, CENTER - 10, 232, 7, t.bone, 'butt');
+          line(CENTER + 10, 232, CENTER + 40, 232, 7, t.bone, 'butt');
+        }
+        label('rpm', CENTER, 302, 20, 600, t.muted);
+
+        // 5. High-RPM Warning at 6 o'clock (only at redline)
+        if (isRed) {
+          const pulse = 0.65 + 0.35 * Math.sin(now * 0.02);
+          ctx.save(); ctx.globalAlpha = pulse;
+          label('高转速', CENTER, 374, 14.5, 800, t.danger);
+          ctx.restore();
+        }
+
+        drawGlobalWarn(t, now);
+      }
+
+      // ============================================================
+      // 04. DRAG MODE: WARNING -> SELECT -> F1 START -> 0-120 RUN -> RESULT
+      // ============================================================
+      // Pure Braun × Leica unboxed typographic callout (no box, no underline, crisp glow)
+      function drawDragCallout(t, now) {
+        if (now >= state.calloutUntil || !state.calloutTitle) return false;
+        const elapsed = now - state.calloutStart;
+        const dur = Math.max(1, state.calloutDur);
+        const p = Math.min(1, elapsed / dur);
+
+        let alpha = 1;
+        if (elapsed < 80) alpha = elapsed / 80;
+        else if (p > 0.76) alpha = Math.max(0, (1 - p) / 0.24);
+
+        let scale = 1;
+        if (elapsed < 110) scale = 0.90 + 0.12 * (elapsed / 110);
+        else if (elapsed < 200) scale = 1.02 - 0.02 * ((elapsed - 110) / 90);
+
+        const col = state.calloutColor;
+
+        // Crisp 3.5px luminous peripheral rim pulse (first 380ms)
+        if (elapsed < 380) {
+          const rimAlpha = Math.pow(1 - elapsed / 380, 1.4) * 0.92;
+          ctx.save();
+          ctx.globalAlpha = rimAlpha;
+          withGlow(col, 10, () => circle(CENTER, CENTER, 224, 3.5, col));
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(CENTER, 114);
+        ctx.scale(scale, scale);
+
+        ctx.font = '900 28px "Montserrat", "Inter", "Noto Sans SC", sans-serif';
+        const tw = ctx.measureText(state.calloutTitle).width;
+        withGlow(col, 9, () => {
+          dot(-tw / 2 - 14, 0, 7.5, col);
+          label(state.calloutTitle, 4, 0, 28, 900, col);
+        });
+
+        ctx.restore();
+        return true;
+      }
+
+      function drawDialDrag(t, now) {
+        if (state.dragPhase === 'WARNING') { drawDragWarning(t); return; }
+        if (state.dragPhase === 'SELECT') { drawDragSelect(t); return; }
+        if (state.dragPhase === 'FINISHED') { drawDragFinished(t); return; }
+
+        const maxRpm = getMaxRpm(), redRpm = getRedlineRpm(), maxK = maxRpm / 1000;
+        const start = 142, span = 256;
+        const ratio = Math.min(state.displayRpm, maxRpm) / maxRpm;
+        const curEnd = start + span * ratio;
+        const hasGears = getDriveMode() !== 'HEV';
+        const inShift = hasGears && state.dragPhase === 'RUNNING' && state.rpm >= getShiftLow() && state.rpm <= getShiftHigh() && state.gear < 6;
+        const inOverrev = hasGears && state.dragPhase === 'RUNNING' && state.rpm > getShiftHigh();
+        const inLaunch = state.dragPhase === 'STAGING' && state.rpm >= getLaunchLow() && state.rpm <= getLaunchHigh();
+
+        if (inOverrev && Math.sin(now * 0.04) > 0) withGlow(t.danger, 10, () => circle(CENTER, CENTER, 224, 3.5, t.danger));
+        else if (inShift || inLaunch) withGlow(t.go, 9, () => arc(CENTER, 224, 195, 345, 3.5, t.go));
+
+        // Razor 11px RPM power arc with generous black separation from ticks
+        arc(CENTER, 215, start, start + span, 11, t.rim);
+        if (state.dragPhase === 'STAGING') {
+          arc(CENTER, 215, start + span * (getLaunchLow() / maxRpm), start + span * (getLaunchHigh() / maxRpm), 11, `rgba(${t.goRgb}, 0.42)`);
+        } else {
+          if (hasGears) arc(CENTER, 215, start + span * (getShiftLow() / maxRpm), start + span * (getShiftHigh() / maxRpm), 11, `rgba(${t.goRgb}, 0.40)`);
+          arc(CENTER, 215, start + span * (redRpm / maxRpm), start + span, 11, t.dangerDim);
+        }
+
+        if (ratio > 0.005) {
+          const barCol = inLaunch || inShift ? t.go : inOverrev ? t.danger : t.bone;
+          const blur = (inLaunch || inShift || inOverrev) ? 10 : 4;
+          withGlow(barCol, blur, () => arc(CENTER, 215, start, curEnd, 11, barCol));
+          mark(CENTER, curEnd, 209.5, 220.5, 2, t.bone);
+        }
+
+        const totalTicks = maxK * 5;
+        for (let i = 0; i <= totalTicks; i++) {
+          const a = start + (span * i) / totalTicks, maj = i % 5 === 0;
+          const isRed = (i / totalTicks) >= (redRpm / maxRpm) - 0.001;
+          mark(CENTER, a, maj ? 188 : 196, 203, maj ? 2.4 : 1.1, isRed ? t.danger : maj ? t.tickMid : t.tickDim);
+        }
+
+        // Top F1 5-Light Gantry: visible ONLY during STAGING (and brief 350ms Lights-Out fade), vanishes once running!
+        if (state.launchMode === 'TREE') {
+          const fadeOutMs = state.dragPhase === 'RUNNING' ? (now - state.lightsOutAt) : -1;
+          const showLights = state.dragPhase === 'STAGING' || (fadeOutMs >= 0 && fadeOutMs < 350);
+          if (showLights) {
+            const gy = 80;
+            const xs = [CENTER - 52, CENTER - 26, CENTER, CENTER + 26, CENTER + 52];
+            ctx.save();
+            if (fadeOutMs >= 0) ctx.globalAlpha = Math.max(0, 1 - fadeOutMs / 350);
+            line(CENTER - 62, gy, CENTER + 62, gy, 1.5, t.rim, 'butt');
+            xs.forEach((lx, idx) => {
+              const litRed = state.dragPhase === 'STAGING' && state.stageStep >= (idx + 1) && state.stageStep <= 5;
+              if (litRed) {
+                withGlow(t.danger, 12, () => {
+                  circle(lx, gy, 9.5, 1.2, `rgba(${t.dangerRgb}, 0.55)`);
+                  dot(lx, gy, 14, t.danger);
+                });
+                dot(lx, gy, 4.5, 'rgba(255, 240, 240, 0.72)');
+              } else if (fadeOutMs >= 0) {
+                dot(lx, gy, 14, t.surface);
+                withGlow(t.go, 9, () => circle(lx, gy, 7, 1.8, t.go));
+              } else {
+                dot(lx, gy, 14, t.surface);
+                circle(lx, gy, 7, 1.2, t.tickDim);
+              }
+            });
+            ctx.restore();
+          }
+        } else if (state.dragPhase === 'ARMED') {
+          const pulse = 0.45 + 0.55 * Math.sin(now * 0.007);
+          dot(CENTER - 36, 80, 6.5, `rgba(${t.amberRgb}, ${pulse})`);
+          label('自动待命', CENTER + 8, 80.5, 13, 700, t.muted);
+        }
+
+        const hasBanner = now < state.calloutUntil && state.calloutTitle;
+        if (state.dragPhase === 'STAGING') {
+          if (state.stageStep === 0) {
+            label('准备发车', CENTER, 126, 16, 700, t.muted);
+          } else if (state.stageStep < 5) {
+            label(inLaunch ? '绿区蓄力' : '踩油门进绿区', CENTER, 126, 16, 700, inLaunch ? t.go : t.bone);
+          } else {
+            const pulse = 0.65 + 0.35 * Math.sin(now * 0.018);
+            ctx.save(); ctx.globalAlpha = pulse;
+            label(inLaunch ? '绿区锁定 · 等待熄灯' : '等待熄灯', CENTER, 126, 16.5, 800, inLaunch ? t.go : t.danger);
+            ctx.restore();
+          }
+          label(String(Math.round(state.rpm)), CENTER, 200, 86, 800, inLaunch ? t.go : t.bone);
+          label('起步转速', CENTER, 258, 12, 600, t.muted);
+        } else {
+          if (!hasBanner) {
+            if (inShift) withGlow(t.go, 8, () => label('立即换挡', CENTER, 114, 22, 900, t.go));
+            else if (inOverrev) withGlow(t.danger, 8, () => label('红线超转', CENTER, 114, 22, 900, t.danger));
+            else if (state.dragPhase === 'ARMED') label('踩油门起表', CENTER, 124, 16, 700, t.amber);
+          }
+
+          const timeStr = state.dragTime.toFixed(2);
+          ctx.font = '800 88px "Montserrat", "Inter", sans-serif';
+          const tw = ctx.measureText(timeStr).width;
+          const numCx = CENTER - 10;
+          label(timeStr, numCx, 198, 88, 800, state.dragPhase === 'RUNNING' ? t.bone : t.muted);
+          label('s', numCx + tw / 2 + 6, 218, 22, 700, t.muted, 'left');
+
+          if (state.ghostDelta !== null && state.dragPhase === 'RUNNING') {
+            const ahead = state.ghostDelta <= 0;
+            label(`最佳 ${ahead ? '' : '+'}${state.ghostDelta.toFixed(2)}s`, CENTER, 260, 14.5, 700, ahead ? t.go : t.danger);
+          } else {
+            const sub = state.split60 ? `0-60  ${state.split60.toFixed(2)}s` : `最佳 0-100  ${state.pb100.toFixed(2)}s`;
+            label(sub, CENTER, 260, 13.5, 600, t.muted);
+          }
+        }
+
+        line(106, 288, 360, 288, 1, t.hairline, 'butt');
+        line(184, 306, 184, 368, 1, t.hairline, 'butt');
+        line(282, 306, 282, 368, 1, t.hairline, 'butt');
+
+        const badge = getDriveBadge(t);
+        label(badge.text, 144, 326, 24, 800, inShift ? t.go : inOverrev ? t.danger : badge.col);
+        label(badge.sub, 144, 358, 11, 600, t.muted);
+
+        label(String(Math.round(state.speed)), CENTER, 326, 36, 800, t.bone);
+        label('km/h', CENTER, 358, 11, 600, t.muted);
+
+        const rVal = state.split100 ? `${state.split100.toFixed(2)}s` : `${Math.round(state.dragDist)}`;
+        label(rVal, 322, 326, 24, 800, state.split100 ? t.go : t.bone);
+        label(state.split100 ? '0-100' : '距离 m', 322, 358, 11, 600, t.muted);
+
+        // 0 → 120 km/h crisp progress bar (3px sharp glowing bar)
+        line(146, 392, 320, 392, 3, t.rim, 'round');
+        const frac = Math.min(1, state.speed / 120);
+        if (frac > 0.01) {
+          withGlow(t.signal, 7, () => line(146, 392, 146 + 174 * frac, 392, 3, t.signal, 'round'));
+        }
+
+        drawDragCallout(t, now);
+        drawGlobalWarn(t, now);
+      }
+
+      // STEP A: Safety Warning Gate (Dieter Rams × Leica minimal authority)
+      function drawDragWarning(t) {
+        ctx.beginPath();
+        ctx.moveTo(CENTER, 62);
+        ctx.lineTo(CENTER + 17, 92);
+        ctx.lineTo(CENTER - 17, 92);
+        ctx.closePath();
+        ctx.strokeStyle = t.danger;
+        ctx.lineWidth = 2.2;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        line(CENTER, 73, CENTER, 82, 2.2, t.danger);
+        dot(CENTER, 87, 2.6, t.danger);
+
+        label('安全提示', CENTER, 118, 14, 700, t.danger);
+        line(112, 140, 354, 140, 1, t.hairline, 'butt');
+
+        label('请在封闭路段或赛道使用', CENTER, 176, 18, 700, t.bone);
+        label('确认路面干燥 · 视线良好 · 无行人车辆', CENTER, 210, 13, 500, t.muted);
+        label('严禁在公共道路超速或危险驾驶', CENTER, 240, 13.5, 600, t.danger);
+
+        line(112, 274, 354, 274, 1, t.hairline, 'butt');
+
+        const btnY = 348, btnR = 34;
+        drawBraunButton(t, CENTER, btnY, btnR, false, t.bone);
+        label('OK', CENTER, btnY + 1, 17, 800, t.bone);
+      }
+
+      // STEP B: Unified Unboxed Hairline Mode Selector
+      function drawDragSelect(t) {
+        dot(CENTER, 46, 5.5, t.signal);
+        label('直线加速', CENTER, 70, 14, 700, t.muted);
+        line(112, 92, 354, 92, 1, t.hairline, 'butt');
+
+        const opts = [
+          { mode: 'TREE', num: '01', title: 'F1 五灯发车', sub: '五灯逐亮 · 熄灯起跑', y: 138 },
+          { mode: 'AUTO', num: '02', title: '油门自动起表', sub: '静止待命 · 踩油门即计', y: 226 },
+        ];
+
+        opts.forEach(o => {
+          const active = state.launchMode === o.mode;
+          circle(102, o.y, 8.5, 1.5, active ? t.signal : t.tickDim);
+          if (active) dot(102, o.y, 9, t.signal);
+
+          label(o.title, 126, o.y - 9, 18, 700, active ? t.bone : t.muted, 'left');
+          label(o.sub, 126, o.y + 14, 12, 500, active ? t.muted : t.tickDim, 'left');
+          label(o.num, 362, o.y, 15, 800, active ? t.signal : t.tickDim, 'right');
+        });
+
+        line(94, 182, 372, 182, 1, t.hairline, 'butt');
+        line(112, 272, 354, 272, 1, t.hairline, 'butt');
+
+        const btnY = 348, btnR = 36;
+        drawBraunButton(t, CENTER, btnY, btnR, false, t.signal);
+        dot(CENTER, btnY - 12, 6, t.signal);
+        label('开始', CENTER, btnY + 8, 16, 800, t.bone);
+      }
+
+      function drawDragFinished(t) {
+        label('加速成绩', CENTER, 72, 14, 700, t.go);
+        const valStr = state.split100 ? state.split100.toFixed(2) : '--';
+        ctx.font = '800 76px "Montserrat", "Inter", sans-serif';
+        const vw = ctx.measureText(valStr).width;
+        const cxNum = CENTER - 8;
+        label(valStr, cxNum, 142, 76, 800, t.bone);
+        if (state.split100) label('s', cxNum + vw / 2 + 5, 158, 20, 700, t.muted, 'left');
+        label(`0-100 km/h · 最佳 ${state.pb100.toFixed(2)}s`, CENTER, 194, 12.5, 600, t.muted);
+
+        line(96, 218, 370, 218, 1, t.hairline, 'butt');
+        line(96, 288, 370, 288, 1, t.hairline, 'butt');
+        line(96, 358, 370, 358, 1, t.hairline, 'butt');
+        line(CENTER, 218, CENTER, 358, 1, t.hairline, 'butt');
+
+        const cells = [
+          { x: 164, y: 253, k: '0-60', v: state.split60 ? state.split60.toFixed(2) + 's' : '--' },
+          { x: 302, y: 253, k: '0-120', v: state.split120 ? state.split120.toFixed(2) + 's' : '--' },
+          { x: 164, y: 323, k: '峰值 G', v: `${state.dragPeakG.toFixed(2)} G` },
+          { x: 302, y: 323, k: state.totalShifts ? '完美换挡' : '模式', v: state.totalShifts ? `${state.perfectShifts}/${state.totalShifts}` : ({ AT: '自动', MT: '手动', HEV: '混动' }[getDriveMode()]) },
+        ];
+        cells.forEach(c => {
+          label(c.v, c.x, c.y - 8, 22, 800, t.bone);
+          label(c.k, c.x, c.y + 17, 11, 600, t.muted);
+        });
+
+        const valid = Math.abs(state.slopePct) <= 1.0;
+        label(`坡度 ${state.slopePct > 0 ? '+' : ''}${state.slopePct}% · 点击重测`, CENTER, 392, 11.5, 600, valid ? t.muted : t.danger);
+      }
+
+      // ============================================================
+      // 04. CHRONOGRAPH / STOPWATCH (Layout intact — harmonized theme tokens)
+      // ============================================================
+      function drawDialChrono(t, now) {
+        const ms = swElapsedMs(now);
+        const totalSec = Math.floor(ms / 1000);
+        const mm = Math.floor(totalSec / 60) % 100;
+        const ss = totalSec % 60;
+        const cs = Math.floor((ms % 1000) / 10);
+        const secFloat = (ms % 60000) / 1000;
+
+        let holdFrac = 0;
+        if (state.swHoldActive && !state.swDidLongReset && ms > 0) {
+          const held = now - state.swHoldStart;
+          if (held > 160) {
+            holdFrac = Math.min(1, (held - 160) / 540);
+            if (holdFrac >= 1) { swReset(now); state.swDidLongReset = true; state.swHoldActive = false; holdFrac = 0; }
+          }
+        }
+
+        for (let i = 0; i < 60; i++) {
+          const deg = i * 6 - 90, maj = i % 5 === 0, card = i % 15 === 0, passed = ms > 0 && i <= ss;
+          const inner = card ? 184 : maj ? 190 : 199;
+          const col = card ? (i === 0 ? t.signal : (passed ? t.bone : t.tickMid))
+            : (passed ? (maj ? t.bone : t.muted) : (maj ? t.tickDim : t.rim));
+          mark(CENTER, deg, inner, 210, card ? 2.6 : maj ? 1.8 : 1, col);
+        }
+
+        if (ms > 0) {
+          const sweepDeg = -90 + (secFloat / 60) * 360;
+          arc(CENTER, 217, -90, sweepDeg, 2.5, state.swRunning ? t.signal : t.muted);
+          const tip = polar(CENTER, CENTER, 217, sweepDeg);
+          dot(tip.x, tip.y, 7, state.swRunning ? t.signal : t.bone);
+        }
+
+        if (holdFrac > 0) arc(CENTER, 224, -90, -90 + holdFrac * 360, 4, t.signal);
+
+        if (holdFrac > 0) drawTrackedText('RESET', CENTER, 114, 12.5, 700, t.signal, 4);
+        else if (now < state.swResetNoticeUntil) drawTrackedText('ZEROED', CENTER, 114, 12.5, 700, t.go, 4);
+        else {
+          const ledCol = state.swRunning ? `rgba(${t.signalRgb}, ${0.45 + 0.55 * Math.sin(now * 0.008)})` : (ms > 0 ? t.amber : t.tickDim);
+          dot(CENTER, 92, 5.5, ledCol);
+          drawTrackedText('CHRONO', CENTER, 116, 11.5, 700, t.tickMid, 4.5);
+        }
+
+        label(String(mm).padStart(2, '0'), CENTER - 16, 206, 108, 800, t.bone, 'right');
+        label(':', CENTER, 198, 86, 700, state.swRunning ? t.signal : t.tickDim, 'center');
+        label(String(ss).padStart(2, '0'), CENTER + 16, 206, 108, 800, t.bone, 'left');
+        label(`.${String(cs).padStart(2, '0')}`, CENTER, 280, 38, 700, state.swRunning ? t.signal : t.muted);
+
+        const btnY = 362, btnR = 26;
+        drawBraunButton(t, CENTER, btnY, btnR, state.swRunning, state.swRunning ? t.signal : t.tickDim);
+        if (state.swRunning) {
+          ctx.fillStyle = t.bone;
+          ctx.beginPath(); ctx.roundRect(CENTER - 6, btnY - 6, 12, 12, 2.5); ctx.fill();
+        } else {
+          dot(CENTER, btnY, 12, t.signal);
+        }
+
+        drawGlobalWarn(t, now);
+      }
+
+      // ============================================================
+      // 05. G-METER
+      // ============================================================
+      function drawDialGForce(t, now) {
+        const gy = 196, maxR = 118;
+        label('G 值', CENTER, 56, 14, 700, t.muted);
+        circle(CENTER, gy, maxR / 3, 1, t.rim);
+        circle(CENTER, gy, (maxR * 2) / 3, 1, t.hairline);
+        circle(CENTER, gy, maxR, 1.5, t.tickDim);
+        line(CENTER - maxR, gy, CENTER + maxR, gy, 1, t.rim, 'butt');
+        line(CENTER, gy - maxR, CENTER, gy + maxR, 1, t.rim, 'butt');
+        label('0.5', CENTER + maxR / 3 + 3, gy - 10, 11, 700, t.muted, 'left');
+        label('1.0', CENTER + (maxR * 2) / 3 + 3, gy - 10, 11, 700, t.muted, 'left');
+        label('1.5G', CENTER + maxR - 2, gy + 13, 11, 700, t.muted, 'right');
+
+        const n = state.gTrail.length;
+        for (let i = 0; i < n; i++) {
+          let tx = state.gTrail[i].x, ty = state.gTrail[i].y;
+          const m = Math.hypot(tx, ty);
+          if (m > 1.5) { tx = tx * 1.5 / m; ty = ty * 1.5 / m; }
+          dot(CENTER + (tx / 1.5) * maxR, gy + (ty / 1.5) * maxR, 3 + ((i + 1) * 5) / Math.max(1, n), t.tickDim);
+        }
+
+        let gx = state.latG, gyv = state.longG;
+        const mag = Math.hypot(gx, gyv);
+        if (mag > 1.5) { gx = gx * 1.5 / mag; gyv = gyv * 1.5 / mag; }
+        const bx = CENTER + (gx / 1.5) * maxR, by = gy + (gyv / 1.5) * maxR;
+        withGlow(t.signal, 8, () => {
+          line(CENTER, gy, bx, by, 2.2, t.signal);
+          dot(bx, by, 16, t.signal);
+        });
+        dot(bx, by, 5.5, t.bone);
+
+        line(100, 330, 366, 330, 1, t.hairline, 'butt');
+        line(188, 344, 188, 396, 1, t.hairline, 'butt');
+        line(278, 344, 278, 396, 1, t.hairline, 'butt');
+
+        label(`${state.latG >= 0 ? '+' : ''}${state.latG.toFixed(2)}`, 144, 358, 22, 800, t.bone);
+        label('横向', 144, 386, 11, 600, t.muted);
+        label(`${state.peakG.toFixed(2)}`, CENTER, 358, 24, 800, t.signal);
+        label('峰值 G', CENTER, 386, 11, 600, t.muted);
+        label(`${state.longG >= 0 ? '+' : ''}${state.longG.toFixed(2)}`, 322, 358, 22, 800, t.bone);
+        label('纵向', 322, 386, 11, 600, t.muted);
+
+        drawGlobalWarn(t, now);
+      }
+
+      // ============================================================
+      // 06. SCROLLABLE OBD DIAGNOSTICS (Pure Single-Line Leica Rows)
+      // ============================================================
+      function drawDialOBD(t) {
+        const rows = getObdRows(t);
+        const maxScroll = Math.max(0, rows.length * OBD_ROW_H - LIST_VIEW_H);
+
+        dot(CENTER - 42, 56, 6, state.bleConnected ? t.go : t.danger);
+        label('OBD 诊断', CENTER + 8, 56.5, 14, 700, t.muted);
+        line(112, 80, 354, 80, 1, t.hairline, 'butt');
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, LIST_TOP, 466, LIST_VIEW_H);
+        ctx.clip();
+
+        rows.forEach((r, i) => {
+          const y = LIST_TOP + i * OBD_ROW_H - state.obdScroll;
+          if (y + OBD_ROW_H < LIST_TOP - 10 || y > LIST_BOT + 10) return;
+
+          const midY = y + OBD_ROW_H / 2;
+          const dist = Math.abs(midY - CENTER);
+          const halfW = Math.min(156, Math.round(Math.sqrt(Math.max(4000, 196 * 196 - dist * dist))));
+          const xL = CENTER - halfW + 4;
+          const xR = CENTER + halfW - 10;
+
+          if (r.dotCol) {
+            dot(xL + 5, midY, 6.5, r.dotCol);
+            label(r.label, xL + 17, midY, 15.5, 700, r.id === 'dtc' && state.dtcs.length ? t.danger : t.bone, 'left');
+          } else {
+            label(r.label, xL, midY, 15.5, 600, t.subText, 'left');
+          }
+
+          label(r.val, xR, midY, 18.5, 800, r.col, 'right');
+
+          if (i < rows.length - 1) {
+            line(xL, y + OBD_ROW_H, xR, y + OBD_ROW_H, 1, t.rim, 'butt');
+          }
+        });
+
+        drawScrollFade(LIST_TOP, LIST_BOT);
+        ctx.restore();
+
+        drawArcScrollbar(t, state.obdScroll, maxScroll);
+      }
+
+      // ============================================================
+      // 08A. HIKE — OFFLINE BREADCRUMB NAVIGATION (Garmin × Leica)
+      // ============================================================
+      function drawDialHikeNav(t, now) {
+        if (state.hikeMarkMenu) { drawHikeMarkMenu(t); return; }
+
+        // Long-press progress ring (~0.6s) to open 4-category Waypoint Picker
+        let holdFrac = 0;
+        if (state.hikeHoldActive && !state.hikeDidLongMenu) {
+          const held = now - state.hikeHoldStart;
+          if (held > 140) {
+            holdFrac = Math.min(1, (held - 140) / 480);
+            if (holdFrac >= 1) {
+              state.hikeMarkMenu = true;
+              state.hikeDidLongMenu = true;
+              state.hikeHoldActive = false;
+              playTone(880, 0.05, 'sine', 0.08);
+              drawHikeMarkMenu(t);
+              return;
+            }
+          }
+        }
+
+        const sample = sampleHikeTrail(state.hikeProgress);
+        const scaleM = HIKE_SCALES[state.hikeScaleIdx];
+        const pxPerM = 178 / scaleM;
+        const cx = CENTER, cy = 232;
+        const cosH = Math.cos(state.hikeHeading);
+        const sinH = Math.sin(state.hikeHeading);
+        const offTrail = state.hikeOffDist > 30;
+
+        // World (East, North) -> Heading-Up Screen (x, y)
+        const toScreen = (wx, wy) => {
+          const dx = wx - sample.x;
+          const dy = wy - sample.y;
+          const rx = dx * cosH - dy * sinH;
+          const ry = dx * sinH + dy * cosH;
+          return { x: cx + rx * pxPerM, y: cy - ry * pxPerM };
+        };
+
+        // 1. Subtle Concentric Optical Range Rings + Rotating True North Indicator
+        circle(cx, cy, 96, 1, t.rim);
+        circle(cx, cy, 178, 1, t.hairline);
+        const nAng = -Math.PI / 2 - state.hikeHeading;
+        const nx = cx + Math.cos(nAng) * 204;
+        const ny = cy + Math.sin(nAng) * 204;
+        dot(nx, ny, 5, t.danger);
+        label('N', cx + Math.cos(nAng) * 190, cy + Math.sin(nAng) * 190, 10.5, 800, t.danger);
+
+        // 2. Clipped Trail Map Viewport
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(CENTER, CENTER, 214, 0, Math.PI * 2);
+        ctx.clip();
+
+        const curSeg = Math.floor(state.hikeProgress);
+
+        // Completed breadcrumb trail (behind hiker: subtle muted dots/line)
+        ctx.beginPath();
+        for (let i = 0; i <= Math.min(HIKE_TRAIL.length - 1, curSeg); i++) {
+          const p = toScreen(HIKE_TRAIL[i].x, HIKE_TRAIL[i].y);
+          if (i === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        const pCurTrail = toScreen(sample.trailX, sample.trailY);
+        ctx.lineTo(pCurTrail.x, pCurTrail.y);
+        ctx.strokeStyle = state.hikeTrackBack ? t.amber : t.tickMid;
+        ctx.lineWidth = state.hikeTrackBack ? 3.5 : 2.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        // Upcoming GPX route (ahead of hiker: razor-sharp luminous white trail)
+        ctx.beginPath();
+        ctx.moveTo(pCurTrail.x, pCurTrail.y);
+        for (let i = curSeg + 1; i < HIKE_TRAIL.length; i++) {
+          const p = toScreen(HIKE_TRAIL[i].x, HIKE_TRAIL[i].y);
+          ctx.lineTo(p.x, p.y);
+        }
+        ctx.strokeStyle = state.hikeTrackBack ? t.tickDim : t.bone;
+        ctx.lineWidth = state.hikeTrackBack ? 2 : 3.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        // Off-trail dashed crimson tether back to nearest trail point
+        if (state.hikeOffDist > 6) {
+          ctx.save();
+          ctx.setLineDash([5, 5]);
+          line(cx, cy, pCurTrail.x, pCurTrail.y, 2, t.danger, 'round');
+          ctx.restore();
+          dot(pCurTrail.x, pCurTrail.y, 7, t.danger);
+        }
+
+        // Key Trail Waypoints (Parking / Stream / Pass / Summit) + User Dropped Markers
+        const allWps = [
+          ...HIKE_TRAIL.filter(p => p.name).map(p => ({ x: p.x, y: p.y, name: p.name, user: false })),
+          ...state.hikeWaypoints,
+        ];
+        allWps.forEach(wp => {
+          const p = toScreen(wp.x, wp.y);
+          if (Math.hypot(p.x - CENTER, p.y - CENTER) > 195) return;
+          const col = wp.user ? t.go : (wp.name === '山顶' ? t.signal : t.bone);
+          dot(p.x, p.y, 8, t.bg);
+          circle(p.x, p.y, 4.5, 2, col);
+          label(wp.name, p.x + 10, p.y, 11.5, 700, col, 'left');
+        });
+
+        // Subtle forward heading cone from center arrow
+        const coneGrad = ctx.createLinearGradient(cx, cy, cx, cy - 58);
+        coneGrad.addColorStop(0, `rgba(${t.signalRgb}, 0.24)`);
+        coneGrad.addColorStop(1, `rgba(${t.signalRgb}, 0)`);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx - 20, cy - 56);
+        ctx.lineTo(cx + 20, cy - 56);
+        ctx.closePath();
+        ctx.fillStyle = coneGrad;
+        ctx.fill();
+
+        // Center Hiker Precision Arrow (always Heading-Up!)
+        const arrowCol = offTrail ? t.danger : t.signal;
+        withGlow(arrowCol, 10, () => {
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - 13);
+          ctx.lineTo(cx + 9.5, cy + 10);
+          ctx.lineTo(cx, cy + 4.5);
+          ctx.lineTo(cx - 9.5, cy + 10);
+          ctx.closePath();
+          ctx.fillStyle = arrowCol;
+          ctx.fill();
+        });
+
+        // Bottom OLED scrim so telemetry digits stay razor-clean over trail lines
+        const botScrim = ctx.createLinearGradient(0, 326, 0, 466);
+        botScrim.addColorStop(0, 'rgba(0,0,0,0)');
+        botScrim.addColorStop(0.28, 'rgba(0,0,0,0.92)');
+        botScrim.addColorStop(1, 'rgba(0,0,0,1)');
+        ctx.fillStyle = botScrim;
+        ctx.fillRect(0, 326, 466, 140);
+        ctx.restore();
+
+        // 3. Off-Trail Perimeter Warning Pulse OR Long-Press Waypoint Ring
+        if (holdFrac > 0) {
+          withGlow(t.go, 10, () => arc(CENTER, 224, -90, -90 + holdFrac * 360, 4, t.go));
+          label('标记路点', CENTER, 56, 14.5, 800, t.go);
+        } else if (now < state.hikeToastUntil && state.hikeToastText) {
+          withGlow(state.hikeToastCol || t.go, 8, () => label(state.hikeToastText, CENTER, 56, 14.5, 800, state.hikeToastCol || t.go));
+        } else if (offTrail) {
+          const pulse = 0.55 + 0.45 * Math.sin(now * 0.015);
+          ctx.save(); ctx.globalAlpha = pulse;
+          withGlow(t.danger, 10, () => circle(CENTER, CENTER, 224, 3.5, t.danger));
+          ctx.restore();
+          withGlow(t.danger, 8, () => label(`偏离路线 ${Math.round(state.hikeOffDist)}m`, CENTER, 56, 15, 800, t.danger));
+        } else if (state.hikeTrackBack) {
+          dot(CENTER - 36, 56, 6, t.amber);
+          label('原路返航', CENTER + 8, 56.5, 13.5, 700, t.amber);
+        } else {
+          label(`视野 ${scaleM}m`, CENTER, 56, 12.5, 700, t.muted);
+        }
+
+        // 4. Minimal Bottom 2-Column Telemetry (Remaining Distance | Live Altitude)
+        line(112, 344, 354, 344, 1, t.hairline, 'butt');
+        line(CENTER, 356, CENTER, 404, 1, t.hairline, 'butt');
+
+        const targetDistM = state.hikeTrackBack ? sample.walkedM : sample.remainM;
+        const distStr = targetDistM >= 1000 ? `${(targetDistM / 1000).toFixed(2)}km` : `${Math.round(targetDistM)}m`;
+        label(distStr, 170, 372, 21, 800, state.hikeTrackBack ? t.amber : t.bone);
+        label(state.hikeTrackBack ? '距停车点' : '距山顶', 170, 398, 11, 600, t.muted);
+
+        label(`${Math.round(sample.alt)}m`, 296, 372, 21, 800, t.bone);
+        label('当前海拔', 296, 398, 11, 600, t.muted);
+      }
+
+      // 4-Quadrant Braun × Leica Waypoint Category Picker (long-press on HIKE_NAV)
+      function drawHikeMarkMenu(t) {
+        dot(CENTER, 44, 5.5, t.go);
+        label('标记当前位置', CENTER, 68, 14, 700, t.muted);
+
+        // Clean 2×2 architectural crosshair grid (unboxed, glove-friendly touch targets)
+        line(96, 98, 370, 98, 1, t.hairline, 'butt');
+        line(96, 206, 370, 206, 1, t.hairline, 'butt');
+        line(96, 314, 370, 314, 1, t.hairline, 'butt');
+        line(CENTER, 98, CENTER, 314, 1, t.hairline, 'butt');
+
+        // Q1: 停车点 (Parking circle P)
+        circle(162, 138, 12, 1.8, t.bone);
+        label('P', 162.5, 139, 13, 800, t.bone);
+        label('停车点', 162, 174, 16, 700, t.bone);
+
+        // Q2: 水源 (Minimal geometric droplet)
+        ctx.beginPath();
+        ctx.moveTo(304, 125);
+        ctx.bezierCurveTo(314, 138, 314, 150, 304, 150);
+        ctx.bezierCurveTo(294, 150, 294, 138, 304, 125);
+        ctx.strokeStyle = t.go; ctx.lineWidth = 1.8; ctx.stroke();
+        label('水源', 304, 174, 16, 700, t.bone);
+
+        // Q3: 营地 (Minimal geometric A-frame tent)
+        ctx.beginPath();
+        ctx.moveTo(162, 234); ctx.lineTo(175, 256); ctx.lineTo(149, 256); ctx.closePath();
+        ctx.strokeStyle = t.amber; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.stroke();
+        line(162, 246, 162, 256, 1.6, t.amber);
+        label('营地', 162, 282, 16, 700, t.bone);
+
+        // Q4: 岔口 (Minimal Y-fork junction)
+        line(304, 257, 304, 246, 2, t.signal);
+        line(304, 246, 295, 236, 2, t.signal);
+        line(304, 246, 313, 236, 2, t.signal);
+        label('岔口', 304, 282, 16, 700, t.bone);
+
+        // Bottom circular Braun Cancel Button
+        const cy = 374, cr = 26;
+        drawBraunButton(t, CENTER, cy, cr, false, t.tickDim);
+        line(CENTER - 6, cy - 6, CENTER + 6, cy + 6, 2, t.muted);
+        line(CENTER + 6, cy - 6, CENTER - 6, cy + 6, 2, t.muted);
+      }
+
+      // ============================================================
+      // 08B. HIKE — ALTITUDE, ELEVATION GAIN & SUNSET COUNTDOWN
+      // ============================================================
+      function drawDialHikeAlt(t) {
+        const sample = sampleHikeTrail(state.hikeProgress);
+        const start = 142, span = 256;
+        const climbRatio = Math.min(1, Math.max(0, (sample.alt - HIKE_TRAIL[0].alt) / (HIKE_TRAIL[HIKE_TRAIL.length - 1].alt - HIKE_TRAIL[0].alt)));
+
+        // Crisp 11px Elevation Progress Arc (matching Digital Dial craft!)
+        arc(CENTER, 216, start, start + span, 11, t.rim);
+        if (climbRatio > 0.01) {
+          const endDeg = start + span * climbRatio;
+          withGlow(t.go, 8, () => arc(CENTER, 216, start, endDeg, 11, t.go));
+          mark(CENTER, endDeg, 210.5, 221.5, 2, t.bone);
+        }
+
+        // Top Sunset Countdown (critical offline alpine safety metric)
+        const nowDate = new Date();
+        const nowMin = nowDate.getHours() * 60 + nowDate.getMinutes();
+        const sunsetMin = 18 * 60 + 20; // offline solar calc approx for 31°N
+        const remMin = sunsetMin - nowMin;
+        const sunsetSoon = remMin > 0 && remMin <= 45;
+        const sunsetStr = remMin > 0
+          ? `日落 18:20 · 剩 ${Math.floor(remMin / 60)}h${String(remMin % 60).padStart(2, '0')}m`
+          : '已日落 · 注意照明';
+        dot(CENTER - 76, 98, 6, remMin <= 0 || sunsetSoon ? t.danger : t.amber);
+        label(sunsetStr, CENTER + 8, 98.5, 12.5, 700, remMin <= 0 || sunsetSoon ? t.danger : t.amber);
+
+        // Hero Center Altitude Readout
+        const altStr = String(Math.round(sample.alt));
+        ctx.font = '800 96px "Montserrat", "Inter", sans-serif';
+        const aw = ctx.measureText(altStr).width;
+        const numCx = CENTER - 10;
+        label(altStr, numCx, 196, 96, 800, t.bone);
+        label('m', numCx + aw / 2 + 6, 218, 24, 700, t.muted, 'left');
+        label('当前海拔', CENTER, 264, 12.5, 600, t.muted);
+
+        // Bottom 3-Column Hairline Grid (Gain | Distance | Steps)
+        line(100, 294, 366, 294, 1, t.hairline, 'butt');
+        line(186, 310, 186, 376, 1, t.hairline, 'butt');
+        line(280, 310, 280, 376, 1, t.hairline, 'butt');
+
+        label(`+${Math.round(sample.gainM)}`, 142, 330, 23, 800, t.go);
+        label('累计爬升 m', 142, 362, 10.5, 600, t.muted);
+
+        label(`${(sample.walkedM / 1000).toFixed(1)}`, CENTER, 330, 26, 800, t.bone);
+        label('已行 km', CENTER, 362, 10.5, 600, t.muted);
+
+        label(String(Math.round(state.hikeSteps)), 324, 330, 23, 800, t.bone);
+        label('步数', 324, 362, 10.5, 600, t.muted);
+      }
+
+      // ============================================================
+      // 08C. HIKE — EMERGENCY SOS BEACON & WGS84 COORDINATE CARD
+      // ============================================================
+      function drawDialHikeSos(t, now) {
+        const sample = sampleHikeTrail(state.hikeProgress);
+        const lat = (30.9812 + sample.y / 111111).toFixed(4);
+        const lon = (102.9005 + sample.x / (111111 * Math.cos(31 * RAD))).toFixed(4);
+
+        if (state.sosActive) {
+          const pulse = 0.4 + 0.6 * Math.abs(Math.sin(now * 0.012));
+          ctx.save(); ctx.globalAlpha = pulse;
+          withGlow(t.danger, 12, () => circle(CENTER, CENTER, 223, 4.5, t.danger));
+          ctx.restore();
+        }
+
+        // Precision Warning Triangle
+        ctx.beginPath();
+        ctx.moveTo(CENTER, 52);
+        ctx.lineTo(CENTER + 15, 78);
+        ctx.lineTo(CENTER - 15, 78);
+        ctx.closePath();
+        ctx.strokeStyle = t.danger;
+        ctx.lineWidth = 2.2;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        line(CENTER, 62, CENTER, 69, 2.2, t.danger);
+        dot(CENTER, 73.5, 2.4, t.danger);
+
+        label(state.sosActive ? 'SOS 求救鸣笛中' : '应急坐标卡', CENTER, 102, 14, 800, state.sosActive ? t.danger : t.muted);
+        line(108, 122, 358, 122, 1, t.hairline, 'butt');
+
+        // Crisp High-Contrast Coordinate Rows (readable in rain/dark/emergency)
+        const rows = [
+          { k: '北纬 N', v: `${lat}°` },
+          { k: '东经 E', v: `${lon}°` },
+          { k: '海拔', v: `${Math.round(sample.alt)} m` },
+        ];
+        rows.forEach((r, i) => {
+          const ry = 152 + i * 44;
+          label(r.k, 108, ry, 14, 600, t.muted, 'left');
+          label(r.v, 358, ry, 20, 800, t.bone, 'right');
+          if (i < rows.length - 1) line(108, ry + 22, 358, ry + 22, 1, t.rim, 'butt');
+        });
+        line(108, 274, 358, 274, 1, t.hairline, 'butt');
+
+        // Tactile Circular Braun SOS Trigger Button
+        const btnY = 348, btnR = 35;
+        drawBraunButton(t, CENTER, btnY, btnR, state.sosActive, state.sosActive ? t.danger : t.tickMid);
+        if (state.sosActive) {
+          withGlow(t.danger, 8, () => label('停止', CENTER, btnY + 1, 16, 800, t.danger));
+        } else {
+          label('SOS', CENTER, btnY + 1, 18, 900, t.danger);
+        }
+      }
+
+      // ============================================================
+      // 09. SCROLLABLE SETUP MENU (Top Hardware Status Bar + Single-Line Rows)
+      // ============================================================
+      function drawMiniBattery(x, y, pct, col, borderCol) {
+        const w = 18, h = 9.5;
+        frameBox(x, y - h / 2, w, h, 2, null, borderCol, 1.2);
+        ctx.fillStyle = borderCol;
+        ctx.fillRect(x + w + 1, y - 2.2, 2, 4.4);
+        const fillW = Math.max(2, Math.round((w - 4) * Math.max(0, Math.min(100, pct)) / 100));
+        ctx.fillStyle = col;
+        ctx.fillRect(x + 2, y - h / 2 + 2, fillW, h - 4);
+      }
+
+      function drawDialSetup(t) {
+        const rows = getSettingRows();
+        const maxScroll = Math.max(0, rows.length * SETUP_ROW_H - SETUP_VIEW_H);
+
+        label('设置', CENTER, 44, 13.5, 700, t.muted);
+
+        // 3-Column Precision Hardware Status Strip (OBD/GPX | GPS | Battery)
+        const sy = 76;
+        line(186, sy - 7, 186, sy + 7, 1, t.hairline, 'butt');
+        line(280, sy - 7, 280, sy + 7, 1, t.hairline, 'butt');
+
+        if (state.appMode === 'CAR') {
+          const obdCol = state.bleConnected ? t.go : t.danger;
+          dot(108, sy, 5.5, obdCol);
+          label(state.bleConnected ? `OBD ${state.bleLatencyMs}ms` : 'OBD 离线', 117, sy + 0.5, 11.5, 700, state.bleConnected ? t.bone : t.danger, 'left');
+        } else {
+          const gpxCol = state.hikeGpxLog ? t.go : t.muted;
+          dot(108, sy, 5.5, gpxCol);
+          label(state.hikeGpxLog ? 'GPX 记录' : 'GPX 暂停', 117, sy + 0.5, 11.5, 700, state.hikeGpxLog ? t.bone : t.muted, 'left');
+        }
+
+        const gpsOk = state.gpsSats >= 4;
+        dot(208, sy, 5.5, gpsOk ? t.go : t.amber);
+        label(`GPS ${state.gpsSats}`, 217, sy + 0.5, 11.5, 700, t.bone, 'left');
+
+        const batCol = state.devBatPct <= 20 ? t.danger : state.devBatPct <= 40 ? t.amber : t.go;
+        drawMiniBattery(296, sy, state.devBatPct, batCol, t.tickMid);
+        label(`${state.devBatPct}%`, 322, sy + 0.5, 11.5, 700, t.bone, 'left');
+
+        line(92, 100, 374, 100, 1, t.hairline, 'butt');
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, SETUP_LIST_TOP, 466, SETUP_VIEW_H);
+        ctx.clip();
+
+        rows.forEach((row, i) => {
+          const y = SETUP_LIST_TOP + i * SETUP_ROW_H - state.setupScroll;
+          if (y + SETUP_ROW_H < SETUP_LIST_TOP - 10 || y > LIST_BOT + 10) return;
+
+          const midY = y + SETUP_ROW_H / 2;
+          const dist = Math.abs(midY - CENTER);
+          const halfW = Math.min(156, Math.round(Math.sqrt(Math.max(4000, 196 * 196 - dist * dist))));
+          const xL = CENTER - halfW + 4;
+          const xR = CENTER + halfW - 10;
+
+          if (row.dot) {
+            dot(xL + 5, midY, 6.5, row.dot(t));
+            label(row.name, xL + 17, midY, 15.5, 700, t.bone, 'left');
+          } else {
+            label(row.name, xL, midY, 15.5, 600, t.subText, 'left');
+          }
+
+          label(row.getVal(), xR, midY, 15.5, 800, row.getCol(t), 'right');
+
+          if (i < rows.length - 1) {
+            line(xL, y + SETUP_ROW_H, xR, y + SETUP_ROW_H, 1, t.rim, 'butt');
+          }
+        });
+
+        drawScrollFade(SETUP_LIST_TOP, LIST_BOT);
+        ctx.restore();
+
+        drawArcScrollbar(t, state.setupScroll, maxScroll);
+      }
+
+      // ============================================================
+      // MAIN RENDER LOOP
+      // ============================================================
+      function render(now) {
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        stepPhysics(dt, now);
+
+        const t = SKINS[state.skinKey];
+        ctx.save();
+        ctx.clearRect(0, 0, 466, 466);
+
+        ctx.beginPath();
+        ctx.arc(CENTER, CENTER, CENTER, 0, Math.PI * 2);
+        ctx.clip();
+
+        ctx.fillStyle = t.bg;
+        ctx.fillRect(0, 0, 466, 466);
+
+        if (state.screenOff) {
+          label('已息屏 · 点 PWR 唤醒', CENTER, CENTER, 13, 600, t.tickDim);
+          ctx.restore();
+          requestAnimationFrame(render);
+          return;
+        }
+
+        if (state.hudMirror && state.screen !== SCR.SETUP) {
+          ctx.translate(466, 0); ctx.scale(-1, 1);
+        }
+        if (Math.abs(state.swipeOffset) > 1) {
+          ctx.translate(state.swipeOffset * 0.32, 0);
+        }
+
+        if (state.screen !== SCR.CLOCK && state.screen !== SCR.RPM) circle(CENTER, CENTER, 225, 1, t.rim);
+
+        if (state.screen === SCR.CLOCK) drawDialClock(t, now);
+        else if (state.screen === SCR.DIGITAL) drawDialDigital(t, now);
+        else if (state.screen === SCR.ANALOG) drawDialAnalog(t, now);
+        else if (state.screen === SCR.RPM) drawDialRpm(t, now);
+        else if (state.screen === SCR.DRAG) drawDialDrag(t, now);
+        else if (state.screen === SCR.CHRONO) drawDialChrono(t, now);
+        else if (state.screen === SCR.GMETER) drawDialGForce(t, now);
+        else if (state.screen === SCR.OBD) drawDialOBD(t);
+        else if (state.screen === SCR.HIKE_NAV) drawDialHikeNav(t, now);
+        else if (state.screen === SCR.HIKE_ALT) drawDialHikeAlt(t);
+        else if (state.screen === SCR.HIKE_SOS) drawDialHikeSos(t, now);
+        else drawDialSetup(t);
+
+        drawPageDots(t);
+
+        const dimAlpha = [0, 0, 0.24, 0.52][state.brightIdx] || 0;
+        if (dimAlpha > 0) {
+          ctx.fillStyle = `rgba(0, 0, 0, ${dimAlpha})`;
+          ctx.fillRect(0, 0, 466, 466);
+        }
+
+        ctx.restore();
+
+        if (state.appMode === 'CAR') {
+          const b = getDriveBadge(t);
+          document.getElementById('liveBrief').textContent =
+            `${Math.round(state.speed)} km/h · ${Math.round(state.rpm)} rpm · ${b.text}`;
+          const readyShift = getDriveMode() !== 'HEV' && state.dragPhase === 'RUNNING' && state.rpm >= getShiftLow() && state.gear < 6;
+          document.getElementById('btnShift').classList.toggle('ready', readyShift);
+        } else {
+          const s = sampleHikeTrail(state.hikeProgress);
+          document.getElementById('hikeBrief').textContent =
+            `${Math.round(s.alt)} m · +${Math.round(s.gainM)}m · ${(s.walkedM / 1000).toFixed(1)}km`;
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      // ============================================================
+      // 7. GESTURE ENGINE (Horizontal Swipe + Vertical Scroll + Tap + Long Press)
+      // ============================================================
+      function syncWatchfaceCard() {
+        const card = document.getElementById('wfCard');
+        const info = CLOCK_FACES[state.clockFaceIdx];
+        card.style.display = state.screen === SCR.CLOCK ? 'flex' : 'none';
+        document.getElementById('wfName').textContent = info.title;
+        document.getElementById('wfDesc').textContent = info.desc;
+      }
+
+      function rebuildScreenNav() {
+        const nav = document.getElementById('screenNav');
+        nav.innerHTML = '';
+        MODE_SCREENS[state.appMode].forEach(id => {
+          const btn = document.createElement('button');
+          btn.className = 'dial-tab' + (id === state.screen ? ' active' : '');
+          btn.dataset.screen = id;
+          btn.textContent = SCREEN_META[id];
+          btn.addEventListener('click', () => goToScreen(id));
+          nav.appendChild(btn);
+        });
+      }
+
+      function setAppMode(mode, jumpToHero = true) {
+        state.appMode = mode;
+        state.setupScroll = 0;
+        state.sosActive = false;
+        const allowed = MODE_SCREENS[mode];
+        if (jumpToHero) {
+          state.screen = mode === 'HIKE' ? SCR.HIKE_NAV : SCR.CLOCK;
+        } else if (!allowed.includes(state.screen)) {
+          state.screen = allowed[0];
+        }
+        document.getElementById('modeCar').classList.toggle('active', mode === 'CAR');
+        document.getElementById('modeHike').classList.toggle('active', mode === 'HIKE');
+        document.getElementById('modeCar').setAttribute('aria-selected', mode === 'CAR');
+        document.getElementById('modeHike').setAttribute('aria-selected', mode === 'HIKE');
+        document.getElementById('carConsole').style.display = mode === 'CAR' ? 'block' : 'none';
+        document.getElementById('hikeConsole').style.display = mode === 'HIKE' ? 'block' : 'none';
+        document.getElementById('btnBoot').title = mode === 'CAR'
+          ? 'BOOT 键：快捷切换配色'
+          : 'BOOT 键（徒步）：短按盲操一键打点 · 长按开关原路返航';
+        document.getElementById('kbdFooter').innerHTML = mode === 'CAR'
+          ? '<strong>手势</strong>：左右滑切换表盘；<strong>诊断 / 设置</strong>屏支持<strong>上下拖动或触控板滚轮</strong>浏览全部项目；<strong>直线加速</strong>先确认安全提示 → 选模式 → 开始。<br />键盘：<span class="kbd">W</span>油门 <span class="kbd">S</span>刹车 <span class="kbd">A</span>/<span class="kbd">D</span>过弯 <span class="kbd">Shift</span>升挡 <span class="kbd">Space</span>确认 <span class="kbd">←</span>/<span class="kbd">→</span>切表'
+          : '<strong>徒步打点</strong>：① 循迹导航屏<strong>长按 0.6 秒</strong>选「停车点 / 水源 / 营地 / 岔口」；② 侧边 <strong>BOOT 键短按</strong>盲操一键打点，<strong>长按</strong>开关原路返航。<br />轻点导航屏切换视野 · 键盘 <span class="kbd">←</span>/<span class="kbd">→</span> 切表';
+        rebuildScreenNav();
+        syncWatchfaceCard();
+        playTone(mode === 'HIKE' ? 880 : 660, 0.04, 'sine', 0.06);
+      }
+
+      function goToScreen(target) {
+        const prev = state.screen;
+        state.screen = target;
+        if (target === SCR.DRAG && prev !== SCR.DRAG && state.dragPhase !== 'RUNNING' && state.dragPhase !== 'STAGING') {
+          enterDragWarning();
+        }
+        syncNav();
+      }
+
+      function syncNav() {
+        document.querySelectorAll('#screenNav .dial-tab').forEach(b => {
+          b.classList.toggle('active', b.dataset.screen === state.screen);
+        });
+        syncWatchfaceCard();
+      }
+
+      function nextWatchface() {
+        state.clockFaceIdx = (state.clockFaceIdx + 1) % CLOCK_FACES.length;
+        syncWatchfaceCard(); playTone(760, 0.035, 'sine', 0.05);
+      }
+
+      function applySkin(key) {
+        state.skinKey = key;
+        const s = SKINS[key];
+        const root = document.documentElement.style;
+        root.setProperty('--accent', s.signal);
+        root.setProperty('--accent-rgb', s.signalRgb);
+        root.setProperty('--warn', s.danger);
+        root.setProperty('--warn-rgb', s.dangerRgb);
+        root.setProperty('--live', s.go);
+        root.setProperty('--live-rgb', s.goRgb);
+        root.setProperty('--txt', s.bone);
+        root.setProperty('--muted', s.muted);
+      }
+
+      function switchScreen(delta) {
+        const list = MODE_SCREENS[state.appMode];
+        const idx = list.indexOf(state.screen);
+        goToScreen(list[(idx + delta + list.length) % list.length]);
+        playTone(620, 0.025, 'sine', 0.04);
+      }
+
+      document.getElementById('modeCar').addEventListener('click', () => setAppMode('CAR', true));
+      document.getElementById('modeHike').addEventListener('click', () => setAppMode('HIKE', true));
+      document.getElementById('btnNextWf').addEventListener('click', nextWatchface);
+
+      const surface = document.getElementById('touchSurface');
+      let startX = null, startY = null, lastY = 0, lastMoveTime = 0, moved = false;
+
+      surface.addEventListener('pointerdown', e => {
+        startX = e.clientX;
+        startY = e.clientY;
+        lastY = e.clientY;
+        lastMoveTime = performance.now();
+        gestureAxis = null;
+        moved = false;
+        state.obdVel = 0;
+        state.setupVel = 0;
+        state.swDidLongReset = false;
+        state.hikeDidLongMenu = false;
+        if (state.screen === SCR.CHRONO && !state.screenOff) {
+          state.swHoldStart = performance.now();
+          state.swHoldActive = true;
+        } else if (state.screen === SCR.HIKE_NAV && !state.hikeMarkMenu && !state.screenOff) {
+          state.hikeHoldStart = performance.now();
+          state.hikeHoldActive = true;
+        }
+        surface.setPointerCapture(e.pointerId);
+      });
+
+      surface.addEventListener('pointermove', e => {
+        if (startX === null) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        const now = performance.now();
+
+        if (gestureAxis === null && Math.hypot(dx, dy) > 8) {
+          moved = true;
+          state.swHoldActive = false;
+          state.hikeHoldActive = false;
+          const isScrollScreen = state.screen === SCR.OBD || state.screen === SCR.SETUP;
+          gestureAxis = (isScrollScreen && Math.abs(dy) > Math.abs(dx) * 1.1) ? 'y' : 'x';
+        }
+
+        if (gestureAxis === 'y') {
+          const rect = surface.getBoundingClientRect();
+          const deltaCanvas = -(e.clientY - lastY) * (466 / rect.height);
+          const dtMove = Math.max(0.008, (now - lastMoveTime) / 1000);
+          if (state.screen === SCR.OBD) {
+            state.obdScroll = clampScroll(state.obdScroll + deltaCanvas, 16, OBD_ROW_H, LIST_VIEW_H);
+            state.obdVel = deltaCanvas / dtMove;
+          } else if (state.screen === SCR.SETUP) {
+            state.setupScroll = clampScroll(state.setupScroll + deltaCanvas, getSettingRows().length, SETUP_ROW_H, SETUP_VIEW_H);
+            state.setupVel = deltaCanvas / dtMove;
+          }
+        } else if (gestureAxis === 'x') {
+          state.swipeOffset = Math.max(-130, Math.min(130, dx));
+        }
+        lastY = e.clientY;
+        lastMoveTime = now;
+      });
+
+      surface.addEventListener('pointerup', e => {
+        if (startX === null) return;
+        const dx = e.clientX - startX;
+        const axis = gestureAxis;
+        startX = null; startY = null; gestureAxis = null;
+        state.swipeOffset = 0;
+        state.swHoldActive = false;
+        state.hikeHoldActive = false;
+
+        if (axis === 'x') {
+          if (state.hikeMarkMenu) return;
+          if (dx < -48) { switchScreen(1); return; }
+          if (dx > 48) { switchScreen(-1); return; }
+          return;
+        }
+        if (axis === 'y') return;
+        if (state.swDidLongReset) { state.swDidLongReset = false; return; }
+        if (state.hikeDidLongMenu) { state.hikeDidLongMenu = false; return; }
+
+        if (!moved && !state.screenOff) {
+          const rect = surface.getBoundingClientRect();
+          const x = (e.clientX - rect.left) * (466 / rect.width);
+          const y = (e.clientY - rect.top) * (466 / rect.height);
+
+          if (state.screen === SCR.CLOCK) {
+            nextWatchface();
+          } else if (state.screen === SCR.DRAG) {
+            if (state.dragPhase === 'WARNING') {
+              if (Math.hypot(x - CENTER, y - 348) <= 46) {
+                enterDragSelect();
+                playTone(780, 0.045, 'sine', 0.08);
+              }
+            } else if (state.dragPhase === 'SELECT') {
+              if (y >= 94 && y <= 182) { state.launchMode = 'TREE'; playTone(740, 0.035, 'sine', 0.06); }
+              else if (y >= 186 && y <= 274) { state.launchMode = 'AUTO'; playTone(740, 0.035, 'sine', 0.06); }
+              else if (Math.hypot(x - CENTER, y - 348) <= 46) beginSelectedDragMode();
+            } else if (state.dragPhase === 'FINISHED') {
+              enterDragSelect(); playTone(680, 0.04, 'sine', 0.06);
+            } else if (state.dragPhase === 'RUNNING') {
+              performShiftUp();
+            }
+          } else if (state.screen === SCR.CHRONO) {
+            swToggleRun();
+          } else if (state.screen === SCR.GMETER) {
+            state.peakG = 0; playTone(880, 0.045, 'sine', 0.06);
+          } else if (state.screen === SCR.HIKE_NAV) {
+            if (state.hikeMarkMenu) {
+              if (Math.hypot(x - CENTER, y - 374) <= 34) {
+                state.hikeMarkMenu = false;
+                playTone(520, 0.035, 'sine', 0.05);
+              } else if (y >= 98 && y < 206) {
+                dropHikeWaypoint(x < CENTER ? '停车点' : '水源');
+                state.hikeMarkMenu = false;
+              } else if (y >= 206 && y <= 314) {
+                dropHikeWaypoint(x < CENTER ? '营地' : '岔口');
+                state.hikeMarkMenu = false;
+              }
+            } else {
+              state.hikeScaleIdx = (state.hikeScaleIdx + 1) % HIKE_SCALES.length;
+              document.getElementById('btnHikeZoom').textContent = `缩放视野 ${HIKE_SCALES[state.hikeScaleIdx]}m`;
+              playTone(760, 0.035, 'sine', 0.06);
+            }
+          } else if (state.screen === SCR.HIKE_SOS) {
+            if (Math.hypot(x - CENTER, y - 348) <= 46) toggleSos();
+          } else if (state.screen === SCR.OBD) {
+            if (y >= LIST_TOP && y <= LIST_BOT) {
+              const idx = Math.floor((y - LIST_TOP + state.obdScroll) / OBD_ROW_H);
+              const rows = getObdRows(SKINS[state.skinKey]);
+              if (idx >= 0 && idx < rows.length && rows[idx].action) rows[idx].action();
+            }
+          } else if (state.screen === SCR.SETUP) {
+            if (y >= SETUP_LIST_TOP && y <= LIST_BOT) {
+              const idx = Math.floor((y - SETUP_LIST_TOP + state.setupScroll) / SETUP_ROW_H);
+              const rows = getSettingRows();
+              if (idx >= 0 && idx < rows.length) {
+                rows[idx].toggle();
+                playTone(760, 0.035, 'sine', 0.06);
+              }
+            }
+          }
+        }
+      });
+
+      // Mouse wheel / MacBook two-finger trackpad scroll right on the round AMOLED!
+      surface.addEventListener('wheel', e => {
+        if (state.screenOff) return;
+        if (state.screen === SCR.OBD) {
+          e.preventDefault();
+          state.obdVel = 0;
+          state.obdScroll = clampScroll(state.obdScroll + e.deltaY * 0.7, 16, OBD_ROW_H, LIST_VIEW_H);
+        } else if (state.screen === SCR.SETUP) {
+          e.preventDefault();
+          state.setupVel = 0;
+          state.setupScroll = clampScroll(state.setupScroll + e.deltaY * 0.7, getSettingRows().length, SETUP_ROW_H, SETUP_VIEW_H);
+        }
+      }, { passive: false });
+
+      function showHikeToast(text, col) {
+        state.hikeToastText = text;
+        state.hikeToastCol = col || SKINS[state.skinKey].go;
+        state.hikeToastUntil = performance.now() + 1500;
+      }
+
+      function dropHikeWaypoint(customName) {
+        const s = sampleHikeTrail(state.hikeProgress);
+        const name = customName || `路点${state.hikeWaypoints.length + 1}`;
+        state.hikeWaypoints.push({ x: s.x, y: s.y, name, user: true });
+        showHikeToast(`已标记 · ${name}`, SKINS[state.skinKey].go);
+        playShiftGood();
+      }
+
+      function toggleHikeTrackBack() {
+        state.hikeTrackBack = !state.hikeTrackBack;
+        const btn = document.getElementById('btnHikeBack');
+        btn.classList.toggle('on', state.hikeTrackBack);
+        btn.textContent = state.hikeTrackBack ? '恢复前进' : '原路返航';
+        showHikeToast(state.hikeTrackBack ? '已开启原路返航' : '已恢复正向导航', SKINS[state.skinKey].amber);
+        playTone(state.hikeTrackBack ? 880 : 620, 0.06, 'triangle', 0.08);
+      }
+
+      document.getElementById('btnPwr').addEventListener('click', () => {
+        if (!state.screenOff && state.screen === SCR.CHRONO) swToggleRun();
+        else { state.screenOff = !state.screenOff; playTone(state.screenOff ? 360 : 780, 0.04, 'sine', 0.07); }
+      });
+
+      // Physical BOOT button: Car = Cycle Skin; Hike = Short Press Blind Waypoint, Long Press TrackBack
+      const btnBoot = document.getElementById('btnBoot');
+      let bootTimer = null, bootLongFired = false;
+      btnBoot.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        bootLongFired = false;
+        if (state.appMode === 'HIKE') {
+          bootTimer = setTimeout(() => {
+            bootLongFired = true;
+            goToScreen(SCR.HIKE_NAV);
+            toggleHikeTrackBack();
+          }, 750);
+        }
+      });
+      btnBoot.addEventListener('pointerup', () => {
+        if (bootTimer) { clearTimeout(bootTimer); bootTimer = null; }
+        if (bootLongFired) return;
+        if (state.appMode === 'CAR') {
+          applySkin(SKIN_ORDER[(SKIN_ORDER.indexOf(state.skinKey) + 1) % SKIN_ORDER.length]);
+          playTone(840, 0.035, 'triangle', 0.06);
+        } else {
+          goToScreen(SCR.HIKE_NAV);
+          state.hikeMarkMenu = false;
+          dropHikeWaypoint();
+        }
+      });
+      btnBoot.addEventListener('pointerleave', () => {
+        if (bootTimer) { clearTimeout(bootTimer); bootTimer = null; }
+      });
+
+      function bindHold(id, prop) {
+        const el = document.getElementById(id);
+        const set = v => { state[prop] = v; state.demoAi = false; el.classList.toggle('pressed', v); };
+        el.addEventListener('pointerdown', e => { e.preventDefault(); set(true); ensureAudio(); });
+        window.addEventListener('pointerup', () => set(false));
+        el.addEventListener('pointerleave', () => { if (state[prop]) set(false); });
+      }
+      bindHold('btnGas', 'gas');
+      bindHold('btnBrake', 'brake');
+
+      document.getElementById('btnShift').addEventListener('click', () => { state.demoAi = false; performShiftUp(); });
+      document.getElementById('btnStage').addEventListener('click', () => {
+        if (state.screen === SCR.DRAG && state.dragPhase === 'WARNING') { enterDragSelect(); playTone(780, 0.04, 'sine', 0.07); }
+        else if (state.screen === SCR.DRAG && state.dragPhase === 'SELECT') beginSelectedDragMode();
+        else goToScreen(SCR.DRAG);
+      });
+      document.getElementById('btnDemoRun').addEventListener('click', startAiDemo);
+
+      const coolantSlider = document.getElementById('coolantSlider');
+      coolantSlider.addEventListener('input', () => {
+        state.coolant = Number(coolantSlider.value);
+        document.getElementById('coolantVal').textContent = `${state.coolant} °C`;
+      });
+
+      const steerSlider = document.getElementById('steerSlider');
+      steerSlider.addEventListener('input', () => {
+        state.steer = Number(steerSlider.value) / 100;
+        document.getElementById('steerVal').textContent = `${(state.steer * 1.25).toFixed(2)} G`;
+      });
+
+      document.getElementById('btnFault').addEventListener('click', () => {
+        if (state.dtcs.length === 0) { state.dtcs = [{ code: 'P0300', desc: '随机/多缸失火' }]; playOverrev(); }
+        else { state.dtcs = []; playShiftGood(); }
+      });
+
+      document.getElementById('btnOpenSettings').addEventListener('click', () => goToScreen(SCR.SETUP));
+
+      // Outdoor Hiking Console Bindings
+      function toggleSos() {
+        state.sosActive = !state.sosActive;
+        state.sosTimer = 0;
+        state.sosStepIdx = 0;
+        const btn = document.getElementById('btnHikeSos');
+        btn.classList.toggle('danger-on', state.sosActive);
+        btn.textContent = state.sosActive ? '停止 SOS' : '应急 SOS';
+        if (state.sosActive) goToScreen(SCR.HIKE_SOS);
+      }
+      document.getElementById('btnHikeWalk').addEventListener('click', e => {
+        state.hikeWalking = !state.hikeWalking;
+        e.target.classList.toggle('on', state.hikeWalking);
+        e.target.textContent = state.hikeWalking ? '暂停行进' : '继续行进';
+      });
+      document.getElementById('btnHikeZoom').addEventListener('click', e => {
+        state.hikeScaleIdx = (state.hikeScaleIdx + 1) % HIKE_SCALES.length;
+        e.target.textContent = `缩放视野 ${HIKE_SCALES[state.hikeScaleIdx]}m`;
+        goToScreen(SCR.HIKE_NAV);
+        playTone(760, 0.035, 'sine', 0.06);
+      });
+      document.getElementById('btnHikeOff').addEventListener('click', e => {
+        state.hikeOffTrack = !state.hikeOffTrack;
+        e.target.classList.toggle('danger-on', state.hikeOffTrack);
+        e.target.textContent = state.hikeOffTrack ? '回到主路线' : '模拟偏航';
+        goToScreen(SCR.HIKE_NAV);
+      });
+      document.getElementById('btnHikeBack').addEventListener('click', () => {
+        goToScreen(SCR.HIKE_NAV);
+        toggleHikeTrackBack();
+      });
+      document.getElementById('btnHikeMark').addEventListener('click', () => {
+        goToScreen(SCR.HIKE_NAV);
+        state.hikeMarkMenu = true;
+        playTone(760, 0.035, 'sine', 0.06);
+      });
+      document.getElementById('btnHikeSos').addEventListener('click', toggleSos);
+
+      window.addEventListener('keydown', e => {
+        if (e.repeat && ['Space', 'ShiftLeft', 'ShiftRight', 'KeyE', 'ArrowLeft', 'ArrowRight'].includes(e.code)) return;
+        if (e.code === 'KeyW' || e.code === 'ArrowUp') { state.gas = true; state.demoAi = false; document.getElementById('btnGas').classList.add('pressed'); }
+        else if (e.code === 'KeyS' || e.code === 'ArrowDown') { state.brake = true; state.demoAi = false; document.getElementById('btnBrake').classList.add('pressed'); }
+        else if (e.code === 'KeyA') { state.steer = -0.9; steerSlider.value = -90; document.getElementById('steerVal').textContent = '-1.12 G'; }
+        else if (e.code === 'KeyD') { state.steer = 0.9; steerSlider.value = 90; document.getElementById('steerVal').textContent = '+1.12 G'; }
+        else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE') { state.demoAi = false; performShiftUp(); }
+        else if (e.code === 'Space') {
+          e.preventDefault();
+          if (state.screen === SCR.CHRONO) swToggleRun();
+          else if (state.screen === SCR.DRAG && state.dragPhase === 'WARNING') { enterDragSelect(); playTone(780, 0.04, 'sine', 0.07); }
+          else if (state.screen === SCR.DRAG && state.dragPhase === 'SELECT') beginSelectedDragMode();
+          else if (state.screen === SCR.DRAG && state.dragPhase === 'FINISHED') enterDragSelect();
+          else goToScreen(SCR.DRAG);
+        }
+        else if (e.code === 'ArrowLeft') switchScreen(-1);
+        else if (e.code === 'ArrowRight') switchScreen(1);
+      });
+
+      window.addEventListener('keyup', e => {
+        if (e.code === 'KeyW' || e.code === 'ArrowUp') { state.gas = false; document.getElementById('btnGas').classList.remove('pressed'); }
+        else if (e.code === 'KeyS' || e.code === 'ArrowDown') { state.brake = false; document.getElementById('btnBrake').classList.remove('pressed'); }
+        else if (e.code === 'KeyA' || e.code === 'KeyD') { state.steer = 0; steerSlider.value = 0; document.getElementById('steerVal').textContent = '0.00 G'; }
+      });
+
+      applySkin(state.skinKey);
+      rebuildScreenNav();
+      syncWatchfaceCard();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
