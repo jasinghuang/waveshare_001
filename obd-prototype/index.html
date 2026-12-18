@@ -37,7 +37,40 @@
       color: var(--txt);
       font-family: var(--font-ui);
       -webkit-font-smoothing: antialiased;
+      transition: background 0.35s ease, color 0.35s ease;
     }
+
+    body.mode-hike-paper {
+      --bg: #ece6da;
+      --surface: rgba(251, 248, 242, 0.88);
+      --border: rgba(43, 37, 31, 0.11);
+      --border-strong: rgba(43, 37, 31, 0.22);
+      background:
+        radial-gradient(ellipse 72% 62% at 34% 40%, rgba(255, 252, 246, 0.9), transparent 68%),
+        linear-gradient(180deg, #efe9de 0%, #e4dccd 100%);
+    }
+    body.mode-hike-paper .desk-shadow {
+      background: radial-gradient(circle, rgba(64, 52, 38, 0.34) 46%, rgba(64, 52, 38, 0.14) 68%, transparent 82%);
+    }
+    body.mode-hike-paper .sapphire-reflection {
+      background:
+        radial-gradient(circle at 26% 16%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 24%, transparent 48%);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.26),
+        inset 0 -1px 3px rgba(43, 37, 31, 0.16),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+    body.mode-hike-paper .phys-label { color: rgba(76, 67, 57, 0.62); }
+    body.mode-hike-paper .dial-tab:hover { background: rgba(43, 37, 31, 0.05); }
+    body.mode-hike-paper .dial-tab.active { background: rgba(251, 248, 242, 0.95); box-shadow: 0 1px 4px rgba(43, 37, 31, 0.08); }
+    body.mode-hike-paper .btn-pill,
+    body.mode-hike-paper .wf-next { background: rgba(251, 248, 242, 0.72); }
+    body.mode-hike-paper .btn-pill:hover,
+    body.mode-hike-paper .wf-next:hover { background: rgba(251, 248, 242, 1); }
+    body.mode-hike-paper .sim-card,
+    body.mode-hike-paper .watchface-note,
+    body.mode-hike-paper details.bench-drawer { box-shadow: 0 6px 24px rgba(72, 58, 42, 0.06); }
+    body.mode-hike-paper .kbd { background: rgba(43, 37, 31, 0.06); color: #4c4339; }
 
     .topbar {
       max-width: 1180px;
@@ -611,36 +644,79 @@
         },
       };
 
-      // Dedicated Outdoor Warm Trail Design System (MUJI × NITORI × IKEA Humanist Warmth)
-      // Warm Sumi-Espresso Canvas + Unbleached Linen Cream + Forest Sage + Terracotta Clay
-      const ALPINE_SKIN = {
-        name: 'WARM_TRAIL',
-        bg: '#12100d',
-        bgRgb: '18, 16, 13',
-        surface: '#1f1b16',
-        surfaceHi: '#2c261f',
-        rim: '#2d2720',
-        hairline: '#3d352c',
-        tickDim: '#4a4136',
-        tickMid: '#8f8373',
-        tickMajor: '#f5efe4',
-        muted: '#a69a88',
-        subText: '#e0d8c8',
-        bone: '#f5efe4',
-        signal: '#e06d3b',
-        signalRgb: '224, 109, 59',
-        signalDim: '#4a2312',
-        danger: '#df5549',
-        dangerRgb: '223, 85, 73',
-        dangerDim: '#4c1a15',
-        amber: '#e8b44c',
-        amberRgb: '232, 180, 76',
-        go: '#78b872',
-        goRgb: '120, 184, 114',
+      // Dedicated Outdoor Warm Trail Design System (MUJI × NITORI × IKEA)
+      // Default: Sunlit Unbleached Cotton Paper (PAPER) + Optional Night Camp (NIGHT)
+      const HIKE_THEMES = {
+        PAPER: {
+          name: 'HIKE_PAPER',
+          isLight: true,
+          bg: '#f4efe6',
+          bgRgb: '244, 239, 230',
+          surface: '#fbf8f2',
+          surfaceHi: '#eae1d2',
+          rim: '#dfd6c7',
+          hairline: '#d2c6b4',
+          tickDim: '#c2b6a3',
+          tickMid: '#8a7e6e',
+          tickMajor: '#2b251f',
+          muted: '#7a6f61',
+          subText: '#4c4339',
+          bone: '#2b251f',
+          signal: '#c85b32',
+          signalRgb: '200, 91, 50',
+          signalDim: '#f2ded5',
+          danger: '#c63d30',
+          dangerRgb: '198, 61, 48',
+          dangerDim: '#f5dcd8',
+          amber: '#d48d1f',
+          amberRgb: '212, 141, 31',
+          go: '#46734e',
+          goRgb: '70, 115, 78',
+          contour: '#e3d9c7',
+          trailAhead: '#3b332b',
+          trailHalo: 'rgba(244, 239, 230, 0.94)',
+          hillFar: '#dce3da',
+          hillMid: '#e6dccb',
+          earthBand: '#eae1d2',
+          btnText: '#fbf8f2',
+        },
+        NIGHT: {
+          name: 'HIKE_NIGHT',
+          isLight: false,
+          bg: '#161310',
+          bgRgb: '22, 19, 16',
+          surface: '#221d18',
+          surfaceHi: '#2f2821',
+          rim: '#302922',
+          hairline: '#41382e',
+          tickDim: '#504539',
+          tickMid: '#948776',
+          tickMajor: '#f3ece0',
+          muted: '#a69a88',
+          subText: '#dfd6c6',
+          bone: '#f3ece0',
+          signal: '#e06d3b',
+          signalRgb: '224, 109, 59',
+          signalDim: '#4a2312',
+          danger: '#df5549',
+          dangerRgb: '223, 85, 73',
+          dangerDim: '#4c1a15',
+          amber: '#e8b44c',
+          amberRgb: '232, 180, 76',
+          go: '#78b872',
+          goRgb: '120, 184, 114',
+          contour: '#26201a',
+          trailAhead: '#f3ece0',
+          trailHalo: 'rgba(22, 19, 16, 0.92)',
+          hillFar: '#212720',
+          hillMid: '#29231d',
+          earthBand: '#211c17',
+          btnText: '#fbf8f2',
+        },
       };
 
       function getActiveTheme() {
-        return state.appMode === 'HIKE' ? ALPINE_SKIN : SKINS[state.skinKey];
+        return state.appMode === 'HIKE' ? HIKE_THEMES[state.hikeTheme] : SKINS[state.skinKey];
       }
 
       const SKIN_ORDER = ['LEICA', 'BRAUN', 'MONO'];
@@ -788,6 +864,7 @@
         launchMode: 'TREE',
 
         // Outdoor Hiking Mode (LC76G GNSS + QMI8658 IMU + microSD GPX)
+        hikeTheme: 'PAPER',   // 'PAPER' (MUJI Daylight Cotton Paper) | 'NIGHT' (Warm Night Camp)
         hikeWalking: true,
         hikeProgress: 7.4,    // starts near stream -> climbing toward pass & summit
         hikeScaleIdx: 1,      // 300m default
@@ -1096,6 +1173,18 @@
           getVal: () => state.autoReconnect ? '开启' : '关闭',
           getCol: t => state.autoReconnect ? t.bone : t.muted,
           toggle: () => { state.autoReconnect = !state.autoReconnect; },
+        },
+        {
+          id: 'hiketheme',
+          modes: ['HIKE'],
+          name: '徒步画面',
+          getVal: () => state.hikeTheme === 'PAPER' ? '日光纸感' : '夜间柔炭',
+          getCol: t => t.signal,
+          dot: t => t.signal,
+          toggle: () => {
+            state.hikeTheme = state.hikeTheme === 'PAPER' ? 'NIGHT' : 'PAPER';
+            syncThemeCss();
+          },
         },
         {
           id: 'gpxlog',
@@ -1621,10 +1710,13 @@
         if (state.screen === SCR.CLOCK && Math.abs(state.swipeOffset) < 2) return;
         const list = MODE_SCREENS[state.appMode];
         const curIdx = list.indexOf(state.screen);
+        const onRescueCard = state.screen === SCR.HIKE_SOS && state.sosActive;
+        const activeCol = onRescueCard ? t.btnText : t.bone;
+        const idleCol = onRescueCard ? 'rgba(251,248,242,0.35)' : t.tickDim;
         const gap = 9;
         const sx = CENTER - ((list.length - 1) * gap) / 2;
         for (let i = 0; i < list.length; i++) {
-          dot(sx + i * gap, 444, i === curIdx ? 5 : 2.8, i === curIdx ? t.bone : t.tickDim);
+          dot(sx + i * gap, 444, i === curIdx ? 5 : 2.8, i === curIdx ? activeCol : idleCol);
         }
       }
 
@@ -2308,89 +2400,13 @@
       }
 
       // ============================================================
-      // 08. WARM TRAIL DESIGN SYSTEM (MUJI × NITORI × IKEA)
-      //     Gentle rounded geometry, warm paper & earth tones, human voice
+      // 08. MUJI × NITORI × IKEA RECONSTRUCTED HIKING EXPERIENCE
+      //     Each screen is designed as a bespoke everyday physical object:
+      //     - HIKE_NAV: Hand-drawn paper topographic trail map + folded-paper footer
+      //     - HIKE_ALT: Daylight sun-path sky + full-bleed Japanese paper-cut mountains
+      //     - HIKE_SOS: Printed cotton-paper location card + live Morse rescue card
       // ============================================================
       const HIKE_FONT = '"Rubik", "Noto Sans SC", "Inter", sans-serif';
-
-      // Soft MUJI wall-clock style 12-dot perimeter (zero harsh military ticks!)
-      function drawWarmBezel(t, rotRad = 0, showNorth = false) {
-        circle(CENTER, CENTER, 222, 1.2, t.rim);
-        for (let i = 0; i < 12; i++) {
-          const a = i * 30 * RAD + rotRad - Math.PI / 2;
-          const isNorth = i === 0;
-          const isCard = i % 3 === 0;
-          const rx = CENTER + Math.cos(a) * 214;
-          const ry = CENTER + Math.sin(a) * 214;
-          if (isNorth) {
-            dot(rx, ry, 7, t.signal);
-            if (showNorth) {
-              const tx = CENTER + Math.cos(a) * 196;
-              const ty = CENTER + Math.sin(a) * 196;
-              if (ty >= 76 && ty <= 326) label('北', tx, ty, 12, 700, t.signal, 'center', HIKE_FONT);
-            }
-          } else {
-            dot(rx, ry, isCard ? 4.5 : 3, isCard ? t.tickMid : t.tickDim);
-          }
-        }
-      }
-
-      // Soft warm kraft/linen top status pill (shared across NAV / ALT / SOS)
-      function drawWarmPill(t, text, borderCol, textCol, dotCol = null, y = 56) {
-        ctx.font = `600 12.5px ${HIKE_FONT}`;
-        const tw = ctx.measureText(text).width;
-        const padX = dotCol ? 16 : 15;
-        const w = Math.max(100, tw + padX * 2 + (dotCol ? 10 : 0));
-        const h = 28;
-        frameBox(CENTER - w / 2, y - h / 2, w, h, h / 2, t.surface, borderCol, 1.2);
-        if (dotCol) {
-          dot(CENTER - w / 2 + 14, y, 6.5, dotCol);
-          label(text, CENTER + 5, y + 0.5, 12.5, 600, textCol, 'center', HIKE_FONT);
-        } else {
-          label(text, CENTER, y + 0.5, 12.5, 600, textCol, 'center', HIKE_FONT);
-        }
-      }
-
-      // Unified pillow-rounded warm walnut bottom tray (shared by NAV & ALT)
-      function drawWarmDock(t, cols) {
-        const x0 = 86, y0 = 336, w = 294, h = 68;
-        frameBox(x0, y0, w, h, 22, t.surface, t.hairline, 1.2);
-        const colW = w / cols.length;
-        cols.forEach((c, i) => {
-          const cx = x0 + colW * (i + 0.5);
-          if (i > 0) line(x0 + colW * i, y0 + 15, x0 + colW * i, y0 + h - 15, 1.2, t.hairline, 'round');
-          if (c.unit) {
-            ctx.font = `700 21px ${HIKE_FONT}`;
-            const vw = ctx.measureText(c.val).width;
-            ctx.font = `600 12px ${HIKE_FONT}`;
-            const uw = ctx.measureText(c.unit).width;
-            const total = vw + 2 + uw;
-            const sx = cx - total / 2;
-            label(c.val, sx, y0 + 25, 21, 700, c.col || t.bone, 'left', HIKE_FONT);
-            label(c.unit, sx + vw + 2, y0 + 28, 12, 600, t.muted, 'left', HIKE_FONT);
-          } else {
-            label(c.val, cx, y0 + 25, 21, 700, c.col || t.bone, 'center', HIKE_FONT);
-          }
-          label(c.label, cx, y0 + 50, 11, 500, t.muted, 'center', HIKE_FONT);
-        });
-      }
-
-      // Friendly tactile ceramic-clay action button (SOS)
-      function drawWarmActionBtn(t, cx, cy, r, active, text) {
-        circle(cx, cy, r + 6, 1.2, active ? `rgba(${t.dangerRgb}, 0.45)` : t.rim);
-        if (active) {
-          withGlow(t.danger, 12, () => {
-            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-            ctx.fillStyle = t.danger; ctx.fill();
-          });
-          label(text, cx, cy + 1, 16.5, 700, t.bone, 'center', HIKE_FONT);
-        } else {
-          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-          ctx.fillStyle = t.surfaceHi; ctx.fill();
-          circle(cx, cy, r, 2.2, t.signal);
-          label(text, cx, cy + 1, 16, 700, t.bone, 'center', HIKE_FONT);
-        }
-      }
 
       function getNextHikeLandmark(prog, trackBack) {
         const curIdx = Math.floor(prog);
@@ -2404,6 +2420,89 @@
           }
         }
         return { name: '山顶', distM: s.remainM };
+      }
+
+      // World-space organic terrain hills for gentle paper-map contour lines
+      const PAPER_HILLS = [
+        { x: 250, y: 1625, rx: 420, ry: 310, rot: 0.4, rings: [0.35, 0.65, 1.0, 1.38] },
+        { x: -160, y: 740, rx: 340, ry: 250, rot: -0.5, rings: [0.42, 0.78, 1.18] },
+        { x: 460, y: 680, rx: 300, ry: 230, rot: 0.25, rings: [0.45, 0.85, 1.25] },
+        { x: -60, y: 120, rx: 280, ry: 210, rot: 0.6, rings: [0.48, 0.92] },
+        { x: 380, y: 1240, rx: 270, ry: 200, rot: -0.3, rings: [0.45, 0.88] },
+      ];
+
+      function drawPaperContours(toScreen, col) {
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.2;
+        PAPER_HILLS.forEach(h => {
+          h.rings.forEach(sc => {
+            ctx.beginPath();
+            const steps = 28;
+            for (let i = 0; i <= steps; i++) {
+              const th = (i / steps) * Math.PI * 2;
+              // Gentle organic wobble so contours feel hand-printed, never geometric ellipses
+              const wobble = 1 + 0.09 * Math.sin(th * 3 + h.rot) + 0.05 * Math.cos(th * 2 - h.rot);
+              const lx = Math.cos(th) * h.rx * sc * wobble;
+              const ly = Math.sin(th) * h.ry * sc * wobble;
+              const wx = h.x + lx * Math.cos(h.rot) - ly * Math.sin(h.rot);
+              const wy = h.y + lx * Math.sin(h.rot) + ly * Math.cos(h.rot);
+              const p = toScreen(wx, wy);
+              if (i === 0) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.closePath();
+            ctx.stroke();
+          });
+        });
+        ctx.restore();
+      }
+
+      // IKEA / MUJI minimalist vector pictograms for trail landmarks
+      function drawLandmarkGlyph(t, x, y, name, isUser) {
+        ctx.save();
+        ctx.translate(x, y);
+        const col = isUser ? t.go : (name === '山顶' ? t.signal : name === '水源' ? t.go : t.bone);
+
+        // Crisp paper medallion halo so icon reads cleanly over trails & contours
+        dot(0, 0, 22, t.surface);
+        circle(0, 0, 11, 1.5, col);
+
+        ctx.strokeStyle = col;
+        ctx.fillStyle = col;
+        ctx.lineWidth = 1.7;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (isUser) {
+          // Gentle botanical leaf/pin dot
+          dot(0, 0, 7, t.go);
+        } else if (name === '水源') {
+          // Simple water droplet
+          ctx.beginPath();
+          ctx.moveTo(0, -5.5);
+          ctx.quadraticCurveTo(5, 0.5, 0, 5.2);
+          ctx.quadraticCurveTo(-5, 0.5, 0, -5.5);
+          ctx.fill();
+        } else if (name === '山顶') {
+          // Twin peak + tiny summit dot
+          ctx.beginPath();
+          ctx.moveTo(-6, 4); ctx.lineTo(-1, -4.5); ctx.lineTo(2, 0.5);
+          ctx.lineTo(4, -2); ctx.lineTo(6.5, 4);
+          ctx.stroke();
+        } else if (name === '垭口') {
+          // Little trail pennant flag
+          ctx.beginPath();
+          ctx.moveTo(-2.5, 5); ctx.lineTo(-2.5, -5);
+          ctx.lineTo(5, -2.5); ctx.lineTo(-2.5, 0.5);
+          ctx.stroke();
+        } else if (name === '停车点') {
+          label('P', 0, 0.5, 11, 700, col, 'center', HIKE_FONT);
+        } else {
+          dot(0, 0, 6, col);
+        }
+        ctx.restore();
+        return col;
       }
 
       function drawTrailChevrons(pts, spacingPx, col) {
@@ -2421,11 +2520,11 @@
             ctx.translate(x, y);
             ctx.rotate(ang);
             ctx.beginPath();
-            ctx.moveTo(-3.5, -3.5);
-            ctx.lineTo(2.5, 0);
-            ctx.lineTo(-3.5, 3.5);
+            ctx.moveTo(-3.2, -3.2);
+            ctx.lineTo(2.4, 0);
+            ctx.lineTo(-3.2, 3.2);
             ctx.strokeStyle = col;
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 1.9;
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
             ctx.stroke();
@@ -2436,17 +2535,52 @@
         }
       }
 
+      // Minimalist hand-drawn sun (used in HIKE_ALT daylight sky arc)
+      function drawTinySun(x, y, r, col) {
+        ctx.save();
+        ctx.translate(x, y);
+        dot(0, 0, r * 1.45, col);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 8; i++) {
+          const a = i * (Math.PI / 4);
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * (r + 1.5), Math.sin(a) * (r + 1.5));
+          ctx.lineTo(Math.cos(a) * (r + 4.2), Math.sin(a) * (r + 4.2));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Minimalist hand-drawn pine tree (trailhead charm on paper mountain)
+      function drawTinyPine(x, y, col) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(0, -11);
+        ctx.moveTo(-4.5, -3); ctx.lineTo(0, -8); ctx.lineTo(4.5, -3);
+        ctx.moveTo(-3.2, -7); ctx.lineTo(0, -11.5); ctx.lineTo(3.2, -7);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // ============================================================
-      // 08A. HIKE — WARM TRAIL BREADCRUMB NAVIGATION
+      // 08A. HIKE — HAND-DRAWN PAPER TOPOGRAPHIC MAP + FOLDED STRIP
       // ============================================================
       function drawDialHikeNav(t, now) {
         const sample = sampleHikeTrail(state.hikeProgress);
         const scaleM = HIKE_SCALES[state.hikeScaleIdx];
-        const pxPerM = 174 / scaleM;
-        const cx = CENTER, cy = 222;
+        const pxPerM = 178 / scaleM;
+        const cx = CENTER, cy = 198;
         const cosH = Math.cos(state.hikeHeading);
         const sinH = Math.sin(state.hikeHeading);
         const offTrail = state.hikeOffDist > 30;
+        const foldY = 342;
 
         const toScreen = (wx, wy) => {
           const dx = wx - sample.x;
@@ -2456,18 +2590,14 @@
           return { x: cx + rx * pxPerM, y: cy - ry * pxPerM };
         };
 
-        // Soft organic dashed distance ring (feels like a hand-drawn map, not radar!)
-        ctx.save();
-        ctx.setLineDash([4, 7]);
-        circle(cx, cy, 92, 1, t.rim);
-        ctx.restore();
-        circle(cx, cy, 174, 1, t.rim);
-
-        // Clipped Trail Viewport
+        // 1. Full-bleed paper topographic map canvas (above the folded bottom paper strip)
         ctx.save();
         ctx.beginPath();
-        ctx.arc(CENTER, CENTER, 206, 0, Math.PI * 2);
+        ctx.rect(0, 0, 466, foldY + 2);
         ctx.clip();
+
+        // Flowing hand-printed paper contour rings
+        drawPaperContours(toScreen, t.contour);
 
         const curSeg = Math.floor(state.hikeProgress);
         const pCurTrail = toScreen(sample.trailX, sample.trailY);
@@ -2483,8 +2613,10 @@
           aheadPts.push(toScreen(HIKE_TRAIL[i].x, HIKE_TRAIL[i].y));
         }
 
-        const strokePoly = (pts, w, col) => {
+        const strokePoly = (pts, w, col, dash = null) => {
           if (pts.length < 2) return;
+          ctx.save();
+          if (dash) ctx.setLineDash(dash);
           ctx.beginPath();
           pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
           ctx.strokeStyle = col;
@@ -2492,130 +2624,154 @@
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
           ctx.stroke();
+          ctx.restore();
         };
 
-        // Bold, warm, sunlight-clear organic trails
+        // Hand-drawn footpaths on unbleached paper
         if (state.hikeTrackBack) {
-          strokePoly(aheadPts, 5, '#3a332a');
-          strokePoly(pastPts, 12.5, 'rgba(18,16,13,0.92)');
-          strokePoly(pastPts, 8, t.signal);
-          drawTrailChevrons([...pastPts].reverse(), 46, 'rgba(18,16,13,0.55)');
+          strokePoly(aheadPts, 3.5, t.tickDim, [5, 7]);
+          strokePoly(pastPts, 12, t.trailHalo);
+          strokePoly(pastPts, 7, t.signal);
+          drawTrailChevrons([...pastPts].reverse(), 44, t.surface);
         } else {
-          // Completed footsteps in soft cedar-sage green
-          strokePoly(pastPts, 6, '#567a52');
-          // Upcoming mountain trail in warm unbleached linen cream (bold 8px!)
-          strokePoly(aheadPts, 12.5, 'rgba(18,16,13,0.92)');
-          strokePoly(aheadPts, 8, t.bone);
-          drawTrailChevrons(aheadPts, 46, 'rgba(42,35,28,0.55)');
+          // Walked trail = stitched moss-green footsteps
+          strokePoly(pastPts, 4.2, t.go, [6, 7]);
+          // Upcoming footpath = warm charcoal-wood ink with crisp paper halo
+          strokePoly(aheadPts, 12, t.trailHalo);
+          strokePoly(aheadPts, 7, t.trailAhead);
+          drawTrailChevrons(aheadPts, 44, t.surface);
         }
 
-        // Gentle warm coral dotted tether back to trail when off-course
+        // Gentle dotted return guide when drifting off path
         if (state.hikeOffDist > 6) {
           ctx.save();
-          ctx.setLineDash([6, 6]);
-          line(cx, cy, pCurTrail.x, pCurTrail.y, 3.5, t.danger, 'round');
+          ctx.setLineDash([5, 6]);
+          line(cx, cy, pCurTrail.x, pCurTrail.y, 3, t.danger, 'round');
           ctx.restore();
-          circle(pCurTrail.x, pCurTrail.y, 7.5, 2.2, t.danger);
-          dot(pCurTrail.x, pCurTrail.y, 5, t.bone);
+          dot(pCurTrail.x, pCurTrail.y, 12, t.surface);
+          circle(pCurTrail.x, pCurTrail.y, 5.5, 2.2, t.danger);
         }
 
-        // Wooden signpost style rounded waypoint badges
+        // Illustrated IKEA-style landmark medallions + clean haloed paper typography
         const allWps = [
           ...HIKE_TRAIL.filter(p => p.name).map(p => ({ x: p.x, y: p.y, name: p.name, user: false })),
           ...state.hikeWaypoints,
         ];
         allWps.forEach(wp => {
           const p = toScreen(wp.x, wp.y);
-          if (Math.hypot(p.x - CENTER, p.y - CENTER) > 184 || p.y > 320 || p.y < 76) return;
-          const col = wp.user ? t.go : (wp.name === '山顶' ? t.signal : t.bone);
-          dot(p.x, p.y, 12, t.bg);
-          dot(p.x, p.y, 8, col);
-          ctx.font = `600 11.5px ${HIKE_FONT}`;
-          const lw = ctx.measureText(wp.name).width;
-          frameBox(p.x + 10, p.y - 10.5, lw + 12, 21, 10, 'rgba(31,27,22,0.94)', t.hairline, 1);
-          label(wp.name, p.x + 16, p.y + 0.5, 11.5, 600, col, 'left', HIKE_FONT);
+          if (Math.hypot(p.x - CENTER, p.y - CENTER) > 192 || p.y > foldY - 18 || p.y < 68) return;
+          const col = drawLandmarkGlyph(t, p.x, p.y, wp.name, wp.user);
+          ctx.save();
+          ctx.font = `600 12px ${HIKE_FONT}`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = t.bg;
+          ctx.strokeText(wp.name, p.x + 15, p.y + 0.5);
+          ctx.fillStyle = col;
+          ctx.fillText(wp.name, p.x + 15, p.y + 0.5);
+          ctx.restore();
         });
 
-        // Soft warm daylight heading glow ahead of traveler
-        const coneGrad = ctx.createLinearGradient(cx, cy, cx, cy - 62);
-        coneGrad.addColorStop(0, `rgba(${t.signalRgb}, 0.28)`);
+        // Soft warm daylight forward sight cone
+        const coneGrad = ctx.createLinearGradient(cx, cy, cx, cy - 58);
+        coneGrad.addColorStop(0, `rgba(${t.signalRgb}, 0.24)`);
         coneGrad.addColorStop(1, `rgba(${t.signalRgb}, 0)`);
         ctx.beginPath();
         ctx.moveTo(cx, cy);
-        ctx.lineTo(cx - 24, cy - 60);
-        ctx.lineTo(cx + 24, cy - 60);
+        ctx.lineTo(cx - 22, cy - 56);
+        ctx.lineTo(cx + 22, cy - 56);
         ctx.closePath();
         ctx.fillStyle = coneGrad;
         ctx.fill();
 
-        // Friendly Rounded Terracotta Traveler Pin (approachable teardrop compass dot, zero harsh weapon arrow!)
+        // Warm tactile traveler pin (terracotta bead with gentle directional nose)
         const pinCol = offTrail ? t.danger : t.signal;
         ctx.save();
         ctx.beginPath();
-        ctx.moveTo(cx, cy - 17);
-        ctx.quadraticCurveTo(cx + 12, cy - 2, cx + 10, cy + 7);
-        ctx.arc(cx, cy + 4, 10.5, 0.25, Math.PI - 0.25);
-        ctx.quadraticCurveTo(cx - 12, cy - 2, cx, cy - 17);
+        ctx.moveTo(cx, cy - 16);
+        ctx.quadraticCurveTo(cx + 11, cy - 2, cx + 9.5, cy + 6);
+        ctx.arc(cx, cy + 3, 9.8, 0.28, Math.PI - 0.28);
+        ctx.quadraticCurveTo(cx - 11, cy - 2, cx, cy - 16);
         ctx.closePath();
         ctx.fillStyle = pinCol;
         ctx.fill();
-        ctx.strokeStyle = t.bone;
-        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = t.surface;
+        ctx.lineWidth = 2.6;
         ctx.stroke();
-        dot(cx, cy + 3, 5.5, t.bone);
+        dot(cx, cy + 2.5, 5.5, t.surface);
         ctx.restore();
 
-        // Warm sumi-espresso bottom fade behind pillow dock
-        const botScrim = ctx.createLinearGradient(0, 314, 0, 466);
-        botScrim.addColorStop(0, `rgba(${t.bgRgb},0)`);
-        botScrim.addColorStop(0.25, `rgba(${t.bgRgb},0.94)`);
-        botScrim.addColorStop(1, `rgba(${t.bgRgb},1)`);
-        ctx.fillStyle = botScrim;
-        ctx.fillRect(0, 314, 466, 152);
-        ctx.restore();
-
-        // Unified soft MUJI 12-dot perimeter
-        drawWarmBezel(t, -state.hikeHeading, true);
-
-        // Warm human-voiced top pill
-        if (now < state.hikeToastUntil && state.hikeToastText) {
-          drawWarmPill(t, state.hikeToastText, state.hikeToastCol || t.go, t.bone, state.hikeToastCol || t.go, 56);
-        } else if (offTrail) {
-          const pulse = 0.6 + 0.4 * Math.sin(now * 0.012);
-          ctx.save(); ctx.globalAlpha = pulse;
-          circle(CENTER, CENTER, 222, 3.5, t.danger);
-          ctx.restore();
-          drawWarmPill(t, `好像走偏了 · 回撤 ${Math.round(state.hikeOffDist)}m`, t.danger, t.bone, t.danger, 56);
-        } else if (state.hikeTrackBack) {
-          drawWarmPill(t, '正在原路回家', t.signal, t.bone, t.signal, 56);
-        } else {
-          drawWarmPill(t, `山野路径 · ${scaleM}m`, t.hairline, t.bone, t.go, 56);
+        // Quiet rotating paper-map North compass mark along the upper arc
+        const nAng = -state.hikeHeading - Math.PI / 2;
+        const nx = CENTER + Math.cos(nAng) * 204;
+        const ny = CENTER + Math.sin(nAng) * 204;
+        if (ny < foldY - 22) {
+          dot(nx, ny, 22, t.surface);
+          circle(nx, ny, 11, 1.3, t.signal);
+          label('北', nx, ny + 0.5, 11, 700, t.signal, 'center', HIKE_FONT);
         }
 
-        // Unified warm bottom pillow dock with friendly human labels
+        // Top cartographic paper scale bar (OR gentle coral off-trail ribbon when off-course)
+        if (offTrail) {
+          const pulse = 0.65 + 0.35 * Math.sin(now * 0.01);
+          ctx.fillStyle = t.danger;
+          ctx.fillRect(0, 0, 466, 66);
+          ctx.save(); ctx.globalAlpha = pulse;
+          dot(CENTER - 84, 44, 7, t.btnText);
+          ctx.restore();
+          label(`偏离小路 ${Math.round(state.hikeOffDist)}m · 回到主路`, CENTER + 6, 44.5, 12.5, 600, t.btnText, 'center', HIKE_FONT);
+        } else {
+          // Authentic paper-map graphic scale bar: ├━━ 300m ━━┤
+          const sy = 44, sw = 66;
+          line(CENTER - sw / 2, sy + 7, CENTER + sw / 2, sy + 7, 1.5, t.tickMid, 'butt');
+          line(CENTER - sw / 2, sy + 2, CENTER - sw / 2, sy + 7, 1.5, t.tickMid, 'butt');
+          line(CENTER + sw / 2, sy + 2, CENTER + sw / 2, sy + 7, 1.5, t.tickMid, 'butt');
+          label(`${scaleM} m`, CENTER, sy - 4, 11.5, 600, t.muted, 'center', HIKE_FONT);
+        }
+
+        ctx.restore();
+
+        // 2. Folded-Paper Bottom Note Strip (replaces heavy dock boxes!)
+        const shadowG = ctx.createLinearGradient(0, foldY - 14, 0, foldY);
+        shadowG.addColorStop(0, 'rgba(43, 37, 31, 0)');
+        shadowG.addColorStop(1, t.isLight ? 'rgba(43, 37, 31, 0.07)' : 'rgba(0, 0, 0, 0.35)');
+        ctx.fillStyle = shadowG;
+        ctx.fillRect(0, foldY - 14, 466, 14);
+
+        ctx.fillStyle = t.surface;
+        ctx.fillRect(0, foldY, 466, 466 - foldY);
+        line(0, foldY, 466, foldY, 1, t.hairline, 'butt');
+
+        // Editorial single-focus human guidance inside the folded paper strip
         const nextLm = getNextHikeLandmark(state.hikeProgress, state.hikeTrackBack);
         const isKm = nextLm.distM >= 1000;
-        const lmLabel = state.hikeTrackBack
-          ? '回到停车点'
-          : (nextLm.name === '山顶' ? '离山顶还有' : `前面是${nextLm.name}`);
-        drawWarmDock(t, [
-          {
-            val: isKm ? (nextLm.distM / 1000).toFixed(2) : String(Math.round(nextLm.distM)),
-            unit: isKm ? 'km' : 'm',
-            label: lmLabel,
-            col: state.hikeTrackBack ? t.signal : t.bone,
-          },
-          {
-            val: String(Math.round(sample.alt)),
-            unit: 'm',
-            label: '所在海拔',
-            col: t.bone,
-          },
-        ]);
+        const distVal = isKm ? (nextLm.distM / 1000).toFixed(2) : String(Math.round(nextLm.distM));
+        const distUnit = isKm ? '公里' : '米';
+
+        if (now < state.hikeToastUntil && state.hikeToastText) {
+          dot(CENTER - 62, 374, 7, state.hikeToastCol || t.go);
+          label(state.hikeToastText, CENTER + 6, 375, 16, 600, state.hikeToastCol || t.go, 'center', HIKE_FONT);
+          label(`海拔 ${Math.round(sample.alt)} 米`, CENTER, 404, 12, 500, t.muted, 'center', HIKE_FONT);
+        } else {
+          const leadText = state.hikeTrackBack
+            ? '沿来路返回停车点'
+            : (nextLm.name === '山顶' ? '前方就是山顶' : `下一站 · ${nextLm.name}`);
+          label(leadText, CENTER, 365, 12.5, 500, state.hikeTrackBack ? t.signal : t.muted, 'center', HIKE_FONT);
+
+          ctx.font = `700 28px ${HIKE_FONT}`;
+          const vw = ctx.measureText(distVal).width;
+          ctx.font = `500 13px ${HIKE_FONT}`;
+          const rest = ` ${distUnit}  ·  海拔 ${Math.round(sample.alt)}m`;
+          const rw = ctx.measureText(rest).width;
+          const sx = CENTER - (vw + rw) / 2;
+          label(distVal, sx, 398, 28, 700, state.hikeTrackBack ? t.signal : t.bone, 'left', HIKE_FONT);
+          label(rest, sx + vw, 401, 13, 500, t.muted, 'left', HIKE_FONT);
+        }
       }
 
       // ============================================================
-      // 08B. HIKE — WARM MOUNTAIN HILLS & SUNSET COMPANION
+      // 08B. HIKE — SUN PATH SKY × LAYERED PAPER-CUT MOUNTAIN POSTCARD
       // ============================================================
       function drawDialHikeAlt(t) {
         const sample = sampleHikeTrail(state.hikeProgress);
@@ -2623,151 +2779,230 @@
         const maxAlt = HIKE_TRAIL[HIKE_TRAIL.length - 1].alt;
         const frac = Math.min(1, Math.max(0, state.hikeProgress / (HIKE_TRAIL.length - 1)));
 
-        drawWarmBezel(t, 0, false);
-
-        // Warm human sunset pill
+        // 1. Curved Daylight Sun-Path Arc along the upper sky rim
         const nowDate = new Date();
         const nowMin = nowDate.getHours() * 60 + nowDate.getMinutes();
+        const sunriseMin = 6 * 60 + 10;
         const sunsetMin = 18 * 60 + 20;
+        const dayFrac = Math.max(0, Math.min(1, (nowMin - sunriseMin) / (sunsetMin - sunriseMin)));
         const remMin = sunsetMin - nowMin;
-        const sunsetSoon = remMin > 0 && remMin <= 45;
-        const sunsetUrgent = remMin <= 0 || sunsetSoon;
-        const sunsetStr = remMin > 0
-          ? `日落 18:20 · 还有 ${Math.floor(remMin / 60)}时${String(remMin % 60).padStart(2, '0')}分`
-          : '天色渐暗 · 记得开灯';
-        drawWarmPill(t, sunsetStr, sunsetUrgent ? t.danger : t.hairline, sunsetUrgent ? t.danger : t.bone, sunsetUrgent ? t.danger : t.amber, 56);
+        const sunsetUrgent = remMin <= 45;
 
-        // Friendly rounded hero altitude + warm pacing note
+        const arcStart = -146, arcEnd = -34;
+        const sunDeg = arcStart + (arcEnd - arcStart) * dayFrac;
+
+        ctx.save();
+        ctx.setLineDash([4, 6]);
+        arc(CENTER, 198, arcStart, arcEnd, 1.5, t.hairline);
+        ctx.restore();
+        if (dayFrac > 0.01) {
+          arc(CENTER, 198, arcStart, sunDeg, 2.2, `rgba(${t.amberRgb}, 0.65)`);
+        }
+
+        const pRise = polar(CENTER, CENTER, 198, arcStart);
+        const pSet = polar(CENTER, CENTER, 198, arcEnd);
+        const pSun = polar(CENTER, CENTER, 198, sunDeg);
+        dot(pRise.x, pRise.y, 4, t.tickMid);
+        dot(pSet.x, pSet.y, 4, t.tickMid);
+        drawTinySun(pSun.x, pSun.y, 5.2, sunsetUrgent ? t.danger : t.amber);
+
+        label('06:10', pRise.x + 10, pRise.y + 15, 10, 500, t.muted, 'left', HIKE_FONT);
+        label('18:20', pSet.x - 10, pSet.y + 15, 10, 500, t.muted, 'right', HIKE_FONT);
+
+        // Quiet MUJI calendar-style daylight whisper
+        const skyMsg = remMin > 0
+          ? `距离日落还有 ${Math.floor(remMin / 60)}时${String(remMin % 60).padStart(2, '0')}分`
+          : '天色已暗 · 记得打开头灯';
+        label(skyMsg, CENTER, 92, 12.5, 500, sunsetUrgent ? t.danger : t.muted, 'center', HIKE_FONT);
+
+        // 2. Editorial Open-Sky Altitude Headline (zero boxes!)
         const altStr = String(Math.round(sample.alt));
-        ctx.font = `700 84px ${HIKE_FONT}`;
+        ctx.font = `700 72px ${HIKE_FONT}`;
         const aw = ctx.measureText(altStr).width;
-        const numCx = CENTER - 10;
-        label(altStr, numCx, 138, 84, 700, t.bone, 'center', HIKE_FONT);
-        label('米', numCx + aw / 2 + 6, 156, 20, 600, t.muted, 'left', HIKE_FONT);
-        const remAlt = Math.max(0, Math.round(maxAlt - sample.alt));
-        label(remAlt > 20 ? `慢慢走 · 离山顶还剩 ${remAlt} 米` : '已登顶 · 欣赏风景吧', CENTER, 190, 12, 500, t.muted, 'center', HIKE_FONT);
+        const numX = CENTER - 10;
+        label(altStr, numX, 150, 72, 700, t.bone, 'center', HIKE_FONT);
+        label('米', numX + aw / 2 + 6, 166, 18, 600, t.muted, 'left', HIKE_FONT);
 
-        // MUJI Paper-Cut Layered Rolling Hills Illustration (soft organic curves!)
-        const gx0 = 88, gx1 = 378, gy0 = 224, gy1 = 300;
+        const remAlt = Math.max(0, Math.round(maxAlt - sample.alt));
+        label(remAlt > 20 ? `慢慢走 · 距山顶还剩 ${remAlt} 米` : '已到山顶 · 好好休息一下', CENTER, 196, 12, 500, t.muted, 'center', HIKE_FONT);
+
+        // 3. Full-Bleed Edge-to-Edge Layered Japanese Paper-Cut Mountains
+        const baseY = 326;
+        const gx0 = 36, gx1 = 430, gy0 = 232, gy1 = baseY;
+
+        // Layer 1: Distant misty sage silhouette
+        ctx.beginPath();
+        ctx.moveTo(0, baseY);
+        ctx.quadraticCurveTo(105, 224, 195, 258);
+        ctx.quadraticCurveTo(300, 206, 466, 252);
+        ctx.lineTo(466, baseY); ctx.closePath();
+        ctx.fillStyle = t.hillFar;
+        ctx.fill();
+
+        // Layer 2: Mid-ground warm parchment hill
+        ctx.beginPath();
+        ctx.moveTo(0, baseY);
+        ctx.quadraticCurveTo(140, 266, 245, 246);
+        ctx.quadraticCurveTo(355, 226, 466, 272);
+        ctx.lineTo(466, baseY); ctx.closePath();
+        ctx.fillStyle = t.hillMid;
+        ctx.fill();
+
+        // Layer 3: Actual elevation profile ridge stretching smoothly across the dial
         const ptXY = i => ({
           x: gx0 + (i / (HIKE_TRAIL.length - 1)) * (gx1 - gx0),
-          y: gy1 - ((HIKE_TRAIL[i].alt - (minAlt - 70)) / ((maxAlt + 70) - (minAlt - 70))) * (gy1 - gy0),
+          y: gy1 - 14 - ((HIKE_TRAIL[i].alt - minAlt) / Math.max(1, maxAlt - minAlt)) * (gy1 - gy0 - 18),
         });
         const curX = gx0 + frac * (gx1 - gx0);
-        const curY = gy1 - ((sample.alt - (minAlt - 70)) / ((maxAlt + 70) - (minAlt - 70))) * (gy1 - gy0);
+        const curY = gy1 - 14 - ((sample.alt - minAlt) / Math.max(1, maxAlt - minAlt)) * (gy1 - gy0 - 18);
 
-        const traceSmoothHill = () => {
-          ctx.beginPath();
+        const traceTrailRidge = () => {
           const pts = HIKE_TRAIL.map((_, i) => ptXY(i));
-          ctx.moveTo(pts[0].x, pts[0].y);
+          ctx.beginPath();
+          ctx.moveTo(0, pts[0].y + 8);
+          ctx.lineTo(pts[0].x, pts[0].y);
           for (let i = 1; i < pts.length - 1; i++) {
             const mx = (pts[i].x + pts[i + 1].x) / 2;
             const my = (pts[i].y + pts[i + 1].y) / 2;
             ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
           }
           ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+          ctx.lineTo(466, pts[pts.length - 1].y + 12);
         };
 
-        // Soft distant background ridge (warm cedar silhouette)
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(gx0, gy1);
-        ctx.quadraticCurveTo(165, 232, 238, 256);
-        ctx.quadraticCurveTo(310, 214, gx1, 248);
-        ctx.lineTo(gx1, gy1); ctx.closePath();
-        ctx.fillStyle = 'rgba(120, 184, 114, 0.08)';
+        // Unclimbed foreground mountain body merges into earth band
+        traceTrailRidge();
+        ctx.lineTo(466, 466); ctx.lineTo(0, 466); ctx.closePath();
+        ctx.fillStyle = t.earthBand;
         ctx.fill();
 
-        // Foreground trail hill: soft warm earth unclimbed fill
-        traceSmoothHill();
-        ctx.lineTo(gx1, gy1); ctx.lineTo(gx0, gy1); ctx.closePath();
-        ctx.fillStyle = 'rgba(166, 154, 136, 0.14)';
-        ctx.fill();
-
-        // Climbed hillside filled in gentle botanical forest sage green
+        // Climbed mountain slope tinted in gentle botanical moss green
         ctx.save();
         ctx.beginPath();
-        ctx.rect(gx0, gy0 - 10, Math.max(0, curX - gx0), gy1 - gy0 + 12);
+        ctx.rect(0, 200, curX, baseY - 200);
         ctx.clip();
-        const sg = ctx.createLinearGradient(0, gy0, 0, gy1);
-        sg.addColorStop(0, `rgba(${t.goRgb}, 0.42)`);
-        sg.addColorStop(1, `rgba(${t.goRgb}, 0.06)`);
-        traceSmoothHill();
-        ctx.lineTo(gx1, gy1); ctx.lineTo(gx0, gy1); ctx.closePath();
-        ctx.fillStyle = sg;
+        traceTrailRidge();
+        ctx.lineTo(466, baseY); ctx.lineTo(0, baseY); ctx.closePath();
+        ctx.fillStyle = `rgba(${t.goRgb}, ${t.isLight ? 0.24 : 0.34})`;
         ctx.fill();
         ctx.restore();
 
-        // Soft rounded ridge lines (ahead = warm stone, climbed = pine sage)
-        traceSmoothHill();
-        ctx.strokeStyle = t.tickMid; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.stroke();
+        // Crisp organic ridge contour lines
+        traceTrailRidge();
+        ctx.strokeStyle = t.tickMid; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.stroke();
 
         ctx.save();
         ctx.beginPath();
-        ctx.rect(gx0 - 2, gy0 - 10, Math.max(0, curX - gx0 + 2), gy1 - gy0 + 14);
+        ctx.rect(0, 200, curX, baseY - 200);
         ctx.clip();
-        traceSmoothHill();
-        ctx.strokeStyle = t.go; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.stroke();
+        traceTrailRidge();
+        ctx.strokeStyle = t.go; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.stroke();
         ctx.restore();
+
+        // Charming miniature pine tree at trailhead & tiny pennant flag at summit
+        const pStart = ptXY(0), pEnd = ptXY(HIKE_TRAIL.length - 1);
+        drawTinyPine(pStart.x + 28, pStart.y - 2, t.go);
+        ctx.save();
+        ctx.strokeStyle = t.signal; ctx.fillStyle = t.signal; ctx.lineWidth = 1.6;
+        line(pEnd.x - 16, pEnd.y + 1, pEnd.x - 16, pEnd.y - 13, 1.6, t.signal, 'round');
+        triangle({ x: pEnd.x - 16, y: pEnd.y - 13 }, { x: pEnd.x - 7, y: pEnd.y - 9.5 }, { x: pEnd.x - 16, y: pEnd.y - 6 }, t.signal);
         ctx.restore();
 
-        line(gx0, gy1, gx1, gy1, 1, t.hairline, 'round');
-        label(`${minAlt}m 起点`, gx0, gy1 + 14, 10.5, 500, t.muted, 'left', HIKE_FONT);
-        label(`${maxAlt}m 山顶`, gx1, gy1 + 14, 10.5, 500, t.muted, 'right', HIKE_FONT);
+        // Warm terracotta hiker bead perched right on the ridge
+        dot(curX, curY, 15, t.surface);
+        dot(curX, curY, 9.5, t.signal);
 
-        // Cozy terracotta traveler dot on the hillside
-        dot(curX, curY, 12, t.bg);
-        dot(curX, curY, 9, t.signal);
-        dot(curX, curY, 3.5, t.bone);
+        // 4. Seamless Warm Earth Footer Band (NO boxes, NO divider bars!)
+        ctx.fillStyle = t.earthBand;
+        ctx.fillRect(0, baseY, 466, 466 - baseY);
+        line(68, baseY, 398, baseY, 1, t.hairline, 'round');
 
-        // Unified warm 3-column pillow dock
-        drawWarmDock(t, [
-          { val: `+${Math.round(sample.gainM)}`, unit: 'm', label: '爬升', col: t.go },
-          { val: (sample.walkedM / 1000).toFixed(1), unit: 'km', label: '走了', col: t.bone },
-          { val: String(Math.round(state.hikeSteps)), unit: '', label: '步数', col: t.bone },
-        ]);
+        const cols = [
+          { x: 132, val: `+${Math.round(sample.gainM)}m`, lbl: '累计爬升', col: t.go },
+          { x: CENTER, val: `${(sample.walkedM / 1000).toFixed(1)}km`, lbl: '已走里程', col: t.bone },
+          { x: 334, val: String(Math.round(state.hikeSteps)), lbl: '今日步数', col: t.bone },
+        ];
+        cols.forEach(c => {
+          label(c.val, c.x, 366, 21, 700, c.col, 'center', HIKE_FONT);
+          label(c.lbl, c.x, 394, 11, 500, t.muted, 'center', HIKE_FONT);
+        });
       }
 
       // ============================================================
-      // 08C. HIKE — CALM & REASSURING EMERGENCY SOS CARD
+      // 08C. HIKE — COTTON-PAPER LOCATION CARD & LIVE MORSE RESCUE CARD
       // ============================================================
       function drawDialHikeSos(t, now) {
         const sample = sampleHikeTrail(state.hikeProgress);
         const lat = (30.9812 + sample.y / 111111).toFixed(4);
         const lon = (102.9005 + sample.x / (111111 * Math.cos(31 * RAD))).toFixed(4);
 
-        drawWarmBezel(t, 0, false);
         if (state.sosActive) {
-          const pulse = 0.45 + 0.55 * Math.abs(Math.sin(now * 0.01));
-          ctx.save(); ctx.globalAlpha = pulse;
-          circle(CENTER, CENTER, 222, 4, t.danger);
+          // ACTIVE RESCUE STATE: Full-dial warm international brick-red card + live Morse light bar
+          ctx.fillStyle = t.danger;
+          ctx.fillRect(0, 0, 466, 466);
+
+          const pulse = 0.55 + 0.45 * Math.sin(now * 0.01);
+          dot(CENTER - 68, 72, 8, `rgba(251, 248, 242, ${pulse})`);
+          label('留在原地 · 正在呼救', CENTER + 8, 73, 14, 600, t.btnText, 'center', HIKE_FONT);
+
+          // Live synchronized International Morse SOS Light Strip: · · ·  — — —  · · ·
+          const activeGlyph = SOS_PATTERN[state.sosStepIdx] && SOS_PATTERN[state.sosStepIdx].on
+            ? Math.floor(state.sosStepIdx / 2)
+            : -1;
+          const morseLayout = [
+            { w: 12 }, { w: 12 }, { w: 12 },
+            { w: 30, gapBefore: 16 }, { w: 30 }, { w: 30 },
+            { w: 12, gapBefore: 16 }, { w: 12 }, { w: 12 },
+          ];
+          const baseGap = 9;
+          const totalW = morseLayout.reduce((acc, g, idx) => acc + g.w + (idx > 0 ? (g.gapBefore || baseGap) : 0), 0);
+          let mx = CENTER - totalW / 2;
+          morseLayout.forEach((g, idx) => {
+            if (idx > 0) mx += (g.gapBefore || baseGap);
+            const lit = idx === activeGlyph;
+            frameBox(mx, 134, g.w, 12, 6, lit ? t.btnText : 'rgba(251, 248, 242, 0.24)', null, 0);
+            mx += g.w;
+          });
+          label('S  ·  O  ·  S', CENTER, 166, 11.5, 600, 'rgba(251, 248, 242, 0.78)', 'center', HIKE_FONT);
+
+          // High-clarity cream coordinates for rescuers
+          label(`${lat}° N`, CENTER, 212, 24, 700, t.btnText, 'center', HIKE_FONT);
+          label(`${lon}° E`, CENTER, 244, 24, 700, t.btnText, 'center', HIKE_FONT);
+          label(`海拔 ${Math.round(sample.alt)} 米`, CENTER, 276, 12.5, 500, 'rgba(251, 248, 242, 0.84)', 'center', HIKE_FONT);
+
+          // Tactile cream ceramic STOP button
+          ctx.save();
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.22)';
+          ctx.shadowBlur = 14;
+          ctx.shadowOffsetY = 5;
+          dot(CENTER, 344, 80, t.btnText);
           ctx.restore();
+          label('停止呼救', CENTER, 345, 14.5, 700, t.danger, 'center', HIKE_FONT);
+          return;
         }
 
-        if (state.sosActive) {
-          drawWarmPill(t, '正在呼救 · 留在原地', t.danger, t.bone, t.danger, 56);
-        } else {
-          drawWarmPill(t, `安心定位 · ${state.gpsSats} 颗卫星`, t.hairline, t.bone, t.go, 56);
-        }
+        // CALM STATE: Serene Printed MUJI Cotton-Paper Location Card (zero heavy boxes!)
+        dot(CENTER - 62, 68, 7.5, t.go);
+        label(`卫星信号良好 · ${state.gpsSats} 颗`, CENTER + 8, 69, 12.5, 500, t.muted, 'center', HIKE_FONT);
+        line(CENTER - 52, 96, CENTER + 52, 96, 1, t.hairline, 'round');
 
-        // Unified warm walnut-linen coordinate card (same 22px soft corners as bottom dock)
-        const cx0 = 86, cy0 = 96, cw = 294, ch = 166;
-        frameBox(cx0, cy0, cw, ch, 22, t.surface, state.sosActive ? t.danger : t.hairline, 1.2);
+        label('当前位置坐标', CENTER, 122, 12, 500, t.muted, 'center', HIKE_FONT);
+        label(`${lat}° N`, CENTER, 162, 34, 700, t.bone, 'center', HIKE_FONT);
+        label(`${lon}° E`, CENTER, 206, 34, 700, t.bone, 'center', HIKE_FONT);
+        label(`海拔 ${Math.round(sample.alt)} 米 · 遇险时可直接报给救援队`, CENTER, 246, 11.5, 500, t.go, 'center', HIKE_FONT);
 
-        const rows = [
-          { k: '北纬', v: `${lat}° N`, col: t.bone },
-          { k: '东经', v: `${lon}° E`, col: t.bone },
-          { k: '海拔', v: `${Math.round(sample.alt)} 米`, col: t.go },
-        ];
-        rows.forEach((r, i) => {
-          const ry = cy0 + 29 + i * 54;
-          label(r.k, cx0 + 22, ry, 14, 500, t.muted, 'left', HIKE_FONT);
-          label(r.v, cx0 + cw - 22, ry, 20, 700, r.col, 'right', HIKE_FONT);
-          if (i < rows.length - 1) line(cx0 + 20, ry + 27, cx0 + cw - 20, ry + 27, 1, t.rim, 'round');
-        });
+        // Soft ceramic-clay tactile round SOS button
+        ctx.save();
+        ctx.shadowColor = t.isLight ? 'rgba(200, 91, 50, 0.28)' : 'rgba(0, 0, 0, 0.45)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 6;
+        dot(CENTER, 344, 80, t.signal);
+        ctx.restore();
+        circle(CENTER, 344, 46, 1.2, `rgba(${t.signalRgb}, 0.28)`);
+        label('SOS', CENTER, 338, 20, 700, t.btnText, 'center', HIKE_FONT);
+        label('轻点呼救', CENTER, 358, 10, 500, 'rgba(251, 248, 242, 0.86)', 'center', HIKE_FONT);
 
-        drawWarmActionBtn(t, CENTER, 342, 36, state.sosActive, state.sosActive ? '停止' : 'SOS');
-        label('长按侧边 BOOT 10秒 也可呼救', CENTER, 404, 11, 500, t.muted, 'center', HIKE_FONT);
+        label('也可长按侧边 BOOT 10秒 触发', CENTER, 412, 11, 500, t.muted, 'center', HIKE_FONT);
       }
 
       // ============================================================
@@ -2869,7 +3104,9 @@
         ctx.fillRect(0, 0, 466, 466);
 
         if (state.screenOff) {
-          label('已息屏 · 点 PWR 唤醒', CENTER, CENTER, 13, 600, t.tickDim);
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(0, 0, 466, 466);
+          label('已息屏 · 点 PWR 唤醒', CENTER, CENTER, 13, 600, '#444444');
           ctx.restore();
           requestAnimationFrame(render);
           return;
@@ -2882,8 +3119,8 @@
           ctx.translate(state.swipeOffset * 0.32, 0);
         }
 
-        const isAlpineDial = state.screen === SCR.HIKE_NAV || state.screen === SCR.HIKE_ALT || state.screen === SCR.HIKE_SOS;
-        if (state.screen !== SCR.CLOCK && state.screen !== SCR.RPM && !isAlpineDial) {
+        const isHikeDial = state.screen === SCR.HIKE_NAV || state.screen === SCR.HIKE_ALT || state.screen === SCR.HIKE_SOS;
+        if (state.screen !== SCR.CLOCK && state.screen !== SCR.RPM && !isHikeDial) {
           circle(CENTER, CENTER, 225, 1, t.rim);
         }
 
@@ -3036,6 +3273,13 @@
         root.setProperty('--live-rgb', s.goRgb);
         root.setProperty('--txt', s.bone);
         root.setProperty('--muted', s.muted);
+        document.body.classList.toggle('mode-hike-paper', state.appMode === 'HIKE' && state.hikeTheme === 'PAPER');
+        const sub = document.querySelector('.brand-sub');
+        if (sub) {
+          sub.textContent = state.appMode === 'HIKE'
+            ? '暖山伴行 · MUJI × NITORI × IKEA · 466×466 AMOLED'
+            : '通用 BLE OBD-II · Dieter Rams × Leica · 466×466 AMOLED';
+        }
       }
 
       function applySkin(key) {
@@ -3152,7 +3396,7 @@
             document.getElementById('btnHikeZoom').textContent = `缩放视野 ${HIKE_SCALES[state.hikeScaleIdx]}m`;
             playTone(760, 0.035, 'sine', 0.06);
           } else if (state.screen === SCR.HIKE_SOS) {
-            if (Math.hypot(x - CENTER, y - 342) <= 46) toggleSos();
+            if (Math.hypot(x - CENTER, y - 344) <= 48) toggleSos();
           } else if (state.screen === SCR.OBD) {
             if (y >= LIST_TOP && y <= LIST_BOT) {
               const idx = Math.floor((y - LIST_TOP + state.obdScroll) / OBD_ROW_H);
