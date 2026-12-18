@@ -514,9 +514,10 @@
             <button class="btn-pill" id="btnHikeZoom">缩放视野 300m</button>
             <button class="btn-pill" id="btnHikeOff">模拟偏航</button>
             <button class="btn-pill" id="btnHikeBack">原路返航</button>
-            <button class="btn-pill" id="btnHikeMark">标记当前路点</button>
+            <button class="btn-pill" id="btnHikeMark">盲操打点 (BOOT)</button>
             <button class="btn-pill accent" id="btnHikeSos">应急 SOS</button>
           </div>
+          <a class="btn-pill" href="hike-styles.html" style="display:block;text-align:center;text-decoration:none;margin-top:10px;">对比 4 套户外视觉风格方案 →</a>
         </div>
       </div>
 
@@ -621,9 +622,8 @@
 
       const CLOCK_FACES = [
         { id: 'BOLD', title: 'TYPE / BOLD · 粗体海报', desc: '无秒针极简静谧排版' },
-        { id: 'BRAUN', title: 'DIETER RAMS · 博朗功能主义', desc: '致敬 Braun AW10 · 1Hz 黄秒针 + 3 点日历窗' },
-        { id: 'SBB', title: 'HANS HILFIKER · 瑞士铁路钟', desc: '致敬 Mondaine SBB · 58.5s 红棒棒糖停顿韵律' },
-        { id: 'VIGNELLI', title: 'MASSIMO VIGNELLI · 瑞士网格', desc: '无秒针国际主义排版 · 粗细字重对比与留白' },
+        { id: 'BRAUN', title: 'DIETER RAMS · 博朗功能主义', desc: '致敬 Braun AW10 · 1Hz 跳动秒针 + 3 点日历窗' },
+        { id: 'VIGNELLI', title: 'MASSIMO VIGNELLI · 瑞士字重', desc: '极简无框横排 · 粗细字重对比与纯粹留白' },
       ];
 
       const SCR = {
@@ -769,10 +769,10 @@
         hikeOffAlert: true,
         hikeWaypoints: [],
         hikeOffBeepCd: 0,
-        hikeHoldStart: 0,
-        hikeHoldActive: false,
-        hikeDidLongMenu: false,
-        hikeMarkMenu: false,
+        bootHoldStart: 0,
+        bootHoldActive: false,
+        bootFired5s: false,
+        bootFired10s: false,
         hikeToastText: '',
         hikeToastCol: '',
         hikeToastUntil: 0,
@@ -1611,16 +1611,16 @@
       }
 
       // ============================================================
-      // 00. CLOCK (4 Master Watchfaces — Unified Theme Neutrals)
+      // 00. CLOCK (3 Curated Master Watchfaces — Unified Theme Neutrals)
       // ============================================================
       function drawDialClock(t, now) {
         const d = new Date();
-        const hr24 = d.getHours(), mn = d.getMinutes(), ss = d.getSeconds(), ms = d.getMilliseconds();
+        const hr24 = d.getHours(), mn = d.getMinutes(), ss = d.getSeconds();
         const hh = String(hr24).padStart(2, '0'), mm = String(mn).padStart(2, '0');
         const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
         const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
         const dayStr = days[d.getDay()], monStr = months[d.getMonth()], dom = String(d.getDate()).padStart(2, '0');
-        const face = CLOCK_FACES[state.clockFaceIdx].id;
+        const face = CLOCK_FACES[state.clockFaceIdx % CLOCK_FACES.length].id;
 
         if (face === 'BOLD') {
           dot(CENTER, 40, 7, t.signal);
@@ -1647,33 +1647,13 @@
           drawHand(ss * 6 - 90, 34, 182, 2.2, 1.8, t.signal);
           dot(CENTER, CENTER, 14, t.signal);
           dot(CENTER, CENTER, 5, t.surface);
-        } else if (face === 'SBB') {
-          for (let i = 0; i < 60; i++) {
-            const deg = i * 6 - 90, maj = i % 5 === 0;
-            if (maj) mark(CENTER, deg, i === 0 ? 162 : 168, 212, i % 15 === 0 ? 8.5 : 7, t.bone);
-            else mark(CENTER, deg, 196, 212, 2.2, t.tickMid);
-          }
-          drawTrackedText('SBB · CFF', CENTER, 144, 10.5, 700, t.tickMid, 3.5);
-          const sbbSec = Math.min(60, ((ss + ms / 1000) / 58.5) * 60);
-          drawHand(((hr24 % 12) + mn / 60) * 30 - 90, 26, 126, 13, 10, t.bone);
-          drawHand(mn * 6 - 90, 30, 180, 10, 7.5, t.bone);
-          const secAngle = sbbSec * 6 - 90;
-          drawHand(secAngle, 46, 144, 3.2, 2.8, t.signal);
-          const disc = polar(CENTER, CENTER, 144, secAngle);
-          dot(disc.x, disc.y, 24, t.signal);
-          dot(CENTER, CENTER, 10, t.signal);
-          dot(CENTER, CENTER, 4, t.bg);
         } else {
-          line(76, 144, 390, 144, 1, t.hairline, 'butt');
-          line(76, 326, 390, 326, 1, t.hairline, 'butt');
-          label(dayStr, 102, 118, 13.5, 700, t.muted, 'left');
-          label(`${dom} ${monStr}`, 364, 118, 13.5, 600, t.muted, 'right');
-          label(hh, CENTER - 82, 238, 126, 800, t.bone, 'center', '"Inter", sans-serif');
+          // Pure Minimal Massimo Vignelli: zero lines, zero status clutter, pure typographic contrast
+          label(hh, CENTER - 16, 224, 138, 900, t.bone, 'right', '"Inter", sans-serif');
           ctx.fillStyle = t.signal;
-          ctx.fillRect(CENTER - 4, 224, 8, 8);
-          label(mm, CENTER + 84, 238, 126, 400, t.muted, 'center', '"Inter", sans-serif');
-          const foot = state.speed > 1 ? `${Math.round(state.speed)} km/h` : (state.bleConnected ? '已连接' : '待机');
-          label(foot, CENTER, 358, 12.5, 600, t.tickMid);
+          ctx.fillRect(CENTER - 4.5, 219, 9, 9);
+          label(mm, CENTER + 16, 224, 138, 300, t.muted, 'left', '"Inter", sans-serif');
+          drawTrackedText(`${dayStr} · ${dom} ${monStr}`, CENTER, 336, 12.5, 600, t.tickMid, 3);
         }
         drawGlobalWarn(t, now);
       }
@@ -2290,25 +2270,6 @@
       // 08A. HIKE — OFFLINE BREADCRUMB NAVIGATION (Garmin × Leica)
       // ============================================================
       function drawDialHikeNav(t, now) {
-        if (state.hikeMarkMenu) { drawHikeMarkMenu(t); return; }
-
-        // Long-press progress ring (~0.6s) to open 4-category Waypoint Picker
-        let holdFrac = 0;
-        if (state.hikeHoldActive && !state.hikeDidLongMenu) {
-          const held = now - state.hikeHoldStart;
-          if (held > 140) {
-            holdFrac = Math.min(1, (held - 140) / 480);
-            if (holdFrac >= 1) {
-              state.hikeMarkMenu = true;
-              state.hikeDidLongMenu = true;
-              state.hikeHoldActive = false;
-              playTone(880, 0.05, 'sine', 0.08);
-              drawHikeMarkMenu(t);
-              return;
-            }
-          }
-        }
-
         const sample = sampleHikeTrail(state.hikeProgress);
         const scaleM = HIKE_SCALES[state.hikeScaleIdx];
         const pxPerM = 178 / scaleM;
@@ -2428,11 +2389,8 @@
         ctx.fillRect(0, 326, 466, 140);
         ctx.restore();
 
-        // 3. Off-Trail Perimeter Warning Pulse OR Long-Press Waypoint Ring
-        if (holdFrac > 0) {
-          withGlow(t.go, 10, () => arc(CENTER, 224, -90, -90 + holdFrac * 360, 4, t.go));
-          label('标记路点', CENTER, 56, 14.5, 800, t.go);
-        } else if (now < state.hikeToastUntil && state.hikeToastText) {
+        // 3. Off-Trail Perimeter Warning Pulse OR Toast
+        if (now < state.hikeToastUntil && state.hikeToastText) {
           withGlow(state.hikeToastCol || t.go, 8, () => label(state.hikeToastText, CENTER, 56, 14.5, 800, state.hikeToastCol || t.go));
         } else if (offTrail) {
           const pulse = 0.55 + 0.45 * Math.sin(now * 0.015);
@@ -2458,50 +2416,6 @@
 
         label(`${Math.round(sample.alt)}m`, 296, 372, 21, 800, t.bone);
         label('当前海拔', 296, 398, 11, 600, t.muted);
-      }
-
-      // 4-Quadrant Braun × Leica Waypoint Category Picker (long-press on HIKE_NAV)
-      function drawHikeMarkMenu(t) {
-        dot(CENTER, 44, 5.5, t.go);
-        label('标记当前位置', CENTER, 68, 14, 700, t.muted);
-
-        // Clean 2×2 architectural crosshair grid (unboxed, glove-friendly touch targets)
-        line(96, 98, 370, 98, 1, t.hairline, 'butt');
-        line(96, 206, 370, 206, 1, t.hairline, 'butt');
-        line(96, 314, 370, 314, 1, t.hairline, 'butt');
-        line(CENTER, 98, CENTER, 314, 1, t.hairline, 'butt');
-
-        // Q1: 停车点 (Parking circle P)
-        circle(162, 138, 12, 1.8, t.bone);
-        label('P', 162.5, 139, 13, 800, t.bone);
-        label('停车点', 162, 174, 16, 700, t.bone);
-
-        // Q2: 水源 (Minimal geometric droplet)
-        ctx.beginPath();
-        ctx.moveTo(304, 125);
-        ctx.bezierCurveTo(314, 138, 314, 150, 304, 150);
-        ctx.bezierCurveTo(294, 150, 294, 138, 304, 125);
-        ctx.strokeStyle = t.go; ctx.lineWidth = 1.8; ctx.stroke();
-        label('水源', 304, 174, 16, 700, t.bone);
-
-        // Q3: 营地 (Minimal geometric A-frame tent)
-        ctx.beginPath();
-        ctx.moveTo(162, 234); ctx.lineTo(175, 256); ctx.lineTo(149, 256); ctx.closePath();
-        ctx.strokeStyle = t.amber; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.stroke();
-        line(162, 246, 162, 256, 1.6, t.amber);
-        label('营地', 162, 282, 16, 700, t.bone);
-
-        // Q4: 岔口 (Minimal Y-fork junction)
-        line(304, 257, 304, 246, 2, t.signal);
-        line(304, 246, 295, 236, 2, t.signal);
-        line(304, 246, 313, 236, 2, t.signal);
-        label('岔口', 304, 282, 16, 700, t.bone);
-
-        // Bottom circular Braun Cancel Button
-        const cy = 374, cr = 26;
-        drawBraunButton(t, CENTER, cy, cr, false, t.tickDim);
-        line(CENTER - 6, cy - 6, CENTER + 6, cy + 6, 2, t.muted);
-        line(CENTER + 6, cy - 6, CENTER - 6, cy + 6, 2, t.muted);
       }
 
       // ============================================================
@@ -2740,6 +2654,33 @@
 
         drawPageDots(t);
 
+        // Global BOOT physical-button hold progress ring in HIKE mode (5s = TrackBack, 10s = SOS)
+        if (state.appMode === 'HIKE' && state.bootHoldActive) {
+          const heldSec = (now - state.bootHoldStart) / 1000;
+          if (heldSec >= 5.0 && !state.bootFired5s) {
+            state.bootFired5s = true;
+            goToScreen(SCR.HIKE_NAV);
+            toggleHikeTrackBack();
+          }
+          if (heldSec >= 10.0 && !state.bootFired10s) {
+            state.bootFired10s = true;
+            state.bootHoldActive = false;
+            if (!state.sosActive) toggleSos();
+            else goToScreen(SCR.HIKE_SOS);
+          }
+          if (heldSec > 0.25 && state.bootHoldActive) {
+            const isStage2 = heldSec >= 5.0;
+            const frac = isStage2 ? Math.min(1, (heldSec - 5.0) / 5.0) : Math.min(1, heldSec / 5.0);
+            const col = isStage2 ? t.danger : t.amber;
+            withGlow(col, 10, () => arc(CENTER, 224, -90, -90 + frac * 360, 4.5, col));
+            frameBox(CENTER - 76, 28, 152, 26, 13, 'rgba(0,0,0,0.88)', col, 1.2);
+            const msg = isStage2
+              ? `SOS ${(10 - heldSec).toFixed(1)}s`
+              : `原路返航 ${(5 - heldSec).toFixed(1)}s`;
+            label(msg, CENTER, 41.5, 12, 800, col);
+          }
+        }
+
         const dimAlpha = [0, 0, 0.24, 0.52][state.brightIdx] || 0;
         if (dimAlpha > 0) {
           ctx.fillStyle = `rgba(0, 0, 0, ${dimAlpha})`;
@@ -2805,10 +2746,10 @@
         document.getElementById('hikeConsole').style.display = mode === 'HIKE' ? 'block' : 'none';
         document.getElementById('btnBoot').title = mode === 'CAR'
           ? 'BOOT 键：快捷切换配色'
-          : 'BOOT 键（徒步）：短按盲操一键打点 · 长按开关原路返航';
+          : 'BOOT 键（徒步）：短按打点 · 长按 5 秒原路返航 · 长按 10 秒应急 SOS';
         document.getElementById('kbdFooter').innerHTML = mode === 'CAR'
           ? '<strong>手势</strong>：左右滑切换表盘；<strong>诊断 / 设置</strong>屏支持<strong>上下拖动或触控板滚轮</strong>浏览全部项目；<strong>直线加速</strong>先确认安全提示 → 选模式 → 开始。<br />键盘：<span class="kbd">W</span>油门 <span class="kbd">S</span>刹车 <span class="kbd">A</span>/<span class="kbd">D</span>过弯 <span class="kbd">Shift</span>升挡 <span class="kbd">Space</span>确认 <span class="kbd">←</span>/<span class="kbd">→</span>切表'
-          : '<strong>徒步打点</strong>：① 循迹导航屏<strong>长按 0.6 秒</strong>选「停车点 / 水源 / 营地 / 岔口」；② 侧边 <strong>BOOT 键短按</strong>盲操一键打点，<strong>长按</strong>开关原路返航。<br />轻点导航屏切换视野 · 键盘 <span class="kbd">←</span>/<span class="kbd">→</span> 切表';
+          : '<strong>徒步实体键（右侧 BOOT）</strong>：<strong>短按</strong>盲操一键打点；<strong>长按 5 秒</strong>开启原路返航；<strong>长按 10 秒</strong>直达应急 SOS。<br />轻点导航屏切换视野 · 键盘 <span class="kbd">←</span>/<span class="kbd">→</span> 切表';
         rebuildScreenNav();
         syncWatchfaceCard();
         playTone(mode === 'HIKE' ? 880 : 660, 0.04, 'sine', 0.06);
@@ -2873,13 +2814,9 @@
         state.obdVel = 0;
         state.setupVel = 0;
         state.swDidLongReset = false;
-        state.hikeDidLongMenu = false;
         if (state.screen === SCR.CHRONO && !state.screenOff) {
           state.swHoldStart = performance.now();
           state.swHoldActive = true;
-        } else if (state.screen === SCR.HIKE_NAV && !state.hikeMarkMenu && !state.screenOff) {
-          state.hikeHoldStart = performance.now();
-          state.hikeHoldActive = true;
         }
         surface.setPointerCapture(e.pointerId);
       });
@@ -2893,7 +2830,6 @@
         if (gestureAxis === null && Math.hypot(dx, dy) > 8) {
           moved = true;
           state.swHoldActive = false;
-          state.hikeHoldActive = false;
           const isScrollScreen = state.screen === SCR.OBD || state.screen === SCR.SETUP;
           gestureAxis = (isScrollScreen && Math.abs(dy) > Math.abs(dx) * 1.1) ? 'y' : 'x';
         }
@@ -2923,17 +2859,14 @@
         startX = null; startY = null; gestureAxis = null;
         state.swipeOffset = 0;
         state.swHoldActive = false;
-        state.hikeHoldActive = false;
 
         if (axis === 'x') {
-          if (state.hikeMarkMenu) return;
           if (dx < -48) { switchScreen(1); return; }
           if (dx > 48) { switchScreen(-1); return; }
           return;
         }
         if (axis === 'y') return;
         if (state.swDidLongReset) { state.swDidLongReset = false; return; }
-        if (state.hikeDidLongMenu) { state.hikeDidLongMenu = false; return; }
 
         if (!moved && !state.screenOff) {
           const rect = surface.getBoundingClientRect();
@@ -2962,22 +2895,9 @@
           } else if (state.screen === SCR.GMETER) {
             state.peakG = 0; playTone(880, 0.045, 'sine', 0.06);
           } else if (state.screen === SCR.HIKE_NAV) {
-            if (state.hikeMarkMenu) {
-              if (Math.hypot(x - CENTER, y - 374) <= 34) {
-                state.hikeMarkMenu = false;
-                playTone(520, 0.035, 'sine', 0.05);
-              } else if (y >= 98 && y < 206) {
-                dropHikeWaypoint(x < CENTER ? '停车点' : '水源');
-                state.hikeMarkMenu = false;
-              } else if (y >= 206 && y <= 314) {
-                dropHikeWaypoint(x < CENTER ? '营地' : '岔口');
-                state.hikeMarkMenu = false;
-              }
-            } else {
-              state.hikeScaleIdx = (state.hikeScaleIdx + 1) % HIKE_SCALES.length;
-              document.getElementById('btnHikeZoom').textContent = `缩放视野 ${HIKE_SCALES[state.hikeScaleIdx]}m`;
-              playTone(760, 0.035, 'sine', 0.06);
-            }
+            state.hikeScaleIdx = (state.hikeScaleIdx + 1) % HIKE_SCALES.length;
+            document.getElementById('btnHikeZoom').textContent = `缩放视野 ${HIKE_SCALES[state.hikeScaleIdx]}m`;
+            playTone(760, 0.035, 'sine', 0.06);
           } else if (state.screen === SCR.HIKE_SOS) {
             if (Math.hypot(x - CENTER, y - 348) <= 46) toggleSos();
           } else if (state.screen === SCR.OBD) {
@@ -3041,35 +2961,32 @@
         else { state.screenOff = !state.screenOff; playTone(state.screenOff ? 360 : 780, 0.04, 'sine', 0.07); }
       });
 
-      // Physical BOOT button: Car = Cycle Skin; Hike = Short Press Blind Waypoint, Long Press TrackBack
+      // Physical BOOT button: Car = Cycle Skin; Hike = Short Press Blind Waypoint, 5s Hold TrackBack, 10s Hold Emergency SOS
       const btnBoot = document.getElementById('btnBoot');
-      let bootTimer = null, bootLongFired = false;
       btnBoot.addEventListener('pointerdown', e => {
         e.preventDefault();
-        bootLongFired = false;
-        if (state.appMode === 'HIKE') {
-          bootTimer = setTimeout(() => {
-            bootLongFired = true;
-            goToScreen(SCR.HIKE_NAV);
-            toggleHikeTrackBack();
-          }, 750);
-        }
+        ensureAudio();
+        state.bootHoldStart = performance.now();
+        state.bootHoldActive = true;
+        state.bootFired5s = false;
+        state.bootFired10s = false;
       });
-      btnBoot.addEventListener('pointerup', () => {
-        if (bootTimer) { clearTimeout(bootTimer); bootTimer = null; }
-        if (bootLongFired) return;
+      function releaseBoot(canceled) {
+        if (!state.bootHoldActive) return;
+        const firedLong = state.bootFired5s || state.bootFired10s;
+        state.bootHoldActive = false;
+        if (canceled || firedLong) return;
         if (state.appMode === 'CAR') {
           applySkin(SKIN_ORDER[(SKIN_ORDER.indexOf(state.skinKey) + 1) % SKIN_ORDER.length]);
           playTone(840, 0.035, 'triangle', 0.06);
         } else {
           goToScreen(SCR.HIKE_NAV);
-          state.hikeMarkMenu = false;
           dropHikeWaypoint();
         }
-      });
-      btnBoot.addEventListener('pointerleave', () => {
-        if (bootTimer) { clearTimeout(bootTimer); bootTimer = null; }
-      });
+      }
+      btnBoot.addEventListener('pointerup', () => releaseBoot(false));
+      btnBoot.addEventListener('pointerleave', () => releaseBoot(true));
+      btnBoot.addEventListener('pointercancel', () => releaseBoot(true));
 
       function bindHold(id, prop) {
         const el = document.getElementById(id);
@@ -3141,8 +3058,7 @@
       });
       document.getElementById('btnHikeMark').addEventListener('click', () => {
         goToScreen(SCR.HIKE_NAV);
-        state.hikeMarkMenu = true;
-        playTone(760, 0.035, 'sine', 0.06);
+        dropHikeWaypoint();
       });
       document.getElementById('btnHikeSos').addEventListener('click', toggleSos);
 

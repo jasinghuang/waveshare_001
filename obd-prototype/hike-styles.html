@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>户外徒步模式 · 4 套视觉风格实机对比预览</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Montserrat:wght@600;700;800;900&family=Noto+Sans+SC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070707;
+      --card: rgba(18, 18, 18, 0.86);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(255, 255, 255, 0.22);
+      --txt: #f2efe9;
+      --muted: #8a8780;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(45, 45, 45, 0.25), transparent 65%), #060606;
+      color: var(--txt);
+      font-family: 'Inter', 'Noto Sans SC', -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 26px 28px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .title-group p {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .seg {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .btn:hover { color: var(--txt); }
+    .btn.active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--border-hi);
+    }
+    .btn-toggle {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--txt);
+    }
+    .btn-toggle.on {
+      border-color: rgba(255, 60, 48, 0.65);
+      background: rgba(255, 60, 48, 0.18);
+      color: #ff9f9a;
+    }
+    .btn-back {
+      text-decoration: none;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .btn-back:hover { color: var(--txt); border-color: var(--border-hi); }
+
+    .grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 28px 48px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; padding: 12px 16px 40px; }
+    }
+
+    .style-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 22px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      transition: border-color 0.2s;
+    }
+    .style-card:hover { border-color: var(--border-hi); }
+
+    .card-head {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-badge {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hi);
+      color: var(--txt);
+      white-space: nowrap;
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin: 0; }
+    .card-sub { font-size: 12px; color: var(--muted); margin: 4px 0 0; line-height: 1.5; }
+
+    .bezel {
+      position: relative;
+      width: 340px;
+      height: 340px;
+      max-width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      padding: 12px;
+      background: radial-gradient(circle at 30% 20%, #2a2b2f 0%, #141518 55%, #090a0c 100%);
+      box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.78),
+        inset 0 1px 2px rgba(255, 255, 255, 0.2),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.9);
+      display: grid;
+      place-items: center;
+    }
+    .bezel canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #000;
+      display: block;
+      box-shadow: 0 0 0 3px #050506;
+    }
+    .bezel::after {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle at 28% 18%, rgba(255,255,255,0.08) 0%, transparent 45%);
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.14);
+    }
+
+    .swatches {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .dots { display: flex; gap: 6px; align-items: center; }
+    .swatch { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.18); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <h1>户外徒步模式 · 4 套独立视觉风格对比</h1>
+      <p>实时 466×466 圆屏渲染，支持同步切换「循迹导航 / 海拔爬升 / 应急 SOS」与偏航状态</p>
+    </div>
+    <div class="toolbar">
+      <div class="seg" role="tablist" aria-label="切换预览表盘">
+        <button class="btn active" data-view="NAV">循迹导航</button>
+        <button class="btn" data-view="ALT">海拔爬升</button>
+        <button class="btn" data-view="SOS">应急 SOS</button>
+      </div>
+      <button class="btn btn-toggle" id="btnOff">模拟偏航</button>
+      <a class="btn-back" href="index.html">← 返回主原型</a>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="style-card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">方案 A · 极地救援国际橙</h2>
+          <p class="card-sub">Apple Watch Ultra × 始祖鸟 Alpine：双层探险方位圈 + 冰川山体剖面图 + 国际救援橙</p>
+        </div>
+        <span class="card-badge" style="border-color:rgba(255,90,31,0.6);color:#ff7b4a;">方案 A</span>
+      </div>
+      <div class="bezel"><canvas id="cvA" width="466" height="466"></canvas></div>
+      <div class="swatches">
+        <span>现代高科技户外旗舰 · 雪山/密林辨识度最高</span>
+        <div class="dots">
+          <span class="swatch" style="background:#000000"></span>
+          <span class="swatch" style="background:#ff5a1f"></span>
+          <span class="swatch" style="background:#38bdf8"></span>
+          <span class="swatch" style="background:#f4f7fa"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="style-card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">方案 B · 战术硬核反显</h2>
+          <p class="card-sub">Garmin Instinct × G-Shock：360° 军用方位角刻度环 + 沙石白 / 夜视荧光绿 + 块状分段爬升槽</p>
+        </div>
+        <span class="card-badge" style="border-color:rgba(74,222,128,0.55);color:#6ee7a0;">方案 B</span>
+      </div>
+      <div class="bezel"><canvas id="cvB" width="466" height="466"></canvas></div>
+      <div class="swatches">
+        <span>硬派户外工具装备感 · 与车内徕卡味反差最大</span>
+        <div class="dots">
+          <span class="swatch" style="background:#060907"></span>
+          <span class="swatch" style="background:#4ade80"></span>
+          <span class="swatch" style="background:#dfd9c7"></span>
+          <span class="swatch" style="background:#f59e0b"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="style-card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">方案 C · 北欧地形等高线</h2>
+          <p class="card-sub">Suunto 颂拓 × 瑞士地形图：深林暗纹等高线底图 + 山野苔藓绿 + 日落暖琥珀</p>
+        </div>
+        <span class="card-badge" style="border-color:rgba(163,230,53,0.55);color:#bef264;">方案 C</span>
+      </div>
+      <div class="bezel"><canvas id="cvC" width="466" height="466"></canvas></div>
+      <div class="swatches">
+        <span>轻量化山系（UL Hiking）· 自然克制极耐看</span>
+        <div class="dots">
+          <span class="swatch" style="background:#070b09"></span>
+          <span class="swatch" style="background:#a3e635"></span>
+          <span class="swatch" style="background:#f59e0b"></span>
+          <span class="swatch" style="background:#eae7df"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="style-card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">方案 D · 野外模块化仪器</h2>
+          <p class="card-sub">Teenage Engineering Field 风格：微点阵底格 + 彩色功能标签块 + 柱状地形直方图</p>
+        </div>
+        <span class="card-badge" style="border-color:rgba(46,124,246,0.65);color:#6ba5ff;">方案 D</span>
+      </div>
+      <div class="bezel"><canvas id="cvD" width="466" height="466"></canvas></div>
+      <div class="swatches">
+        <span>独立硬件设计师极客风 · 辨识度独一无二</span>
+        <div class="dots">
+          <span class="swatch" style="background:#080808"></span>
+          <span class="swatch" style="background:#ff4f00"></span>
+          <span class="swatch" style="background:#2e7cf6"></span>
+          <span class="swatch" style="background:#facc15"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const C = 233, RAD = Math.PI / 180;
+      let activeView = 'NAV';
+      let offTrack = false;
+      let prog = 7.6;
+      let heading = 0.45;
+      let offDist = 0;
+
+      const TRAIL = [
+        { x: 0, y: 0, alt: 1840, name: '停车点' },
+        { x: 25, y: 85, alt: 1862 },
+        { x: 80, y: 155, alt: 1890 },
+        { x: 42, y: 240, alt: 1925 },
+        { x: -35, y: 310, alt: 1960 },
+        { x: -18, y: 405, alt: 2002 },
+        { x: 55, y: 470, alt: 2045 },
+        { x: 140, y: 520, alt: 2090, name: '水源' },
+        { x: 185, y: 605, alt: 2135 },
+        { x: 130, y: 690, alt: 2178 },
+        { x: 65, y: 765, alt: 2220 },
+        { x: 95, y: 860, alt: 2265 },
+        { x: 180, y: 925, alt: 2305 },
+        { x: 245, y: 1005, alt: 2345, name: '垭口' },
+        { x: 210, y: 1105, alt: 2390 },
+        { x: 145, y: 1185, alt: 2438 },
+        { x: 190, y: 1280, alt: 2485 },
+        { x: 275, y: 1345, alt: 2530 },
+        { x: 330, y: 1435, alt: 2582 },
+        { x: 285, y: 1530, alt: 2630 },
+        { x: 250, y: 1625, alt: 2680, name: '山顶' },
+      ];
+      let TOTAL_M = 0;
+      const SEG = [];
+      for (let i = 0; i < TRAIL.length - 1; i++) {
+        const d = Math.hypot(TRAIL[i + 1].x - TRAIL[i].x, TRAIL[i + 1].y - TRAIL[i].y);
+        SEG.push(d); TOTAL_M += d;
+      }
+
+      function sampleTrail(p) {
+        const idx = Math.min(TRAIL.length - 2, Math.floor(p));
+        const f = p - idx;
+        const a = TRAIL[idx], b = TRAIL[idx + 1];
+        const tx = a.x + (b.x - a.x) * f, ty = a.y + (b.y - a.y) * f;
+        const alt = a.alt + (b.alt - a.alt) * f;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const len = Math.max(1, Math.hypot(dx, dy));
+        const px = -dy / len, py = dx / len;
+        let walkedM = 0;
+        for (let i = 0; i < idx; i++) walkedM += SEG[i];
+        walkedM += SEG[idx] * f;
+        return {
+          trailX: tx, trailY: ty,
+          x: tx + px * offDist, y: ty + py * offDist,
+          alt, hdg: Math.atan2(dx, dy),
+          walkedM, remainM: Math.max(0, TOTAL_M - walkedM),
+          gainM: alt - TRAIL[0].alt,
+          frac: p / (TRAIL.length - 1),
+        };
+      }
+
+      function setupCanvas(id) {
+        const el = document.getElementById(id);
+        const ctx = el.getContext('2d');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        el.width = 466 * dpr;
+        el.height = 466 * dpr;
+        ctx.scale(dpr, dpr);
+        return ctx;
+      }
+
+      const ctxA = setupCanvas('cvA');
+      const ctxB = setupCanvas('cvB');
+      const ctxC = setupCanvas('cvC');
+      const ctxD = setupCanvas('cvD');
+
+      function txt(ctx, s, x, y, sz, w, col, align = 'center', fam = '"Montserrat","Inter","Noto Sans SC",sans-serif') {
+        ctx.font = `${w} ${sz}px ${fam}`;
+        ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = 'middle';
+        ctx.fillText(s, x, y);
+      }
+      function ln(ctx, x1, y1, x2, y2, w, col, cap = 'round') {
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+        ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = cap; ctx.stroke();
+      }
+      function cir(ctx, x, y, r, w, col) {
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
+      }
+      function dot(ctx, x, y, d, col) {
+        ctx.beginPath(); ctx.arc(x, y, d / 2, 0, Math.PI * 2);
+        ctx.fillStyle = col; ctx.fill();
+      }
+      function arc(ctx, r, sDeg, eDeg, w, col, cap = 'butt') {
+        if (eDeg <= sDeg) return;
+        ctx.beginPath(); ctx.arc(C, C, r, sDeg * RAD, eDeg * RAD);
+        ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = cap; ctx.stroke();
+      }
+      function box(ctx, x, y, w, h, r, fill, stroke, sw = 1) {
+        ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = sw; ctx.stroke(); }
+      }
+      function glow(ctx, col, blur, fn) {
+        ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = blur; fn(); ctx.restore();
+      }
+
+      // Shared trail projection helper
+      function drawTrailBase(ctx, s, opts) {
+        const cx = C, cy = opts.cy || 232;
+        const pxPerM = 172 / 300;
+        const cosH = Math.cos(heading), sinH = Math.sin(heading);
+        const toS = (wx, wy) => {
+          const dx = wx - s.x, dy = wy - s.y;
+          return { x: cx + (dx * cosH - dy * sinH) * pxPerM, y: cy - (dx * sinH + dy * cosH) * pxPerM };
+        };
+        const curSeg = Math.floor(prog);
+        const pCur = toS(s.trailX, s.trailY);
+
+        ctx.save();
+        ctx.beginPath(); ctx.arc(C, C, opts.clipR || 202, 0, Math.PI * 2); ctx.clip();
+
+        // Completed path
+        ctx.beginPath();
+        for (let i = 0; i <= curSeg; i++) {
+          const p = toS(TRAIL[i].x, TRAIL[i].y);
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        }
+        ctx.lineTo(pCur.x, pCur.y);
+        ctx.strokeStyle = opts.pastCol; ctx.lineWidth = opts.pastW || 2.5;
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+
+        // Upcoming path
+        ctx.beginPath();
+        ctx.moveTo(pCur.x, pCur.y);
+        for (let i = curSeg + 1; i < TRAIL.length; i++) {
+          const p = toS(TRAIL[i].x, TRAIL[i].y);
+          ctx.lineTo(p.x, p.y);
+        }
+        if (opts.glowAhead) glow(ctx, opts.aheadCol, 6, () => {
+          ctx.strokeStyle = opts.aheadCol; ctx.lineWidth = opts.aheadW || 3.8;
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+        });
+        else {
+          ctx.strokeStyle = opts.aheadCol; ctx.lineWidth = opts.aheadW || 3.8;
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+        }
+
+        // Off-trail tether
+        if (offDist > 6) {
+          ctx.save(); ctx.setLineDash([5, 5]);
+          ln(ctx, cx, cy, pCur.x, pCur.y, 2.2, '#ff3b30');
+          ctx.restore();
+          dot(ctx, pCur.x, pCur.y, 7, '#ff3b30');
+        }
+
+        // Waypoints
+        TRAIL.filter(p => p.name).forEach(wp => {
+          const p = toS(wp.x, wp.y);
+          if (Math.hypot(p.x - C, p.y - C) > (opts.clipR || 195) - 10) return;
+          const col = wp.name === '山顶' ? opts.accent : opts.wpCol;
+          dot(ctx, p.x, p.y, 8, opts.bg);
+          cir(ctx, p.x, p.y, 4.5, 2, col);
+          txt(ctx, wp.name, p.x + 10, p.y, 11.5, 700, col, 'left', opts.fam);
+        });
+
+        // Heading cone
+        const cg = ctx.createLinearGradient(cx, cy, cx, cy - 56);
+        cg.addColorStop(0, opts.coneRgba); cg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - 20, cy - 54); ctx.lineTo(cx + 20, cy - 54);
+        ctx.closePath(); ctx.fillStyle = cg; ctx.fill();
+
+        // Center arrow
+        const ac = offDist > 30 ? '#ff3b30' : opts.accent;
+        glow(ctx, ac, 9, () => {
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - 13); ctx.lineTo(cx + 9.5, cy + 10); ctx.lineTo(cx, cy + 4.5); ctx.lineTo(cx - 9.5, cy + 10);
+          ctx.closePath(); ctx.fillStyle = ac; ctx.fill();
+        });
+
+        // Bottom fade scrim
+        const sc = ctx.createLinearGradient(0, 326, 0, 466);
+        sc.addColorStop(0, 'rgba(0,0,0,0)'); sc.addColorStop(0.32, opts.scrimMid); sc.addColorStop(1, opts.bg);
+        ctx.fillStyle = sc; ctx.fillRect(0, 326, 466, 140);
+        ctx.restore();
+      }
+
+      // ============================================================
+      // STYLE A: ALPINE RESCUE ORANGE (Apple Watch Ultra × Arc'teryx)
+      // ============================================================
+      function drawStyleA(ctx, s, now) {
+        const bg = '#000000', org = '#ff5a1f', ice = '#f4f7fa', sky = '#38bdf8', mut = '#7c8694', dim = '#1e242b';
+        ctx.save(); ctx.beginPath(); ctx.arc(C, C, C, 0, Math.PI * 2); ctx.clip();
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, 466, 466);
+
+        // Dual Wayfinder Compass Bezel (rotates with heading in NAV, static alpine bezel in ALT/SOS)
+        const rot = activeView === 'NAV' ? -heading : 0;
+        for (let i = 0; i < 60; i++) {
+          const a = i * 6 * RAD + rot - Math.PI / 2;
+          const maj = i % 5 === 0, card = i % 15 === 0;
+          const r1 = card ? 210 : maj ? 214 : 218, r2 = 224;
+          ln(ctx, C + Math.cos(a) * r1, C + Math.sin(a) * r1, C + Math.cos(a) * r2, C + Math.sin(a) * r2,
+            card ? 2.5 : maj ? 1.5 : 1, i === 0 ? org : card ? ice : dim, 'butt');
+        }
+
+        if (activeView === 'NAV') {
+          cir(ctx, C, 232, 92, 1, '#161b21');
+          cir(ctx, C, 232, 174, 1, '#20262e');
+          const na = -Math.PI / 2 - heading;
+          txt(ctx, 'N', C + Math.cos(na) * 196, C + Math.sin(na) * 196, 12, 900, org);
+          drawTrailBase(ctx, s, {
+            bg, accent: org, aheadCol: ice, pastCol: '#38bdf8', wpCol: ice,
+            coneRgba: 'rgba(255,90,31,0.28)', scrimMid: 'rgba(0,0,0,0.9)', glowAhead: false, clipR: 204,
+          });
+          if (offDist > 30) {
+            box(ctx, C - 78, 42, 156, 28, 14, 'rgba(255,59,48,0.2)', '#ff3b30', 1.5);
+            txt(ctx, `偏离路线 ${Math.round(offDist)}m`, C, 56, 13, 800, '#ff6961');
+          } else {
+            box(ctx, C - 48, 42, 96, 24, 12, '#13171c', '#262d36', 1);
+            txt(ctx, '视野 300m', C, 54.5, 11.5, 700, ice);
+          }
+          box(ctx, 102, 344, 124, 58, 14, '#0f1318', '#222a33', 1);
+          txt(ctx, `${(s.remainM / 1000).toFixed(2)}km`, 164, 366, 20, 800, ice);
+          txt(ctx, '距山顶', 164, 389, 10.5, 600, mut);
+
+          box(ctx, 240, 344, 124, 58, 14, '#0f1318', '#222a33', 1);
+          txt(ctx, `${Math.round(s.alt)}m`, 302, 366, 20, 800, sky);
+          txt(ctx, '当前海拔', 302, 389, 10.5, 600, mut);
+        } else if (activeView === 'ALT') {
+          box(ctx, C - 84, 56, 168, 26, 13, 'rgba(255,90,31,0.14)', 'rgba(255,90,31,0.5)', 1);
+          txt(ctx, '日落 18:20 · 剩 1h22m', C, 69.5, 11.5, 700, org);
+
+          txt(ctx, `${Math.round(s.alt)}`, C - 12, 146, 84, 900, ice);
+          txt(ctx, 'm', C + 114, 166, 22, 700, sky, 'left');
+          txt(ctx, '当前海拔', C, 196, 11.5, 600, mut);
+
+          // Real Alpine Elevation Profile Sparkline!
+          const gx0 = 96, gx1 = 370, gy0 = 222, gy1 = 286;
+          ctx.beginPath();
+          TRAIL.forEach((pt, i) => {
+            const x = gx0 + (i / (TRAIL.length - 1)) * (gx1 - gx0);
+            const y = gy1 - ((pt.alt - 1800) / 940) * (gy1 - gy0);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.lineTo(gx1, gy1); ctx.lineTo(gx0, gy1); ctx.closePath();
+          const eg = ctx.createLinearGradient(0, gy0, 0, gy1);
+          eg.addColorStop(0, 'rgba(56,189,248,0.34)'); eg.addColorStop(1, 'rgba(56,189,248,0.02)');
+          ctx.fillStyle = eg; ctx.fill();
+
+          ctx.beginPath();
+          TRAIL.forEach((pt, i) => {
+            const x = gx0 + (i / (TRAIL.length - 1)) * (gx1 - gx0);
+            const y = gy1 - ((pt.alt - 1800) / 940) * (gy1 - gy0);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = sky; ctx.lineWidth = 2.5; ctx.stroke();
+          const curX = gx0 + s.frac * (gx1 - gx0);
+          const curY = gy1 - ((s.alt - 1800) / 940) * (gy1 - gy0);
+          glow(ctx, org, 10, () => dot(ctx, curX, curY, 10, org));
+          dot(ctx, curX, curY, 4, ice);
+
+          // 3 Alpine Pill Metrics
+          ln(ctx, 100, 306, 366, 306, 1, '#1e252e');
+          txt(ctx, `+${Math.round(s.gainM)}m`, 144, 336, 20, 800, org);
+          txt(ctx, '累计爬升', 144, 360, 10.5, 600, mut);
+          txt(ctx, `${(s.walkedM / 1000).toFixed(1)}km`, C, 336, 20, 800, ice);
+          txt(ctx, '已行距离', C, 360, 10.5, 600, mut);
+          txt(ctx, '3,680', 322, 336, 20, 800, sky);
+          txt(ctx, '步数', 322, 360, 10.5, 600, mut);
+        } else {
+          glow(ctx, org, 10, () => cir(ctx, C, C, 202, 2.5, org));
+          box(ctx, C - 54, 62, 108, 26, 13, 'rgba(255,90,31,0.18)', org, 1.2);
+          txt(ctx, '应急 SOS', C, 75.5, 13, 800, org);
+
+          box(ctx, 96, 114, 274, 152, 16, '#0e1217', '#242c36', 1.2);
+          [['北纬 N', '30.9862°'], ['东经 E', '102.9024°'], ['海拔', `${Math.round(s.alt)} m`]].forEach((r, i) => {
+            const ry = 144 + i * 46;
+            txt(ctx, r[0], 116, ry, 13, 600, mut, 'left');
+            txt(ctx, r[1], 350, ry, 19, 800, i === 2 ? sky : ice, 'right');
+            if (i < 2) ln(ctx, 114, ry + 23, 352, ry + 23, 1, '#1c222a');
+          });
+          glow(ctx, org, 14, () => dot(ctx, C, 344, 72, org));
+          txt(ctx, 'SOS', C, 345, 20, 900, '#fff');
+        }
+        ctx.restore();
+      }
+
+      // ============================================================
+      // STYLE B: TACTICAL FIELD (Garmin Instinct × G-Shock Mudmaster)
+      // ============================================================
+      function drawStyleB(ctx, s, now) {
+        const bg = '#060907', grn = '#4ade80', sand = '#dfd9c7', amb = '#f59e0b', mut = '#747d72', dim = '#1d241e';
+        const mono = '"JetBrains Mono","Montserrat","Noto Sans SC",monospace';
+        ctx.save(); ctx.beginPath(); ctx.arc(C, C, C, 0, Math.PI * 2); ctx.clip();
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, 466, 466);
+
+        // 360° Military Azimuth Bezel
+        const rot = activeView === 'NAV' ? -heading : 0;
+        for (let i = 0; i < 72; i++) {
+          const deg = i * 5;
+          const a = deg * RAD + rot - Math.PI / 2;
+          const isCard = deg % 90 === 0, is30 = deg % 30 === 0;
+          ln(ctx, C + Math.cos(a) * (is30 ? 210 : 216), C + Math.sin(a) * (is30 ? 210 : 216),
+            C + Math.cos(a) * 224, C + Math.sin(a) * 224, isCard ? 2.6 : 1.2, deg === 0 ? amb : is30 ? sand : dim, 'butt');
+          if (is30) {
+            const lbl = deg === 0 ? 'N' : deg === 90 ? 'E' : deg === 180 ? 'S' : deg === 270 ? 'W' : String(deg).padStart(3, '0');
+            txt(ctx, lbl, C + Math.cos(a) * 197, C + Math.sin(a) * 197, isCard ? 12 : 9.5, 800, deg === 0 ? amb : isCard ? sand : mut, 'center', mono);
+          }
+        }
+
+        if (activeView === 'NAV') {
+          // Radar crosshair grid
+          cir(ctx, C, 232, 86, 1, '#162018');
+          cir(ctx, C, 232, 162, 1, '#202d23');
+          ln(ctx, C - 162, 232, C + 162, 232, 1, '#121a14');
+          ln(ctx, C, 70, C, 394, 1, '#121a14');
+          drawTrailBase(ctx, s, {
+            bg, accent: amb, aheadCol: grn, pastCol: '#3d5444', wpCol: sand,
+            coneRgba: 'rgba(245,158,11,0.26)', scrimMid: 'rgba(6,9,7,0.92)', glowAhead: true, clipR: 184, fam: mono,
+          });
+          if (offDist > 30) {
+            box(ctx, C - 76, 56, 152, 24, 2, '#2a0f0e', '#ff3b30', 1.5);
+            txt(ctx, `OFF TRK ${Math.round(offDist)}M`, C, 68.5, 12, 800, '#ff5c54', 'center', mono);
+          } else {
+            txt(ctx, 'HDG 042° · 300M', C, 64, 11, 700, grn, 'center', mono);
+          }
+          // Tactical notched data strip
+          box(ctx, 98, 342, 270, 52, 3, '#0b100c', '#28362a', 1.5);
+          ln(ctx, C, 342, C, 394, 1.5, '#28362a');
+          txt(ctx, `${(s.remainM / 1000).toFixed(2)}KM`, 166, 361, 18, 800, sand, 'center', mono);
+          txt(ctx, 'TO PEAK', 166, 382, 9.5, 700, mut, 'center', mono);
+          txt(ctx, `${Math.round(s.alt)}M`, 300, 361, 18, 800, grn, 'center', mono);
+          txt(ctx, 'ELEV', 300, 382, 9.5, 700, mut, 'center', mono);
+        } else if (activeView === 'ALT') {
+          // 16-block segmented tactical climb gauge
+          const segs = 16, filled = Math.round(s.frac * segs);
+          for (let i = 0; i < segs; i++) {
+            const a1 = (150 + i * 15) * RAD, a2 = (150 + i * 15 + 11) * RAD;
+            ctx.beginPath(); ctx.arc(C, C, 178, a1, a2);
+            ctx.strokeStyle = i < filled ? grn : '#1b241d';
+            ctx.lineWidth = 10; ctx.lineCap = 'butt'; ctx.stroke();
+          }
+          txt(ctx, 'SUNSET 18:20 [-1H22M]', C, 118, 11, 700, amb, 'center', mono);
+          txt(ctx, `${Math.round(s.alt)}`, C, 192, 86, 800, sand, 'center', mono);
+          txt(ctx, 'ELEVATION (M)', C, 246, 11, 700, grn, 'center', mono);
+
+          box(ctx, 96, 276, 274, 72, 3, '#0c120d', '#2b3a2e', 1.5);
+          ln(ctx, 187, 276, 187, 348, 1.5, '#2b3a2e');
+          ln(ctx, 279, 276, 279, 348, 1.5, '#2b3a2e');
+          txt(ctx, `+${Math.round(s.gainM)}`, 141, 303, 19, 800, grn, 'center', mono);
+          txt(ctx, 'ASC M', 141, 330, 9.5, 700, mut, 'center', mono);
+          txt(ctx, `${(s.walkedM / 1000).toFixed(1)}`, C, 303, 19, 800, sand, 'center', mono);
+          txt(ctx, 'DIST KM', C, 330, 9.5, 700, mut, 'center', mono);
+          txt(ctx, '3680', 324, 303, 19, 800, sand, 'center', mono);
+          txt(ctx, 'STEPS', 324, 330, 9.5, 700, mut, 'center', mono);
+        } else {
+          box(ctx, C - 62, 68, 124, 24, 2, '#2b0f0d', '#ff3b30', 1.5);
+          txt(ctx, 'SOS BEACON', C, 80.5, 12, 800, '#ff5c54', 'center', mono);
+          box(ctx, 96, 116, 274, 146, 3, '#0b100c', '#2a382d', 1.5);
+          [['LAT N', '30.9862°'], ['LON E', '102.9024°'], ['ALT', `${Math.round(s.alt)} M`]].forEach((r, i) => {
+            const ry = 144 + i * 44;
+            txt(ctx, r[0], 114, ry, 12, 700, mut, 'left', mono);
+            txt(ctx, r[1], 352, ry, 18, 800, i === 2 ? grn : sand, 'right', mono);
+            if (i < 2) ln(ctx, 110, ry + 22, 356, ry + 22, 1, '#1d271f');
+          });
+          box(ctx, C - 52, 294, 104, 48, 4, '#2d1110', '#ff3b30', 2);
+          txt(ctx, 'SOS', C, 319, 20, 800, '#ff5c54', 'center', mono);
+        }
+        ctx.restore();
+      }
+
+      // ============================================================
+      // STYLE C: NORDIC TOPO (Suunto × Swiss Topographic Map)
+      // ============================================================
+      function drawTopoBg(ctx) {
+        ctx.save();
+        ctx.strokeStyle = '#18241d';
+        ctx.lineWidth = 1.2;
+        [
+          [110, 140, 150, 95, 0.3],
+          [110, 140, 105, 65, 0.3],
+          [110, 140, 62, 38, 0.3],
+          [340, 310, 165, 110, -0.45],
+          [340, 310, 115, 76, -0.45],
+          [340, 310, 70, 46, -0.45],
+        ].forEach(([x, y, rx, ry, rot]) => {
+          ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      function drawStyleC(ctx, s, now) {
+        const bg = '#070b09', moss = '#a3e635', amb = '#f59e0b', stone = '#eae7df', mut = '#7c8880', lineCol = '#1e2c24';
+        ctx.save(); ctx.beginPath(); ctx.arc(C, C, C, 0, Math.PI * 2); ctx.clip();
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, 466, 466);
+        drawTopoBg(ctx);
+        cir(ctx, C, C, 224, 1.2, '#1f2e25');
+
+        if (activeView === 'NAV') {
+          cir(ctx, C, 232, 102, 1, '#1a2720');
+          const na = -Math.PI / 2 - heading;
+          dot(ctx, C + Math.cos(na) * 206, C + Math.sin(na) * 206, 6, amb);
+          txt(ctx, 'N', C + Math.cos(na) * 190, C + Math.sin(na) * 190, 11, 800, amb);
+          drawTrailBase(ctx, s, {
+            bg, accent: amb, aheadCol: stone, pastCol: moss, wpCol: stone,
+            coneRgba: 'rgba(163,230,53,0.22)', scrimMid: 'rgba(7,11,9,0.92)', glowAhead: false, clipR: 212,
+          });
+          if (offDist > 30) {
+            txt(ctx, `偏离路线 ${Math.round(offDist)}m`, C, 54, 14.5, 800, '#fb7185');
+            cir(ctx, C, C, 223, 3.5, '#fb7185');
+          } else {
+            txt(ctx, '山脊线 · 300m', C, 54, 12.5, 600, mut);
+          }
+          ln(ctx, 116, 344, 350, 344, 1, lineCol);
+          txt(ctx, `${(s.remainM / 1000).toFixed(2)} km`, 170, 372, 20, 700, stone);
+          txt(ctx, '距山顶', 170, 396, 11, 500, mut);
+          txt(ctx, `${Math.round(s.alt)} m`, 296, 372, 20, 700, moss);
+          txt(ctx, '海拔', 296, 396, 11, 500, mut);
+        } else if (activeView === 'ALT') {
+          // Soft warm sunset solar arc at top
+          arc(ctx, 210, 222, 318, 4, '#243028', 'round');
+          arc(ctx, 210, 222, 294, 4, amb, 'round');
+          txt(ctx, '日落 18:20 · 剩 1h22m', C, 72, 12, 600, amb);
+
+          txt(ctx, `${Math.round(s.alt)}`, C - 10, 152, 86, 800, stone);
+          txt(ctx, 'm', C + 114, 174, 22, 600, mut, 'left');
+
+          // Smooth Nordic mountain wave
+          const gx0 = 92, gx1 = 374, gy0 = 216, gy1 = 278;
+          ctx.beginPath();
+          TRAIL.forEach((pt, i) => {
+            const x = gx0 + (i / (TRAIL.length - 1)) * (gx1 - gx0);
+            const y = gy1 - ((pt.alt - 1800) / 940) * (gy1 - gy0);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.lineTo(gx1, gy1); ctx.lineTo(gx0, gy1); ctx.closePath();
+          const mg = ctx.createLinearGradient(0, gy0, 0, gy1);
+          mg.addColorStop(0, 'rgba(163,230,53,0.32)'); mg.addColorStop(1, 'rgba(163,230,53,0.01)');
+          ctx.fillStyle = mg; ctx.fill();
+          ctx.beginPath();
+          TRAIL.forEach((pt, i) => {
+            const x = gx0 + (i / (TRAIL.length - 1)) * (gx1 - gx0);
+            const y = gy1 - ((pt.alt - 1800) / 940) * (gy1 - gy0);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = moss; ctx.lineWidth = 2.6; ctx.stroke();
+          const cxp = gx0 + s.frac * (gx1 - gx0), cyp = gy1 - ((s.alt - 1800) / 940) * (gy1 - gy0);
+          dot(ctx, cxp, cyp, 10, moss); dot(ctx, cxp, cyp, 4, bg);
+
+          ln(ctx, 102, 304, 364, 304, 1, lineCol);
+          txt(ctx, `+${Math.round(s.gainM)}m`, 144, 336, 20, 700, moss);
+          txt(ctx, '爬升', 144, 360, 11, 500, mut);
+          txt(ctx, `${(s.walkedM / 1000).toFixed(1)}km`, C, 336, 20, 700, stone);
+          txt(ctx, '距离', C, 360, 11, 500, mut);
+          txt(ctx, '3,680', 322, 336, 20, 700, stone);
+          txt(ctx, '步数', 322, 360, 11, 500, mut);
+        } else {
+          txt(ctx, '应急定位坐标', C, 74, 13.5, 700, '#fb7185');
+          ln(ctx, 112, 98, 354, 98, 1, lineCol);
+          [['北纬 N', '30.9862°'], ['东经 E', '102.9024°'], ['海拔', `${Math.round(s.alt)} m`]].forEach((r, i) => {
+            const ry = 136 + i * 48;
+            txt(ctx, r[0], 112, ry, 13.5, 500, mut, 'left');
+            txt(ctx, r[1], 354, ry, 20, 800, i === 2 ? moss : stone, 'right');
+            if (i < 2) ln(ctx, 112, ry + 24, 354, ry + 24, 1, '#141f19');
+          });
+          ln(ctx, 112, 272, 354, 272, 1, lineCol);
+          cir(ctx, C, 344, 34, 2, '#fb7185');
+          txt(ctx, 'SOS', C, 345, 18, 800, '#fb7185');
+        }
+        ctx.restore();
+      }
+
+      // ============================================================
+      // STYLE D: TEENAGE ENGINEERING FIELD (Modular Dot-Matrix)
+      // ============================================================
+      function drawDotMatrix(ctx) {
+        ctx.fillStyle = '#1b1b1b';
+        for (let x = 28; x < 445; x += 18) {
+          for (let y = 28; y < 445; y += 18) {
+            if (Math.hypot(x - C, y - C) < 214) ctx.fillRect(x, y, 1.5, 1.5);
+          }
+        }
+      }
+      function teTag(ctx, x, y, w, text, bg, fg = '#000') {
+        box(ctx, x - w / 2, y - 9, w, 18, 3, bg);
+        txt(ctx, text, x, y + 0.5, 10, 800, fg, 'center', '"JetBrains Mono",monospace');
+      }
+
+      function drawStyleD(ctx, s, now) {
+        const bg = '#080808', wht = '#ffffff', org = '#ff4f00', blu = '#2e7cf6', yel = '#facc15', grn = '#22c55e', mut = '#7a7a7a';
+        const mono = '"JetBrains Mono","Inter","Noto Sans SC",monospace';
+        ctx.save(); ctx.beginPath(); ctx.arc(C, C, C, 0, Math.PI * 2); ctx.clip();
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, 466, 466);
+        drawDotMatrix(ctx);
+        cir(ctx, C, C, 224, 1.5, '#262626');
+
+        if (activeView === 'NAV') {
+          const na = -Math.PI / 2 - heading;
+          teTag(ctx, C + Math.cos(na) * 198, C + Math.sin(na) * 198, 20, 'N', org, '#fff');
+          drawTrailBase(ctx, s, {
+            bg, accent: org, aheadCol: wht, pastCol: blu, wpCol: yel,
+            coneRgba: 'rgba(255,79,0,0.24)', scrimMid: 'rgba(8,8,8,0.92)', glowAhead: false, clipR: 204, fam: mono,
+          });
+          if (offDist > 30) {
+            teTag(ctx, C, 54, 128, `OFF TRACK ${Math.round(offDist)}M`, '#ff2424', '#fff');
+            cir(ctx, C, C, 223, 3, '#ff2424');
+          } else {
+            teTag(ctx, C, 54, 86, 'NAV · 300M', wht, '#000');
+          }
+          ln(ctx, 102, 338, 364, 338, 1, '#262626');
+          teTag(ctx, 166, 358, 44, 'DIST', blu, '#fff');
+          txt(ctx, `${(s.remainM / 1000).toFixed(2)}km`, 166, 386, 19, 800, wht, 'center', mono);
+          teTag(ctx, 300, 358, 40, 'ALT', org, '#fff');
+          txt(ctx, `${Math.round(s.alt)}m`, 300, 386, 19, 800, wht, 'center', mono);
+        } else if (activeView === 'ALT') {
+          teTag(ctx, C - 56, 66, 40, 'SUN', yel, '#000');
+          txt(ctx, '18:20 (-1h22m)', C + 28, 66.5, 12, 700, wht, 'center', mono);
+
+          txt(ctx, `${Math.round(s.alt)}`, C - 10, 144, 82, 800, wht, 'center', mono);
+          txt(ctx, 'M', C + 114, 166, 20, 800, org, 'left', mono);
+
+          // Stepped TE Modular Bar Histogram
+          const bars = 20, bx0 = 96, bw = 274 / bars;
+          for (let i = 0; i < bars; i++) {
+            const h = 14 + (i / bars) * 44 + Math.sin(i * 0.9) * 5;
+            const passed = (i / bars) <= s.frac;
+            ctx.fillStyle = passed ? (i === Math.floor(s.frac * bars) ? org : wht) : '#222222';
+            ctx.fillRect(bx0 + i * bw + 2, 276 - h, bw - 4, h);
+          }
+
+          ln(ctx, 96, 294, 370, 294, 1, '#262626');
+          teTag(ctx, 140, 316, 44, 'GAIN', grn, '#000');
+          txt(ctx, `+${Math.round(s.gainM)}`, 140, 346, 19, 800, wht, 'center', mono);
+
+          teTag(ctx, C, 316, 44, 'DIST', blu, '#fff');
+          txt(ctx, `${(s.walkedM / 1000).toFixed(1)}k`, C, 346, 19, 800, wht, 'center', mono);
+
+          teTag(ctx, 326, 316, 44, 'STEP', yel, '#000');
+          txt(ctx, '3680', 326, 346, 19, 800, wht, 'center', mono);
+        } else {
+          teTag(ctx, C, 68, 92, 'FIELD · SOS', org, '#fff');
+          [['LAT', '30.9862° N'], ['LON', '102.9024° E'], ['ALT', `${Math.round(s.alt)} M`]].forEach((r, i) => {
+            const ry = 132 + i * 48;
+            teTag(ctx, 128, ry, 40, r[0], i === 2 ? blu : '#222', '#fff');
+            txt(ctx, r[1], 354, ry, 18, 800, wht, 'right', mono);
+            ln(ctx, 104, ry + 24, 362, ry + 24, 1, '#1f1f1f');
+          });
+          box(ctx, C - 48, 306, 96, 52, 26, org);
+          txt(ctx, 'SOS', C, 333, 20, 800, '#fff', 'center', mono);
+        }
+        ctx.restore();
+      }
+
+      // Controls
+      document.querySelectorAll('[data-view]').forEach(b => {
+        b.addEventListener('click', () => {
+          activeView = b.dataset.view;
+          document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('active', x === b));
+        });
+      });
+      document.getElementById('btnOff').addEventListener('click', e => {
+        offTrack = !offTrack;
+        e.target.classList.toggle('on', offTrack);
+        e.target.textContent = offTrack ? '回到主路线' : '模拟偏航';
+      });
+
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        prog += dt * 0.16;
+        if (prog >= TRAIL.length - 1) prog = 1;
+        offDist += ((offTrack ? 42 : 0) - offDist) * Math.min(1, dt * 5);
+        const s = sampleTrail(prog);
+        let dh = s.hdg - heading;
+        while (dh > Math.PI) dh -= Math.PI * 2;
+        while (dh < -Math.PI) dh += Math.PI * 2;
+        heading += dh * Math.min(1, dt * 4);
+
+        drawStyleA(ctxA, s, now);
+        drawStyleB(ctxB, s, now);
+        drawStyleC(ctxC, s, now);
+        drawStyleD(ctxD, s, now);
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
