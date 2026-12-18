@@ -6,7 +6,7 @@
   <title>RoundOBD · 通用 BLE OBD-II 圆屏交互原型</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800&family=Noto+Sans+SC:wght@500;600;700&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Montserrat:wght@500;600;700;800&family=Noto+Sans+SC:wght@500;600;700&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #070707;
@@ -1657,7 +1657,7 @@
           label(hh, CENTER, 146, 152, 900, t.bone, 'center', '"Rubik", "Montserrat", sans-serif');
           line(CENTER - 20, 232, CENTER + 20, 232, 4.5, t.signal, 'round');
           label(mm, CENTER, 316, 152, 900, t.bone, 'center', '"Rubik", "Montserrat", sans-serif');
-          drawTrackedText(`${dayStr} ${dom} ${monStr}`, CENTER, 408, 13.5, 600, t.muted, 2.8);
+          drawTrackedText(`${dayStr} ${dom} ${monStr}`, CENTER, 408, 16, 600, t.muted, 3);
         } else if (face === 'BRAUN') {
           for (let i = 0; i < 60; i++) {
             const deg = i * 6 - 90, maj = i % 5 === 0;
@@ -1678,12 +1678,22 @@
           dot(CENTER, CENTER, 14, t.signal);
           dot(CENTER, CENTER, 5, t.surface);
         } else {
-          // Pure Minimal Massimo Vignelli: zero lines, zero status clutter, pure typographic contrast
-          label(hh, CENTER - 16, 224, 138, 900, t.bone, 'right', '"Inter", sans-serif');
+          // Pure Minimal Massimo Vignelli: true optical horizontal centering via live glyph width measurement
+          const fam = '"Inter", sans-serif';
+          ctx.font = `900 138px ${fam}`;
+          const wHH = ctx.measureText(hh).width;
+          ctx.font = `300 138px ${fam}`;
+          const wMM = ctx.measureText(mm).width;
+          const sq = 10, gap = 14;
+          const totalW = wHH + gap + sq + gap + wMM;
+          const startX = CENTER - totalW / 2;
+          const timeY = 216;
+
+          label(hh, startX, timeY, 138, 900, t.bone, 'left', fam);
           ctx.fillStyle = t.signal;
-          ctx.fillRect(CENTER - 4.5, 219, 9, 9);
-          label(mm, CENTER + 16, 224, 138, 300, t.muted, 'left', '"Inter", sans-serif');
-          drawTrackedText(`${dayStr} · ${dom} ${monStr}`, CENTER, 336, 12.5, 600, t.tickMid, 3);
+          ctx.fillRect(startX + wHH + gap, timeY - sq / 2 - 4, sq, sq);
+          label(mm, startX + wHH + gap + sq + gap, timeY, 138, 300, t.muted, 'left', fam);
+          drawTrackedText(`${dayStr} · ${dom} ${monStr}`, CENTER, 326, 18.5, 600, t.muted, 3.5);
         }
         drawGlobalWarn(t, now);
       }
