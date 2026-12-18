@@ -733,6 +733,12 @@
         { id: 'VIGNELLI', title: 'MASSIMO VIGNELLI · 瑞士字重', desc: '极简无框横排 · 粗细字重对比与纯粹留白' },
       ];
 
+      const HIKE_CLOCK_FACES = [
+        { id: 'MUJI_PARK', title: '公园挂钟 · MUJI 站台', desc: '静音连续秒针 + 温润圆体字与微浮阴影 · 像木屋里的公园钟' },
+        { id: 'NITORI_CALENDAR', title: '山居台历 · NITORI 日和', desc: '时段问候与居家日历排版 · 底部融入剪纸山影与今日步数' },
+        { id: 'IKEA_SUNDIAL', title: '北欧日光盘 · IKEA 慢时钟', desc: '24小时昼夜天光环 · 太阳自左向顶东升西落，一眼看清余光' },
+      ];
+
       const SCR = {
         CLOCK: 'CLOCK', DIGITAL: 'DIGITAL', ANALOG: 'ANALOG', RPM: 'RPM',
         DRAG: 'DRAG', CHRONO: 'CHRONO', GMETER: 'GMETER', OBD: 'OBD', SETUP: 'SETUP',
@@ -865,6 +871,7 @@
 
         // Outdoor Hiking Mode (LC76G GNSS + QMI8658 IMU + microSD GPX)
         hikeTheme: 'PAPER',   // 'PAPER' (MUJI Daylight Cotton Paper) | 'NIGHT' (Warm Night Camp)
+        hikeClockFaceIdx: 0,  // Independent MUJI / NITORI / IKEA clock face selector
         hikeWalking: true,
         hikeProgress: 7.4,    // starts near stream -> climbing toward pass & summit
         hikeScaleIdx: 1,      // 300m default
@@ -1734,9 +1741,235 @@
       }
 
       // ============================================================
-      // 00. CLOCK (3 Curated Master Watchfaces — Unified Theme Neutrals)
+      // 00B. HIKE CLOCK (3 Bespoke MUJI × NITORI × IKEA Everyday Timepieces)
+      // ============================================================
+      function drawRoundedClockHand(deg, backLen, frontLen, width, col, isLight) {
+        ctx.save();
+        ctx.translate(CENTER, CENTER);
+        ctx.rotate(deg * RAD);
+        ctx.shadowColor = isLight ? 'rgba(43, 37, 31, 0.16)' : 'rgba(0, 0, 0, 0.45)';
+        ctx.shadowBlur = 5;
+        ctx.shadowOffsetY = 3;
+        ctx.beginPath();
+        ctx.moveTo(-backLen, 0);
+        ctx.lineTo(frontLen, 0);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawTinyMoon(x, y, r, col, bgCol) {
+        ctx.save();
+        ctx.translate(x, y);
+        dot(0, 0, r * 2, col);
+        dot(r * 0.55, -r * 0.25, r * 1.7, bgCol);
+        ctx.restore();
+      }
+
+      function drawDialHikeClock(t) {
+        const d = new Date();
+        const hr24 = d.getHours(), mn = d.getMinutes(), ss = d.getSeconds(), ms = d.getMilliseconds();
+        const hh = String(hr24).padStart(2, '0'), mm = String(mn).padStart(2, '0');
+        const cnWeek = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'][d.getDay()];
+        const cnWeekShort = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()];
+        const cnMonth = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'][d.getMonth()];
+        const dateCn = `${d.getMonth() + 1}月${d.getDate()}日`;
+        const face = HIKE_CLOCK_FACES[state.hikeClockFaceIdx % HIKE_CLOCK_FACES.length].id;
+
+        const nowMin = hr24 * 60 + mn;
+        const sunriseMin = 6 * 60 + 10;
+        const sunsetMin = 18 * 60 + 20;
+        const remSunMin = sunsetMin - nowMin;
+
+        if (face === 'MUJI_PARK') {
+          // 1. MUJI Park Wall Clock (Naoto Fukasawa inspired: recessed paper face, 60 dots, 1..12 rounded numerals, silent sweep)
+          const rimGrad = ctx.createRadialGradient(CENTER, CENTER, 212, CENTER, CENTER, 233);
+          rimGrad.addColorStop(0, 'rgba(43, 37, 31, 0)');
+          rimGrad.addColorStop(1, t.isLight ? 'rgba(43, 37, 31, 0.08)' : 'rgba(0, 0, 0, 0.45)');
+          ctx.fillStyle = rimGrad;
+          ctx.fillRect(0, 0, 466, 466);
+
+          // 60 gentle minute dots
+          for (let i = 0; i < 60; i++) {
+            const p = polar(CENTER, CENTER, 208, i * 6 - 90);
+            const maj = i % 5 === 0;
+            dot(p.x, p.y, maj ? 5.6 : 2.3, maj ? t.bone : t.tickDim);
+          }
+
+          // All 12 friendly rounded numerals
+          for (let h = 1; h <= 12; h++) {
+            const p = polar(CENTER, CENTER, 173, h * 30 - 90);
+            label(String(h), p.x, p.y + 1, 22, 500, t.bone, 'center', HIKE_FONT);
+          }
+
+          // Quiet warm date stamp printed softly on the lower paper dial
+          label(`${dateCn} · ${cnWeekShort}`, CENTER, 304, 12.5, 500, t.muted, 'center', HIKE_FONT);
+
+          // Tactile physical hands with subtle hover shadow + MUJI silent continuous sweep second hand
+          const smoothSec = ss + ms / 1000;
+          const hrDeg = ((hr24 % 12) + mn / 60 + smoothSec / 3600) * 30 - 90;
+          const minDeg = (mn + smoothSec / 60) * 6 - 90;
+          const secDeg = smoothSec * 6 - 90;
+
+          drawRoundedClockHand(hrDeg, 16, 104, 8.5, t.bone, t.isLight);
+          drawRoundedClockHand(minDeg, 20, 148, 5.2, t.bone, t.isLight);
+
+          // Silent-sweep terracotta second hand + soft circular counterweight
+          ctx.save();
+          ctx.translate(CENTER, CENTER);
+          ctx.rotate(secDeg * RAD);
+          ctx.shadowColor = t.isLight ? 'rgba(43, 37, 31, 0.14)' : 'rgba(0, 0, 0, 0.4)';
+          ctx.shadowBlur = 4;
+          ctx.shadowOffsetY = 2;
+          ctx.beginPath();
+          ctx.moveTo(-34, 0); ctx.lineTo(166, 0);
+          ctx.strokeStyle = t.signal; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.stroke();
+          dot(-24, 0, 9, t.signal);
+          ctx.restore();
+
+          dot(CENTER, CENTER, 13, t.signal);
+          dot(CENTER, CENTER, 4.8, t.surface);
+
+        } else if (face === 'NITORI_CALENDAR') {
+          // 2. NITORI Cabin Desk Calendar (human time-of-day greeting, calm editorial numerals, living mountain horizon)
+          const greeting = hr24 < 5 ? '夜色安静'
+            : hr24 < 8 ? '清晨微凉'
+            : hr24 < 11 ? '上午好'
+            : hr24 < 14 ? '午后阳光'
+            : hr24 < 17 ? '山风正好'
+            : hr24 < 19 ? '日暮归途'
+            : '晚安山野';
+
+          // Warm top calendar header
+          dot(CENTER - 36, 72, 6.5, t.go);
+          label(greeting, CENTER + 6, 73, 13.5, 500, t.go, 'center', HIKE_FONT);
+          label(`${cnMonth} · ${cnWeek}`, CENTER, 104, 13, 500, t.muted, 'center', HIKE_FONT);
+
+          // Large calm rounded time with breathing terracotta colon
+          const colonAlpha = 0.55 + 0.45 * Math.sin(Date.now() * 0.003);
+          ctx.font = `600 88px ${HIKE_FONT}`;
+          const wHH = ctx.measureText(hh).width;
+          const wMM = ctx.measureText(mm).width;
+          const cGap = 24;
+          const totalW = wHH + cGap + wMM;
+          const sx = CENTER - totalW / 2;
+          label(hh, sx, 186, 88, 600, t.bone, 'left', HIKE_FONT);
+          dot(sx + wHH + cGap / 2, 171, 8, `rgba(${t.signalRgb}, ${colonAlpha})`);
+          dot(sx + wHH + cGap / 2, 199, 8, `rgba(${t.signalRgb}, ${colonAlpha})`);
+          label(mm, sx + wHH + cGap, 186, 88, 600, t.bone, 'left', HIKE_FONT);
+
+          // Warm linen calendar bookmark pill
+          const tagText = `${dateCn}  ·  日落 18:20`;
+          ctx.font = `500 12.5px ${HIKE_FONT}`;
+          const tw = ctx.measureText(tagText).width;
+          frameBox(CENTER - tw / 2 - 16, 244, tw + 32, 28, 14, t.surface, t.hairline, 1);
+          label(tagText, CENTER, 258.5, 12.5, 500, t.subText, 'center', HIKE_FONT);
+
+          // Living cabin-window miniature paper-cut mountain horizon at bottom chord
+          const horizonY = 342;
+          ctx.beginPath();
+          ctx.moveTo(0, 466);
+          ctx.lineTo(0, 326);
+          ctx.quadraticCurveTo(118, 294, 212, 322);
+          ctx.quadraticCurveTo(328, 282, 466, 324);
+          ctx.lineTo(466, 466); ctx.closePath();
+          ctx.fillStyle = t.hillFar;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(0, 466);
+          ctx.lineTo(0, horizonY);
+          ctx.quadraticCurveTo(148, 314, 266, 338);
+          ctx.quadraticCurveTo(372, 318, 466, 344);
+          ctx.lineTo(466, 466); ctx.closePath();
+          ctx.fillStyle = t.earthBand;
+          ctx.fill();
+
+          drawTinyPine(112, 332, t.go);
+          drawTinyPine(124, 336, t.go);
+          drawTinyPine(356, 334, t.go);
+
+          const sample = sampleHikeTrail(state.hikeProgress);
+          label(`今日 ${Math.round(state.hikeSteps)} 步  ·  海拔 ${Math.round(sample.alt)} 米`, CENTER, 384, 12.5, 500, t.subText, 'center', HIKE_FONT);
+
+        } else {
+          // 3. IKEA Nordic 24-Hour Daylight Sundial (12:00 Noon at top, sun orbits naturally left -> top -> right)
+          const ringR = 196;
+          const hourToDeg = h => (h - 12) * 15 - 90;
+          const riseH = sunriseMin / 60;
+          const setH = sunsetMin / 60;
+          const curH = hr24 + mn / 60 + ss / 3600;
+          const riseDeg = hourToDeg(riseH);
+          const setDeg = hourToDeg(setH);
+          const curDeg = hourToDeg(curH);
+
+          // Night ring base (full circle)
+          circle(CENTER, CENTER, ringR, 15, t.isLight ? '#dfd7c8' : '#26211c');
+
+          // Daytime sunlit sky arc (06:10 -> 18:20 across the top half)
+          arc(CENTER, ringR, riseDeg, setDeg, 15, `rgba(${t.amberRgb}, ${t.isLight ? 0.34 : 0.30})`, CENTER, 'butt');
+
+          // Elapsed daylight progress so far today
+          if (curH > riseH && curH <= setH) {
+            arc(CENTER, ringR, riseDeg, curDeg, 15, `rgba(${t.amberRgb}, ${t.isLight ? 0.78 : 0.72})`, CENTER, 'butt');
+          } else if (curH > setH) {
+            arc(CENTER, ringR, riseDeg, setDeg, 15, `rgba(${t.amberRgb}, ${t.isLight ? 0.52 : 0.45})`, CENTER, 'butt');
+          }
+
+          // Subtle 24-hour bead ticks on inner edge of the daylight ring
+          for (let h = 0; h < 24; h++) {
+            const p = polar(CENTER, CENTER, ringR - 14, hourToDeg(h));
+            dot(p.x, p.y, h % 6 === 0 ? 4.5 : 2, h % 6 === 0 ? t.tickMid : t.tickDim);
+          }
+
+          // Gentle Nordic cardinal time-of-day markers inside ring
+          label('正午', CENTER, 72, 11.5, 500, t.muted, 'center', HIKE_FONT);
+          label('子夜', CENTER, 394, 11.5, 500, t.muted, 'center', HIKE_FONT);
+          label('清晨', 74, CENTER, 11.5, 500, t.muted, 'center', HIKE_FONT);
+          label('黄昏', 392, CENTER, 11.5, 500, t.muted, 'center', HIKE_FONT);
+
+          // Orbiting Sun or Crescent Moon medallion right on the 24h ring!
+          const pNow = polar(CENTER, CENTER, ringR, curDeg);
+          const isDaytime = curH >= riseH && curH <= setH;
+          dot(pNow.x, pNow.y, 26, t.surface);
+          circle(pNow.x, pNow.y, 13, 1.5, isDaytime ? t.signal : t.tickMid);
+          if (isDaytime) {
+            drawTinySun(pNow.x, pNow.y, 4.4, t.signal);
+          } else {
+            drawTinyMoon(pNow.x, pNow.y, 5.2, t.tickMid, t.surface);
+          }
+
+          // Airy central time & human daylight companion note
+          label(`${dateCn} · ${cnWeek}`, CENTER, 166, 12.5, 500, t.muted, 'center', HIKE_FONT);
+          label(`${hh}:${mm}`, CENTER, 224, 72, 600, t.bone, 'center', HIKE_FONT);
+
+          let lightNote = '夜色已深 · 注意保暖';
+          let lightCol = t.muted;
+          if (nowMin < sunriseMin) {
+            const toRise = sunriseMin - nowMin;
+            lightNote = `距离日出 ${Math.floor(toRise / 60)}时${String(toRise % 60).padStart(2, '0')}分`;
+            lightCol = t.muted;
+          } else if (remSunMin > 45) {
+            lightNote = `今天还有 ${Math.floor(remSunMin / 60)}时${String(remSunMin % 60).padStart(2, '0')}分 天光`;
+            lightCol = t.go;
+          } else if (remSunMin > 0) {
+            lightNote = `夕阳将落 · 还有 ${remSunMin} 分钟`;
+            lightCol = t.danger;
+          }
+          label(lightNote, CENTER, 282, 12.5, 500, lightCol, 'center', HIKE_FONT);
+        }
+      }
+
+      // ============================================================
+      // 00. CLOCK (Car: 3 Master Watchfaces | Hike: 3 MUJI/NITORI/IKEA Timepieces)
       // ============================================================
       function drawDialClock(t, now) {
+        if (state.appMode === 'HIKE') {
+          drawDialHikeClock(t);
+          return;
+        }
         const d = new Date();
         const hr24 = d.getHours(), mn = d.getMinutes(), ss = d.getSeconds();
         const hh = String(hr24).padStart(2, '0'), mm = String(mn).padStart(2, '0');
@@ -3021,33 +3254,35 @@
       function drawDialSetup(t) {
         const rows = getSettingRows();
         const maxScroll = Math.max(0, rows.length * SETUP_ROW_H - SETUP_VIEW_H);
+        const isHike = state.appMode === 'HIKE';
+        const fam = isHike ? HIKE_FONT : '"Montserrat", "Inter", "Noto Sans SC", sans-serif';
 
-        label('设置', CENTER, 44, 13.5, 700, t.muted);
+        label('设置', CENTER, 44, 13.5, isHike ? 600 : 700, t.muted, 'center', fam);
 
         // 3-Column Precision Hardware Status Strip (OBD/GPX | GPS | Battery)
         const sy = 76;
-        line(186, sy - 7, 186, sy + 7, 1, t.hairline, 'butt');
-        line(280, sy - 7, 280, sy + 7, 1, t.hairline, 'butt');
+        line(186, sy - 7, 186, sy + 7, 1, t.hairline, isHike ? 'round' : 'butt');
+        line(280, sy - 7, 280, sy + 7, 1, t.hairline, isHike ? 'round' : 'butt');
 
         if (state.appMode === 'CAR') {
           const obdCol = state.bleConnected ? t.go : t.danger;
           dot(108, sy, 5.5, obdCol);
-          label(state.bleConnected ? `OBD ${state.bleLatencyMs}ms` : 'OBD 离线', 117, sy + 0.5, 11.5, 700, state.bleConnected ? t.bone : t.danger, 'left');
+          label(state.bleConnected ? `OBD ${state.bleLatencyMs}ms` : 'OBD 离线', 117, sy + 0.5, 11.5, 700, state.bleConnected ? t.bone : t.danger, 'left', fam);
         } else {
           const gpxCol = state.hikeGpxLog ? t.go : t.muted;
           dot(108, sy, 5.5, gpxCol);
-          label(state.hikeGpxLog ? 'GPX 记录' : 'GPX 暂停', 117, sy + 0.5, 11.5, 700, state.hikeGpxLog ? t.bone : t.muted, 'left');
+          label(state.hikeGpxLog ? 'GPX 记录' : 'GPX 暂停', 117, sy + 0.5, 11.5, 600, state.hikeGpxLog ? t.bone : t.muted, 'left', fam);
         }
 
         const gpsOk = state.gpsSats >= 4;
         dot(208, sy, 5.5, gpsOk ? t.go : t.amber);
-        label(`GPS ${state.gpsSats}`, 217, sy + 0.5, 11.5, 700, t.bone, 'left');
+        label(`GPS ${state.gpsSats}`, 217, sy + 0.5, 11.5, isHike ? 600 : 700, t.bone, 'left', fam);
 
         const batCol = state.devBatPct <= 20 ? t.danger : state.devBatPct <= 40 ? t.amber : t.go;
         drawMiniBattery(296, sy, state.devBatPct, batCol, t.tickMid);
-        label(`${state.devBatPct}%`, 322, sy + 0.5, 11.5, 700, t.bone, 'left');
+        label(`${state.devBatPct}%`, 322, sy + 0.5, 11.5, isHike ? 600 : 700, t.bone, 'left', fam);
 
-        line(92, 100, 374, 100, 1, t.hairline, 'butt');
+        line(92, 100, 374, 100, 1, t.hairline, isHike ? 'round' : 'butt');
 
         ctx.save();
         ctx.beginPath();
@@ -3066,15 +3301,15 @@
 
           if (row.dot) {
             dot(xL + 5, midY, 6.5, row.dot(t));
-            label(row.name, xL + 17, midY, 15.5, 700, t.bone, 'left');
+            label(row.name, xL + 17, midY, 15.5, isHike ? 600 : 700, t.bone, 'left', fam);
           } else {
-            label(row.name, xL, midY, 15.5, 600, t.subText, 'left');
+            label(row.name, xL, midY, 15.5, isHike ? 500 : 600, t.subText, 'left', fam);
           }
 
-          label(row.getVal(), xR, midY, 15.5, 800, row.getCol(t), 'right');
+          label(row.getVal(), xR, midY, 15.5, isHike ? 600 : 800, row.getCol(t), 'right', fam);
 
           if (i < rows.length - 1) {
-            line(xL, y + SETUP_ROW_H, xR, y + SETUP_ROW_H, 1, t.rim, 'butt');
+            line(xL, y + SETUP_ROW_H, xR, y + SETUP_ROW_H, 1, t.rim, isHike ? 'round' : 'butt');
           }
         });
 
@@ -3194,7 +3429,9 @@
       // ============================================================
       function syncWatchfaceCard() {
         const card = document.getElementById('wfCard');
-        const info = CLOCK_FACES[state.clockFaceIdx];
+        const faces = state.appMode === 'HIKE' ? HIKE_CLOCK_FACES : CLOCK_FACES;
+        const idx = state.appMode === 'HIKE' ? state.hikeClockFaceIdx : state.clockFaceIdx;
+        const info = faces[idx % faces.length];
         card.style.display = state.screen === SCR.CLOCK ? 'flex' : 'none';
         document.getElementById('wfName').textContent = info.title;
         document.getElementById('wfDesc').textContent = info.desc;
@@ -3258,7 +3495,11 @@
       }
 
       function nextWatchface() {
-        state.clockFaceIdx = (state.clockFaceIdx + 1) % CLOCK_FACES.length;
+        if (state.appMode === 'HIKE') {
+          state.hikeClockFaceIdx = (state.hikeClockFaceIdx + 1) % HIKE_CLOCK_FACES.length;
+        } else {
+          state.clockFaceIdx = (state.clockFaceIdx + 1) % CLOCK_FACES.length;
+        }
         syncWatchfaceCard(); playTone(760, 0.035, 'sine', 0.05);
       }
 
