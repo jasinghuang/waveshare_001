@@ -322,7 +322,7 @@
     .sim-title { font-size: 13.5px; font-weight: 600; color: var(--txt); }
     .sim-live-speed { font-family: var(--font-num); font-size: 11.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-    .pedals { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .pedals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
 
     .pedal {
       appearance: none;
@@ -501,7 +501,11 @@
             </button>
             <button class="pedal pedal-shift" id="btnShift">
               <span class="pedal-label">升挡 +</span>
-              <span class="pedal-key">Shift</span>
+              <span class="pedal-key">Shift / E</span>
+            </button>
+            <button class="pedal pedal-down" id="btnDownshift">
+              <span class="pedal-label">减挡 −</span>
+              <span class="pedal-key">Q</span>
             </button>
             <button class="pedal pedal-brake" id="btnBrake">
               <span class="pedal-label">刹车</span>
@@ -557,7 +561,7 @@
         <strong>手势</strong>：左右滑切换表盘；<strong>诊断 / 设置</strong>屏支持<strong>上下拖动或触控板滚轮</strong>浏览全部项目；<strong>直线加速</strong>进入先确认安全提示 → 选模式 → 开始。<br />
         键盘：<span class="kbd">W</span>油门 <span class="kbd">S</span>刹车
         <span class="kbd">A</span>/<span class="kbd">D</span>过弯
-        <span class="kbd">Shift</span>升挡 <span class="kbd">Space</span>确认
+        <span class="kbd">Shift</span>/<span class="kbd">E</span>升挡 <span class="kbd">Q</span>减挡 <span class="kbd">Space</span>确认
         <span class="kbd">←</span>/<span class="kbd">→</span>切表
       </div>
     </aside>
@@ -788,9 +792,12 @@
       }
 
       // ============================================================
-      // 2. WEB AUDIO SYNTH (Onboard ES8311)
+      // 2. WEB AUDIO SYNTH (Onboard ES8311 + NFS Most Wanted Shift Audio)
       // ============================================================
       let audioCtx = null;
+      let sharedNoiseBuf = null;
+      let sharedDriveCurve = null;
+
       function ensureAudio() {
         if (!state.soundOn) return null;
         if (!audioCtx) {
@@ -800,6 +807,29 @@
         if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
         return audioCtx;
       }
+
+      function getNoiseBuffer(ac) {
+        if (sharedNoiseBuf && sharedNoiseBuf.sampleRate === ac.sampleRate) return sharedNoiseBuf;
+        const len = Math.floor(ac.sampleRate * 0.6);
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        sharedNoiseBuf = buf;
+        return buf;
+      }
+
+      function getDriveCurve() {
+        if (sharedDriveCurve) return sharedDriveCurve;
+        const n = 256;
+        const curve = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          const x = (i * 2) / n - 1;
+          curve[i] = Math.tanh(x * 3.2);
+        }
+        sharedDriveCurve = curve;
+        return curve;
+      }
+
       function playTone(freq, dur = 0.08, type = 'sine', gainVal = 0.11) {
         const ac = ensureAudio();
         if (!ac) return;
@@ -814,6 +844,189 @@
         osc.start();
         osc.stop(ac.currentTime + dur + 0.01);
       }
+
+      // Reusable exhaust crackle/pop burst (used by NFS9 upshift bark & downshift overrun)
+      function triggerExhaustPop(ac, startTime, intensity = 0.22, pitch = 110) {
+        const o = ac.createOscillator();
+        const og = ac.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(pitch, startTime);
+        o.frequency.exponentialRampToValueAtTime(36, startTime + 0.045);
+        og.gain.setValueAtTime(0.001, startTime);
+        og.gain.linearRampToValueAtTime(intensity, startTime + 0.004);
+        og.gain.exponentialRampToValueAtTime(0.001, startTime + 0.055);
+        o.connect(og);
+        og.connect(ac.destination);
+        o.start(startTime);
+        o.stop(startTime + 0.065);
+
+        const nSrc = ac.createBufferSource();
+        nSrc.buffer = getNoiseBuffer(ac);
+        const nf = ac.createBiquadFilter();
+        nf.type = 'bandpass';
+        nf.frequency.setValueAtTime(980 + Math.random() * 420, startTime);
+        nf.Q.setValueAtTime(1.6, startTime);
+        const ng = ac.createGain();
+        ng.gain.setValueAtTime(0.001, startTime);
+        ng.gain.linearRampToValueAtTime(intensity * 0.85, startTime + 0.003);
+        ng.gain.exponentialRampToValueAtTime(0.001, startTime + 0.042);
+        nSrc.connect(nf); nf.connect(ng); ng.connect(ac.destination);
+        nSrc.start(startTime);
+        nSrc.stop(startTime + 0.05);
+      }
+
+      // NFS: Most Wanted (极品飞车 9) Upshift: Sequential Dog-Box Clunk + Exhaust Bark + Turbo BOV Flutter
+      function playNfsUpshift(quality = 'NORMAL', rpmRatio = 0.72, isDrag = false) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const t0 = ac.currentTime;
+        const boost = Math.max(0.25, Math.min(1, rpmRatio));
+
+        // 1. Sequential mechanical gearbox clunk + metallic selector click
+        const clunk = ac.createOscillator();
+        const clunkG = ac.createGain();
+        clunk.type = 'triangle';
+        clunk.frequency.setValueAtTime(quality === 'LATE' ? 140 : 175, t0);
+        clunk.frequency.exponentialRampToValueAtTime(48, t0 + 0.046);
+        clunkG.gain.setValueAtTime(0.001, t0);
+        clunkG.gain.linearRampToValueAtTime(0.28, t0 + 0.004);
+        clunkG.gain.exponentialRampToValueAtTime(0.001, t0 + 0.056);
+        clunk.connect(clunkG); clunkG.connect(ac.destination);
+        clunk.start(t0); clunk.stop(t0 + 0.062);
+
+        const clickSrc = ac.createBufferSource();
+        clickSrc.buffer = getNoiseBuffer(ac);
+        const clickF = ac.createBiquadFilter();
+        clickF.type = 'bandpass';
+        clickF.frequency.setValueAtTime(2200, t0);
+        clickF.Q.setValueAtTime(3.2, t0);
+        const clickG = ac.createGain();
+        clickG.gain.setValueAtTime(0.001, t0);
+        clickG.gain.linearRampToValueAtTime(0.18, t0 + 0.002);
+        clickG.gain.exponentialRampToValueAtTime(0.001, t0 + 0.022);
+        clickSrc.connect(clickF); clickF.connect(clickG); clickG.connect(ac.destination);
+        clickSrc.start(t0); clickSrc.stop(t0 + 0.028);
+
+        // 2. High-RPM exhaust upshift "BAP!" pop
+        if (boost > 0.5 || quality === 'PERFECT' || quality === 'LATE') {
+          triggerExhaustPop(ac, t0 + 0.016, (quality === 'PERFECT' ? 0.28 : 0.21) * boost, quality === 'LATE' ? 88 : 118);
+          if (quality === 'LATE') triggerExhaustPop(ac, t0 + 0.072, 0.22, 78);
+        }
+
+        // 3. Signature NFS9 Turbo Blow-Off Valve (BOV) "tsu-tu-tu" flutter
+        const bovStart = t0 + 0.022;
+        const flutterCount = (quality === 'PERFECT' || boost > 0.72) ? 3 : (boost > 0.45 ? 2 : 1);
+        for (let i = 0; i < flutterCount; i++) {
+          const ft = bovStart + i * 0.056;
+          const dur = i === 0 ? 0.068 : 0.052;
+          const bSrc = ac.createBufferSource();
+          bSrc.buffer = getNoiseBuffer(ac);
+          const bF = ac.createBiquadFilter();
+          bF.type = 'bandpass';
+          const baseFreq = (3400 - i * 520) * (0.72 + 0.32 * boost);
+          bF.frequency.setValueAtTime(baseFreq, ft);
+          bF.frequency.exponentialRampToValueAtTime(Math.max(900, baseFreq * 0.52), ft + dur);
+          bF.Q.setValueAtTime(4.0, ft);
+          const bG = ac.createGain();
+          const peak = (0.19 - i * 0.045) * (0.55 + 0.55 * boost);
+          bG.gain.setValueAtTime(0.001, ft);
+          bG.gain.linearRampToValueAtTime(Math.max(0.03, peak), ft + 0.008);
+          bG.gain.exponentialRampToValueAtTime(0.001, ft + dur);
+          bSrc.connect(bF); bF.connect(bG); bG.connect(ac.destination);
+          bSrc.start(ft); bSrc.stop(ft + dur + 0.01);
+        }
+
+        // 4. Subtle NFS9 Drag gameplay confirmation shimmer layered gently behind car acoustics
+        if (isDrag) {
+          if (quality === 'PERFECT') {
+            setTimeout(() => playTone(988, 0.055, 'triangle', 0.08), 28);
+            setTimeout(() => playTone(1480, 0.11, 'triangle', 0.085), 76);
+          } else if (quality === 'EARLY') {
+            setTimeout(() => playTone(320, 0.075, 'sine', 0.065), 30);
+          } else if (quality === 'LATE') {
+            setTimeout(() => playTone(220, 0.11, 'sawtooth', 0.065), 40);
+          }
+        }
+      }
+
+      // NFS: Most Wanted (极品飞车 9) Downshift: Heavy Gate Clunk + Heel-Toe Rev-Match Blip + Exhaust Overrun Pops
+      function playNfsDownshift(rpmRatio = 0.55, manual = true) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const t0 = ac.currentTime;
+        const energy = Math.max(0.32, Math.min(1, rpmRatio));
+
+        // 1. Deeper downshift mechanical engagement clunk + gate snap
+        const clunk = ac.createOscillator();
+        const clunkG = ac.createGain();
+        clunk.type = 'triangle';
+        clunk.frequency.setValueAtTime(138, t0);
+        clunk.frequency.exponentialRampToValueAtTime(42, t0 + 0.055);
+        clunkG.gain.setValueAtTime(0.001, t0);
+        clunkG.gain.linearRampToValueAtTime(0.26, t0 + 0.004);
+        clunkG.gain.exponentialRampToValueAtTime(0.001, t0 + 0.064);
+        clunk.connect(clunkG); clunkG.connect(ac.destination);
+        clunk.start(t0); clunk.stop(t0 + 0.07);
+
+        const gateSrc = ac.createBufferSource();
+        gateSrc.buffer = getNoiseBuffer(ac);
+        const gateF = ac.createBiquadFilter();
+        gateF.type = 'bandpass';
+        gateF.frequency.setValueAtTime(1650, t0);
+        gateF.Q.setValueAtTime(2.8, t0);
+        const gateG = ac.createGain();
+        gateG.gain.setValueAtTime(0.001, t0);
+        gateG.gain.linearRampToValueAtTime(0.15, t0 + 0.003);
+        gateG.gain.exponentialRampToValueAtTime(0.001, t0 + 0.025);
+        gateSrc.connect(gateF); gateF.connect(gateG); gateG.connect(ac.destination);
+        gateSrc.start(t0); gateSrc.stop(t0 + 0.03);
+
+        // 2. Snappy heel-toe rev-match throttle blip (overdriven dual-osc exhaust growl!)
+        const blipT = t0 + 0.014;
+        const baseF = 82 + energy * 52;
+        const peakF = baseF * (manual ? 2.05 : 1.72);
+        const endF = baseF * 1.28;
+
+        const osc1 = ac.createOscillator();
+        const osc2 = ac.createOscillator();
+        osc1.type = 'sawtooth';
+        osc2.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(baseF, blipT);
+        osc1.frequency.exponentialRampToValueAtTime(peakF, blipT + 0.068);
+        osc1.frequency.exponentialRampToValueAtTime(endF, blipT + 0.19);
+        // Slightly detuned 2nd harmonic for rich straight-six / V8 intake-exhaust texture
+        osc2.frequency.setValueAtTime(baseF * 1.505, blipT);
+        osc2.frequency.exponentialRampToValueAtTime(peakF * 1.505, blipT + 0.068);
+        osc2.frequency.exponentialRampToValueAtTime(endF * 1.505, blipT + 0.19);
+
+        const shaper = ac.createWaveShaper();
+        shaper.curve = getDriveCurve();
+        const lpf = ac.createBiquadFilter();
+        lpf.type = 'lowpass';
+        lpf.frequency.setValueAtTime(380, blipT);
+        lpf.frequency.exponentialRampToValueAtTime(1680 * (0.75 + 0.35 * energy), blipT + 0.062);
+        lpf.frequency.exponentialRampToValueAtTime(460, blipT + 0.21);
+        lpf.Q.setValueAtTime(2.6, blipT);
+
+        const bGain = ac.createGain();
+        const vol = (manual ? 0.21 : 0.16) * (0.65 + 0.35 * energy);
+        bGain.gain.setValueAtTime(0.001, blipT);
+        bGain.gain.linearRampToValueAtTime(vol, blipT + 0.022);
+        bGain.gain.exponentialRampToValueAtTime(0.001, blipT + 0.22);
+
+        osc1.connect(shaper); osc2.connect(shaper);
+        shaper.connect(lpf); lpf.connect(bGain); bGain.connect(ac.destination);
+        osc1.start(blipT); osc2.start(blipT);
+        osc1.stop(blipT + 0.23); osc2.stop(blipT + 0.23);
+
+        // 3. Exhaust overrun crackle / burble pops ("pop-pop-pop" off-throttle)
+        const pops = manual ? 3 : 2;
+        for (let i = 0; i < pops; i++) {
+          const pt = t0 + 0.095 + i * 0.062 + (Math.random() - 0.5) * 0.016;
+          triggerExhaustPop(ac, pt, (0.19 - i * 0.04) * energy, 108 - i * 14);
+        }
+      }
+
       function playShiftGood() {
         playTone(880, 0.055, 'triangle', 0.13);
         setTimeout(() => playTone(1320, 0.09, 'triangle', 0.13), 50);
@@ -986,6 +1199,7 @@
         calloutUntil: 0,
         overrevBeepCd: 0,
         shiftLockTimer: 0,
+        downshiftCd: 0,
         swipeOffset: 0,
       };
 
@@ -1093,6 +1307,7 @@
       function performShiftUp() {
         if (getDriveMode() === 'HEV' || state.gear >= 6 || state.shiftLockTimer > 0) return;
         const rpmNow = state.rpm;
+        const rpmRatio = Math.min(1, Math.max(0.2, rpmNow / getMaxRpm()));
         const isDrag = state.screen === SCR.DRAG && state.dragPhase === 'RUNNING';
         const t = SKINS[state.skinKey];
 
@@ -1105,18 +1320,40 @@
           if (rpmNow >= getShiftLow() && rpmNow <= getShiftHigh()) {
             state.perfectShifts++;
             showCallout('完美换挡', t.go, 1100);
-            playShiftGood();
+            playNfsUpshift('PERFECT', rpmRatio, true);
             state.speed += 2.2;
           } else if (rpmNow > getShiftHigh()) {
             showCallout('换挡过慢', t.danger, 1100);
-            playShiftLate();
+            playNfsUpshift('LATE', 1.0, true);
           } else {
             showCallout('换挡过早', t.amber, 1050);
-            playShiftEarly();
+            playNfsUpshift('EARLY', rpmRatio, true);
           }
         } else {
-          playTone(720, 0.035, 'triangle', 0.05);
+          const q = rpmNow >= getShiftLow() ? 'PERFECT' : 'NORMAL';
+          playNfsUpshift(q, rpmRatio, false);
         }
+      }
+
+      function performShiftDown(isAuto = false) {
+        if (getDriveMode() === 'HEV' || state.gear <= 1 || state.downshiftCd > 0) return;
+        const maxRpm = getMaxRpm();
+        const prevRatio = GEAR_RATIOS[state.gear];
+        const nextRatio = GEAR_RATIOS[state.gear - 1];
+        // Prevent mechanical over-rev on manual downshift at extreme speed
+        const estRpm = state.rpm * (nextRatio / prevRatio);
+        if (!isAuto && estRpm > maxRpm * 1.05 && state.speed > 35) {
+          playOverrev();
+          return;
+        }
+        state.gear--;
+        state.downshiftCd = isAuto ? 0.38 : 0.16;
+        state.shiftLockTimer = 0.12;
+        // Authentic heel-toe throttle blip kicks RPM up to match the lower gear ratio
+        const blipTarget = Math.min(maxRpm * 0.94, Math.max(state.rpm + (isAuto ? 750 : 1250), estRpm));
+        state.rpm = blipTarget;
+        const rpmRatio = Math.min(1, Math.max(0.32, blipTarget / maxRpm));
+        playNfsDownshift(rpmRatio, !isAuto);
       }
 
       function startAiDemo() {
@@ -1437,6 +1674,7 @@
         const revLim = Math.round(maxRpm * 0.94);
         const mode = getDriveMode();
         if (state.shiftLockTimer > 0) state.shiftLockTimer -= dt;
+        if (state.downshiftCd > 0) state.downshiftCd -= dt;
         if (state.overrevBeepCd > 0) state.overrevBeepCd -= dt;
 
         if (state.demoAi) {
@@ -1535,7 +1773,10 @@
             if (mode === 'AT' && state.gas && state.rpm >= getShiftHigh() - 120 && state.gear < 6 && state.shiftLockTimer <= 0) {
               performShiftUp();
             }
-            if (state.gear > 1 && state.rpm < 1500 && !state.gas) state.gear--;
+            const autoDownRpm = state.brake ? 2350 : 1550;
+            if (state.gear > 1 && state.rpm < autoDownRpm && !state.gas && state.speed > 8 && state.downshiftCd <= 0) {
+              performShiftDown(true);
+            }
             if (state.speed < 2 && !state.gas) state.gear = 1;
 
             const scaleAdj = maxRpm / 8000;
@@ -3610,7 +3851,7 @@
           ? 'BOOT 键：快捷切换配色'
           : 'BOOT 键（徒步）：短按打点 · 长按 5 秒原路返航 · 长按 10 秒应急 SOS';
         document.getElementById('kbdFooter').innerHTML = mode === 'CAR'
-          ? '<strong>手势</strong>：左右滑切换表盘；<strong>诊断 / 设置</strong>屏支持<strong>上下拖动或触控板滚轮</strong>浏览全部项目；<strong>直线加速</strong>先确认安全提示 → 选模式 → 开始。<br />键盘：<span class="kbd">W</span>油门 <span class="kbd">S</span>刹车 <span class="kbd">A</span>/<span class="kbd">D</span>过弯 <span class="kbd">Shift</span>升挡 <span class="kbd">Space</span>确认 <span class="kbd">←</span>/<span class="kbd">→</span>切表'
+          ? '<strong>手势</strong>：左右滑切换表盘；<strong>诊断 / 设置</strong>屏支持<strong>上下拖动或触控板滚轮</strong>浏览全部项目；<strong>直线加速</strong>先确认安全提示 → 选模式 → 开始。<br />键盘：<span class="kbd">W</span>油门 <span class="kbd">S</span>刹车 <span class="kbd">A</span>/<span class="kbd">D</span>过弯 <span class="kbd">Shift</span>/<span class="kbd">E</span>升挡 <span class="kbd">Q</span>减挡 <span class="kbd">Space</span>确认 <span class="kbd">←</span>/<span class="kbd">→</span>切表'
           : '<strong>徒步实体键（右侧 BOOT）</strong>：<strong>短按</strong>盲操一键打点；<strong>长按 5 秒</strong>开启原路返航；<strong>长按 10 秒</strong>直达应急 SOS。<br />轻点导航屏切换视野 · 键盘 <span class="kbd">←</span>/<span class="kbd">→</span> 切表';
         rebuildScreenNav();
         syncThemeCss();
@@ -3904,6 +4145,7 @@
       bindHold('btnBrake', 'brake');
 
       document.getElementById('btnShift').addEventListener('click', () => { state.demoAi = false; performShiftUp(); });
+      document.getElementById('btnDownshift').addEventListener('click', () => { state.demoAi = false; performShiftDown(false); });
       document.getElementById('btnStage').addEventListener('click', () => {
         if (state.screen === SCR.DRAG && state.dragPhase === 'WARNING') { enterDragSelect(); playTone(780, 0.04, 'sine', 0.07); }
         else if (state.screen === SCR.DRAG && state.dragPhase === 'SELECT') beginSelectedDragMode();
@@ -3968,12 +4210,13 @@
       document.getElementById('btnHikeSos').addEventListener('click', toggleSos);
 
       window.addEventListener('keydown', e => {
-        if (e.repeat && ['Space', 'ShiftLeft', 'ShiftRight', 'KeyE', 'ArrowLeft', 'ArrowRight'].includes(e.code)) return;
+        if (e.repeat && ['Space', 'ShiftLeft', 'ShiftRight', 'KeyE', 'KeyQ', 'ArrowLeft', 'ArrowRight'].includes(e.code)) return;
         if (e.code === 'KeyW' || e.code === 'ArrowUp') { state.gas = true; state.demoAi = false; document.getElementById('btnGas').classList.add('pressed'); }
         else if (e.code === 'KeyS' || e.code === 'ArrowDown') { state.brake = true; state.demoAi = false; document.getElementById('btnBrake').classList.add('pressed'); }
         else if (e.code === 'KeyA') { state.steer = -0.9; steerSlider.value = -90; document.getElementById('steerVal').textContent = '-1.12 G'; }
         else if (e.code === 'KeyD') { state.steer = 0.9; steerSlider.value = 90; document.getElementById('steerVal').textContent = '+1.12 G'; }
         else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE') { state.demoAi = false; performShiftUp(); }
+        else if (e.code === 'KeyQ') { state.demoAi = false; performShiftDown(false); }
         else if (e.code === 'Space') {
           e.preventDefault();
           if (state.screen === SCR.CHRONO) swToggleRun();
