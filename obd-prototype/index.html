@@ -847,9 +847,16 @@
       const FINAL_DRIVE = 3.55;
       const IDLE_RPM = 820;
 
+      const BLE_DEVICES = [
+        { id: 'vgate2s', name: 'IOS-Vlink', uuid: '0x18F0', sub: 'Vgate 2S · 0x18F0', bars: 4, latency: 18 },
+        { id: 'obdlink', name: 'OBDLink CX', uuid: '0xFFF0', sub: 'BLE 5.1 · 0xFFF0', bars: 3, latency: 14 },
+        { id: 'veepeak', name: 'Veepeak BLE', uuid: '0xFFE0', sub: 'ELM327 · 0xFFE0', bars: 2, latency: 26 },
+      ];
+
       const state = {
         appMode: 'CAR',       // 'CAR' | 'HIKE'
         screen: SCR.CLOCK,
+        setupSub: null,       // null | 'BLE'
         clockFaceIdx: 0,
         skinKey: 'LEICA',
         rpmScaleIdx: 1,       // 7000 RPM default
@@ -863,7 +870,14 @@
         screenOff: false,
         hudMirror: false,
         bleConnected: true,
+        bleDeviceId: 'vgate2s',
+        bleDeviceName: 'IOS-Vlink',
         bleLatencyMs: 18,
+        bleScanning: false,
+        bleScanStart: 0,
+        bleFoundCount: 3,
+        bleConnectingId: null,
+        bleConnectStart: 0,
         devBatPct: 92,
         gpsSats: 11,
         soundOn: true,
@@ -1168,10 +1182,10 @@
           id: 'ble',
           modes: ['CAR'],
           name: '蓝牙 OBD',
-          getVal: () => state.bleConnected ? `已连 ${state.bleLatencyMs}ms` : '未连接',
+          getVal: () => state.bleConnected ? `${state.bleDeviceName} ›` : '未连接 ›',
           getCol: t => state.bleConnected ? t.go : t.danger,
           dot: t => state.bleConnected ? t.go : t.danger,
-          toggle: () => { state.bleConnected = !state.bleConnected; },
+          toggle: () => { openBlePair(); },
         },
         {
           id: 'autoreconn',
@@ -3230,7 +3244,153 @@
         ctx.fillRect(x + 2, y - h / 2 + 2, fillW, h - 4);
       }
 
-      function drawDialSetup(t) {
+      function openBlePair() {
+        state.setupSub = 'BLE';
+        startBleScan();
+      }
+
+      function startBleScan() {
+        state.bleConnectingId = null;
+        state.bleScanning = true;
+        state.bleScanStart = performance.now();
+        state.bleFoundCount = state.bleConnected ? 1 : 0;
+        playTone(720, 0.04, 'sine', 0.06);
+      }
+
+      function connectBleDevice(dev) {
+        if (state.bleConnectingId) return;
+        state.bleScanning = false;
+        state.bleConnectingId = dev.id;
+        state.bleConnectStart = performance.now();
+        playTone(680, 0.04, 'triangle', 0.06);
+      }
+
+      function disconnectBle() {
+        state.bleConnected = false;
+        state.bleDeviceId = null;
+        state.bleDeviceName = '';
+        state.bleConnectingId = null;
+        playTone(420, 0.06, 'sine', 0.07);
+      }
+
+      function drawSignalBars(x, y, bars, activeCol, dimCol) {
+        for (let i = 0; i < 4; i++) {
+          const bh = 5 + i * 3.5;
+          const bx = x + i * 5.5;
+          ctx.fillStyle = i < bars ? activeCol : dimCol;
+          ctx.fillRect(bx, y + 8 - bh, 3.2, bh);
+        }
+      }
+
+      function drawDialBlePair(t, now) {
+        // Advance simulated NimBLE discovery & ELM327 handshake timers
+        if (state.bleScanning) {
+          const el = (now - state.bleScanStart) / 1000;
+          const discovered = el > 1.05 ? 3 : el > 0.65 ? 2 : el > 0.28 ? 1 : (state.bleConnected ? 1 : 0);
+          state.bleFoundCount = Math.max(state.bleFoundCount, discovered);
+          if (el >= 1.35) state.bleScanning = false;
+        }
+        if (state.bleConnectingId) {
+          const el = (now - state.bleConnectStart) / 1000;
+          if (el >= 1.25) {
+            const dev = BLE_DEVICES.find(d => d.id === state.bleConnectingId);
+            if (dev) {
+              state.bleConnected = true;
+              state.bleDeviceId = dev.id;
+              state.bleDeviceName = dev.name;
+              state.bleLatencyMs = dev.latency;
+              playShiftGood();
+            }
+            state.bleConnectingId = null;
+          }
+        }
+
+        // Top Back Header (1.75" legible Dieter Rams × Leica hierarchy)
+        label('‹  蓝牙 OBD', CENTER - 4, 46, 17.5, 700, t.bone);
+
+        // Live BLE / ELM327 Handshake Status Strip
+        let statusText = '点选设备免密配对';
+        let statusCol = t.muted;
+        let statusDot = t.tickDim;
+        if (state.bleConnectingId) {
+          const el = (now - state.bleConnectStart) / 1000;
+          const dev = BLE_DEVICES.find(d => d.id === state.bleConnectingId);
+          statusText = el < 0.42 ? `连接 ${dev.name}...` : el < 0.85 ? `探测 ${dev.uuid} GATT...` : '握手 CAN 500k...';
+          statusCol = t.amber;
+          statusDot = `rgba(${t.amberRgb}, ${0.45 + 0.55 * Math.sin(now * 0.016)})`;
+        } else if (state.bleScanning) {
+          const dots = '.'.repeat(1 + (Math.floor(now / 260) % 3));
+          statusText = `扫描 BLE OBD${dots}`;
+          statusCol = t.bone;
+          statusDot = `rgba(${t.signalRgb}, ${0.45 + 0.55 * Math.sin(now * 0.014)})`;
+        } else if (state.bleConnected) {
+          statusText = `已连 ${state.bleDeviceName} · ${state.bleLatencyMs}ms`;
+          statusCol = t.go;
+          statusDot = t.go;
+        }
+
+        ctx.font = '600 15px "Montserrat", "Inter", "Noto Sans SC", sans-serif';
+        const sw = ctx.measureText(statusText).width;
+        dot(CENTER - sw / 2 - 10, 80, 6.5, statusDot);
+        label(statusText, CENTER + 4, 80.5, 15, 600, statusCol);
+        line(92, 104, 374, 104, 1, t.hairline, 'butt');
+
+        // Discovered BLE OBD Device Rows (3 spacious 68px rows — effortless 1.75" tap targets)
+        const listTop = 112, rowH = 68;
+        const visible = BLE_DEVICES.slice(0, state.bleFoundCount);
+
+        if (visible.length === 0) {
+          label('正在搜索附近 OBD...', CENTER, 214, 16.5, 600, t.muted);
+        } else {
+          visible.forEach((dev, i) => {
+            const y = listTop + i * rowH;
+            const midY = y + rowH / 2;
+            const isConn = state.bleConnected && state.bleDeviceId === dev.id;
+            const isBusy = state.bleConnectingId === dev.id;
+
+            const dist = Math.abs(midY - CENTER);
+            const halfW = Math.min(162, Math.round(Math.sqrt(Math.max(4000, 198 * 198 - dist * dist))));
+            const xL = CENTER - halfW + 6;
+            const xR = CENTER + halfW - 10;
+
+            if (isConn) {
+              dot(xL + 6, midY, 8.5, t.go);
+            } else if (isBusy) {
+              dot(xL + 6, midY, 8.5, `rgba(${t.amberRgb}, ${0.45 + 0.55 * Math.sin(now * 0.018)})`);
+            } else {
+              circle(xL + 6, midY, 5.5, 1.4, t.tickDim);
+            }
+
+            label(dev.name, xL + 22, midY - 10, 19, 700, isConn ? t.go : (isBusy ? t.amber : t.bone), 'left');
+            label(isConn ? '已绑定 · NVS 记忆' : dev.sub, xL + 22, midY + 14, 14.5, 500, isConn ? t.subText : t.muted, 'left');
+
+            drawSignalBars(xR - 22, midY - 2, dev.bars, isConn ? t.go : t.tickMid, t.rim);
+
+            if (i < visible.length - 1) {
+              line(xL, y + rowH, xR, y + rowH, 1, t.rim, 'butt');
+            }
+          });
+        }
+
+        // Bottom Action Bar: Rescan (+ Disconnect when connected)
+        line(112, 324, 354, 324, 1, t.hairline, 'butt');
+        if (state.bleConnected && !state.bleConnectingId) {
+          frameBox(102, 344, 122, 44, 22, t.surface, t.hairline, 1.2);
+          label('重新扫描', 163, 366.5, 16, 700, t.bone);
+
+          frameBox(242, 344, 122, 44, 22, t.surface, t.danger, 1.2);
+          label('断开连接', 303, 366.5, 16, 700, t.danger);
+        } else {
+          frameBox(CENTER - 84, 344, 168, 44, 22, t.surface, state.bleScanning ? t.signal : t.hairline, 1.2);
+          label(state.bleScanning ? '扫描中...' : '重新扫描', CENTER, 366.5, 16.5, 700, state.bleScanning ? t.signal : t.bone);
+        }
+      }
+
+      function drawDialSetup(t, now) {
+        if (state.appMode === 'CAR' && state.setupSub === 'BLE') {
+          drawDialBlePair(t, now);
+          return;
+        }
         const rows = getSettingRows();
         const maxScroll = Math.max(0, rows.length * SETUP_ROW_H - SETUP_VIEW_H);
         const isHike = state.appMode === 'HIKE';
@@ -3349,7 +3509,7 @@
         else if (state.screen === SCR.HIKE_NAV) drawDialHikeNav(t, now);
         else if (state.screen === SCR.HIKE_ALT) drawDialHikeAlt(t);
         else if (state.screen === SCR.HIKE_SOS) drawDialHikeSos(t, now);
-        else drawDialSetup(t);
+        else drawDialSetup(t, now);
 
         drawPageDots(t);
 
@@ -3432,6 +3592,7 @@
       function setAppMode(mode, jumpToHero = true) {
         state.appMode = mode;
         state.setupScroll = 0;
+        state.setupSub = null;
         state.sosActive = false;
         const allowed = MODE_SCREENS[mode];
         if (jumpToHero) {
@@ -3460,6 +3621,7 @@
       function goToScreen(target) {
         const prev = state.screen;
         state.screen = target;
+        if (target !== SCR.SETUP) state.setupSub = null;
         if (target === SCR.DRAG && prev !== SCR.DRAG && state.dragPhase !== 'RUNNING' && state.dragPhase !== 'STAGING') {
           enterDragWarning();
         }
@@ -3547,7 +3709,7 @@
         if (gestureAxis === null && Math.hypot(dx, dy) > 8) {
           moved = true;
           state.swHoldActive = false;
-          const isScrollScreen = state.screen === SCR.OBD || state.screen === SCR.SETUP;
+          const isScrollScreen = state.screen === SCR.OBD || (state.screen === SCR.SETUP && !state.setupSub);
           gestureAxis = (isScrollScreen && Math.abs(dy) > Math.abs(dx) * 1.1) ? 'y' : 'x';
         }
 
@@ -3578,6 +3740,11 @@
         state.swHoldActive = false;
 
         if (axis === 'x') {
+          if (state.screen === SCR.SETUP && state.setupSub === 'BLE' && dx > 48) {
+            state.setupSub = null;
+            playTone(580, 0.035, 'sine', 0.05);
+            return;
+          }
           if (dx < -48) { switchScreen(1); return; }
           if (dx > 48) { switchScreen(-1); return; }
           return;
@@ -3624,7 +3791,27 @@
               if (idx >= 0 && idx < rows.length && rows[idx].action) rows[idx].action();
             }
           } else if (state.screen === SCR.SETUP) {
-            if (y >= SETUP_LIST_TOP && y <= LIST_BOT) {
+            if (state.appMode === 'CAR' && state.setupSub === 'BLE') {
+              if (y <= 96) {
+                state.setupSub = null;
+                playTone(580, 0.035, 'sine', 0.05);
+              } else if (y >= 112 && y <= 316) {
+                const idx = Math.floor((y - 112) / 68);
+                if (idx >= 0 && idx < state.bleFoundCount) {
+                  const dev = BLE_DEVICES[idx];
+                  if (!(state.bleConnected && state.bleDeviceId === dev.id)) {
+                    connectBleDevice(dev);
+                  }
+                }
+              } else if (y >= 332 && y <= 402) {
+                if (state.bleConnected && !state.bleConnectingId) {
+                  if (x < CENTER) startBleScan();
+                  else disconnectBle();
+                } else if (!state.bleScanning) {
+                  startBleScan();
+                }
+              }
+            } else if (y >= SETUP_LIST_TOP && y <= LIST_BOT) {
               const idx = Math.floor((y - SETUP_LIST_TOP + state.setupScroll) / SETUP_ROW_H);
               const rows = getSettingRows();
               if (idx >= 0 && idx < rows.length) {
@@ -3643,7 +3830,7 @@
           e.preventDefault();
           state.obdVel = 0;
           state.obdScroll = clampScroll(state.obdScroll + e.deltaY * 0.7, 16, OBD_ROW_H, LIST_VIEW_H);
-        } else if (state.screen === SCR.SETUP) {
+        } else if (state.screen === SCR.SETUP && !state.setupSub) {
           e.preventDefault();
           state.setupVel = 0;
           state.setupScroll = clampScroll(state.setupScroll + e.deltaY * 0.7, getSettingRows().length, SETUP_ROW_H, SETUP_VIEW_H);
