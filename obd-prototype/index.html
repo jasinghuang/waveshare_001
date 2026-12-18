@@ -517,7 +517,6 @@
             <button class="btn-pill" id="btnHikeMark">盲操打点 (BOOT)</button>
             <button class="btn-pill accent" id="btnHikeSos">应急 SOS</button>
           </div>
-          <a class="btn-pill" href="hike-styles.html" style="display:block;text-align:center;text-decoration:none;margin-top:10px;">对比 4 套户外视觉风格方案 →</a>
         </div>
       </div>
 
@@ -611,6 +610,37 @@
           goRgb: '20, 235, 106',
         },
       };
+
+      // Dedicated Outdoor Alpine Design System (Apple Watch Ultra × Arc'teryx Rescue Orange)
+      // Strict 60/30/10 hierarchy: Obsidian Titanium (60%) / Glacier White (30%) / Rescue Orange (10%)
+      const ALPINE_SKIN = {
+        name: 'ALPINE',
+        bg: '#000000',
+        surface: '#0e1217',
+        surfaceHi: '#171d25',
+        rim: '#1d242e',
+        hairline: '#27313e',
+        tickDim: '#344050',
+        tickMid: '#6b7787',
+        tickMajor: '#f4f7fa',
+        muted: '#7e8a9a',
+        subText: '#c7d0dc',
+        bone: '#f4f7fa',
+        signal: '#ff5500',
+        signalRgb: '255, 85, 0',
+        signalDim: '#471800',
+        danger: '#ff2a2a',
+        dangerRgb: '255, 42, 42',
+        dangerDim: '#4a0c0c',
+        amber: '#ffa62b',
+        amberRgb: '255, 166, 43',
+        go: '#22d47e',
+        goRgb: '34, 212, 126',
+      };
+
+      function getActiveTheme() {
+        return state.appMode === 'HIKE' ? ALPINE_SKIN : SKINS[state.skinKey];
+      }
 
       const SKIN_ORDER = ['LEICA', 'BRAUN', 'MONO'];
       const RPM_SCALES = [8000, 7000, 6000];
@@ -1085,7 +1115,7 @@
         },
         {
           id: 'skin',
-          modes: ['CAR', 'HIKE'],
+          modes: ['CAR'],
           name: '仪表配色',
           getVal: () => ({ LEICA: '徕卡', BRAUN: '博朗', MONO: '纯黑' }[state.skinKey]),
           getCol: t => t.signal,
@@ -2267,18 +2297,150 @@
       }
 
       // ============================================================
-      // 08A. HIKE — OFFLINE BREADCRUMB NAVIGATION (Garmin × Leica)
+      // 08. ALPINE RESCUE ORANGE DESIGN SYSTEM (Apple Watch Ultra × Arc'teryx)
+      //     Unified shared primitives across NAV / ALT / SOS
+      // ============================================================
+      function drawAlpineBezel(t, rotRad = 0, showCardinals = false) {
+        for (let i = 0; i < 60; i++) {
+          const a = i * 6 * RAD + rotRad - Math.PI / 2;
+          const isCard = i % 15 === 0, isMaj = i % 5 === 0;
+          const r1 = isCard ? 210 : isMaj ? 215 : 219;
+          const r2 = 225;
+          const col = i === 0 ? t.signal : isCard ? t.bone : isMaj ? t.tickMid : t.tickDim;
+          line(CENTER + Math.cos(a) * r1, CENTER + Math.sin(a) * r1,
+            CENTER + Math.cos(a) * r2, CENTER + Math.sin(a) * r2,
+            isCard ? 2.6 : isMaj ? 1.4 : 1, col, 'butt');
+        }
+        if (showCardinals) {
+          const cards = [{ d: 0, ch: 'N', col: t.signal }, { d: 90, ch: 'E', col: t.tickMid }, { d: 180, ch: 'S', col: t.tickMid }, { d: 270, ch: 'W', col: t.tickMid }];
+          cards.forEach(c => {
+            const a = c.d * RAD + rotRad - Math.PI / 2;
+            const px = CENTER + Math.cos(a) * 197, py = CENTER + Math.sin(a) * 197;
+            // Suppress cardinal letter where it would collide with top pill or bottom dock
+            if (py < 74 || py > 332) return;
+            label(c.ch, px, py, c.d === 0 ? 12.5 : 10.5, 800, c.col);
+          });
+        }
+      }
+
+      function drawAlpinePill(t, text, borderCol, textCol, dotCol = null, y = 56) {
+        ctx.font = '700 12px "Montserrat", "Inter", "Noto Sans SC", sans-serif';
+        const tw = ctx.measureText(text).width;
+        const padX = dotCol ? 16 : 14;
+        const w = Math.max(94, tw + padX * 2 + (dotCol ? 10 : 0));
+        const h = 26;
+        frameBox(CENTER - w / 2, y - h / 2, w, h, h / 2, t.surface, borderCol, 1.2);
+        if (dotCol) {
+          dot(CENTER - w / 2 + 13, y, 6, dotCol);
+          label(text, CENTER + 5, y + 0.5, 12, 700, textCol);
+        } else {
+          label(text, CENTER, y + 0.5, 12, 700, textCol);
+        }
+      }
+
+      // Unified bottom curved-safe titanium telemetry dock (used by both NAV & ALT)
+      function drawAlpineDock(t, cols) {
+        const x0 = 88, y0 = 338, w = 290, h = 66;
+        frameBox(x0, y0, w, h, 18, t.surface, t.hairline, 1.2);
+        const colW = w / cols.length;
+        cols.forEach((c, i) => {
+          const cx = x0 + colW * (i + 0.5);
+          if (i > 0) line(x0 + colW * i, y0 + 12, x0 + colW * i, y0 + h - 12, 1, t.hairline, 'butt');
+          // Value + subtle muted unit on same baseline
+          if (c.unit) {
+            ctx.font = '800 21px "Montserrat", "Inter", sans-serif';
+            const vw = ctx.measureText(c.val).width;
+            ctx.font = '700 11.5px "Montserrat", "Inter", sans-serif';
+            const uw = ctx.measureText(c.unit).width;
+            const total = vw + 2 + uw;
+            const sx = cx - total / 2;
+            label(c.val, sx, y0 + 24, 21, 800, c.col || t.bone, 'left');
+            label(c.unit, sx + vw + 2, y0 + 27, 11.5, 700, t.muted, 'left');
+          } else {
+            label(c.val, cx, y0 + 24, 21, 800, c.col || t.bone);
+          }
+          label(c.label, cx, y0 + 49, 10.5, 600, t.muted);
+        });
+      }
+
+      function drawAlpineActionBtn(t, cx, cy, r, active, text) {
+        circle(cx, cy, r + 5, 1, active ? `rgba(${t.dangerRgb}, 0.45)` : t.rim);
+        if (active) {
+          withGlow(t.danger, 14, () => {
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fillStyle = t.danger; ctx.fill();
+          });
+          label(text, cx, cy + 1, 17, 900, '#ffffff');
+        } else {
+          const g = ctx.createLinearGradient(cx, cy - r, cx, cy + r);
+          g.addColorStop(0, t.surfaceHi); g.addColorStop(1, t.surface);
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = g; ctx.fill();
+          withGlow(t.signal, 8, () => circle(cx, cy, r, 2.4, t.signal));
+          label(text, cx, cy + 1, 18, 900, t.bone);
+        }
+      }
+
+      function getNextHikeLandmark(prog, trackBack) {
+        const curIdx = Math.floor(prog);
+        const s = sampleHikeTrail(prog);
+        if (trackBack) {
+          return { name: '停车点', distM: s.walkedM };
+        }
+        // Find next named waypoint ahead on the GPX route
+        for (let i = curIdx + 1; i < HIKE_TRAIL.length; i++) {
+          if (HIKE_TRAIL[i].name) {
+            let dist = 0;
+            for (let k = 0; k < i; k++) dist += HIKE_SEG_LEN[k];
+            return { name: HIKE_TRAIL[i].name, distM: Math.max(0, dist - s.walkedM) };
+          }
+        }
+        return { name: '山顶', distM: s.remainM };
+      }
+
+      // Draw crisp directional chevrons spaced evenly along a screen polyline
+      function drawTrailChevrons(pts, spacingPx, col) {
+        let acc = spacingPx * 0.5;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i], b = pts[i + 1];
+          const seg = Math.hypot(b.x - a.x, b.y - a.y);
+          if (seg < 1) continue;
+          const ang = Math.atan2(b.y - a.y, b.x - a.x);
+          let d = acc;
+          while (d < seg) {
+            const x = a.x + ((b.x - a.x) * d) / seg;
+            const y = a.y + ((b.y - a.y) * d) / seg;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(ang);
+            ctx.beginPath();
+            ctx.moveTo(-3.5, -3.5);
+            ctx.lineTo(2.5, 0);
+            ctx.lineTo(-3.5, 3.5);
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 1.8;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+            ctx.restore();
+            d += spacingPx;
+          }
+          acc = d - seg;
+        }
+      }
+
+      // ============================================================
+      // 08A. HIKE — ALPINE BREADCRUMB NAVIGATION (Thick Cased Trail)
       // ============================================================
       function drawDialHikeNav(t, now) {
         const sample = sampleHikeTrail(state.hikeProgress);
         const scaleM = HIKE_SCALES[state.hikeScaleIdx];
-        const pxPerM = 178 / scaleM;
-        const cx = CENTER, cy = 232;
+        const pxPerM = 174 / scaleM;
+        const cx = CENTER, cy = 224;
         const cosH = Math.cos(state.hikeHeading);
         const sinH = Math.sin(state.hikeHeading);
         const offTrail = state.hikeOffDist > 30;
 
-        // World (East, North) -> Heading-Up Screen (x, y)
         const toScreen = (wx, wy) => {
           const dx = wx - sample.x;
           const dy = wy - sample.y;
@@ -2287,242 +2449,318 @@
           return { x: cx + rx * pxPerM, y: cy - ry * pxPerM };
         };
 
-        // 1. Subtle Concentric Optical Range Rings + Rotating True North Indicator
-        circle(cx, cy, 96, 1, t.rim);
-        circle(cx, cy, 178, 1, t.hairline);
-        const nAng = -Math.PI / 2 - state.hikeHeading;
-        const nx = cx + Math.cos(nAng) * 204;
-        const ny = cy + Math.sin(nAng) * 204;
-        dot(nx, ny, 5, t.danger);
-        label('N', cx + Math.cos(nAng) * 190, cy + Math.sin(nAng) * 190, 10.5, 800, t.danger);
+        // 1. Subtle Titanium Range Rings
+        circle(cx, cy, 88, 1, t.rim);
+        circle(cx, cy, 174, 1, t.hairline);
 
         // 2. Clipped Trail Map Viewport
         ctx.save();
         ctx.beginPath();
-        ctx.arc(CENTER, CENTER, 214, 0, Math.PI * 2);
+        ctx.arc(CENTER, CENTER, 206, 0, Math.PI * 2);
         ctx.clip();
 
         const curSeg = Math.floor(state.hikeProgress);
-
-        // Completed breadcrumb trail (behind hiker: subtle muted dots/line)
-        ctx.beginPath();
-        for (let i = 0; i <= Math.min(HIKE_TRAIL.length - 1, curSeg); i++) {
-          const p = toScreen(HIKE_TRAIL[i].x, HIKE_TRAIL[i].y);
-          if (i === 0) ctx.moveTo(p.x, p.y);
-          else ctx.lineTo(p.x, p.y);
-        }
         const pCurTrail = toScreen(sample.trailX, sample.trailY);
-        ctx.lineTo(pCurTrail.x, pCurTrail.y);
-        ctx.strokeStyle = state.hikeTrackBack ? t.amber : t.tickMid;
-        ctx.lineWidth = state.hikeTrackBack ? 3.5 : 2.5;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.stroke();
 
-        // Upcoming GPX route (ahead of hiker: razor-sharp luminous white trail)
-        ctx.beginPath();
-        ctx.moveTo(pCurTrail.x, pCurTrail.y);
-        for (let i = curSeg + 1; i < HIKE_TRAIL.length; i++) {
-          const p = toScreen(HIKE_TRAIL[i].x, HIKE_TRAIL[i].y);
-          ctx.lineTo(p.x, p.y);
+        // Build screen-space polylines for Past vs Upcoming trail
+        const pastPts = [];
+        for (let i = 0; i <= Math.min(HIKE_TRAIL.length - 1, curSeg); i++) {
+          pastPts.push(toScreen(HIKE_TRAIL[i].x, HIKE_TRAIL[i].y));
         }
-        ctx.strokeStyle = state.hikeTrackBack ? t.tickDim : t.bone;
-        ctx.lineWidth = state.hikeTrackBack ? 2 : 3.5;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.stroke();
+        pastPts.push(pCurTrail);
 
-        // Off-trail dashed crimson tether back to nearest trail point
+        const aheadPts = [pCurTrail];
+        for (let i = curSeg + 1; i < HIKE_TRAIL.length; i++) {
+          aheadPts.push(toScreen(HIKE_TRAIL[i].x, HIKE_TRAIL[i].y));
+        }
+
+        const strokePoly = (pts, w, col) => {
+          if (pts.length < 2) return;
+          ctx.beginPath();
+          pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+          ctx.strokeStyle = col;
+          ctx.lineWidth = w;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+        };
+
+        // Secondary trail (behind in forward mode; forward in TrackBack mode)
+        if (state.hikeTrackBack) {
+          strokePoly(aheadPts, 4.5, '#2b3440');
+          // Active return route: bold 11px black casing + 7.5px blazing Rescue Orange + reverse chevrons
+          strokePoly(pastPts, 11.5, 'rgba(0,0,0,0.88)');
+          withGlow(t.signal, 8, () => strokePoly(pastPts, 7.5, t.signal));
+          drawTrailChevrons([...pastPts].reverse(), 46, 'rgba(0,0,0,0.55)');
+        } else {
+          strokePoly(pastPts, 5.5, '#3e4a59');
+          // Active upcoming GPX route: bold 11.5px black casing + 7.5px Glacier White core + dark directional chevrons
+          strokePoly(aheadPts, 11.5, 'rgba(0,0,0,0.88)');
+          withGlow('rgba(244,247,250,0.55)', 6, () => strokePoly(aheadPts, 7.5, t.bone));
+          drawTrailChevrons(aheadPts, 46, 'rgba(14,18,23,0.65)');
+        }
+
+        // Off-trail high-contrast dashed Crimson tether back to nearest route point
         if (state.hikeOffDist > 6) {
           ctx.save();
-          ctx.setLineDash([5, 5]);
-          line(cx, cy, pCurTrail.x, pCurTrail.y, 2, t.danger, 'round');
+          ctx.setLineDash([7, 6]);
+          line(cx, cy, pCurTrail.x, pCurTrail.y, 3.5, t.danger, 'round');
           ctx.restore();
-          dot(pCurTrail.x, pCurTrail.y, 7, t.danger);
+          circle(pCurTrail.x, pCurTrail.y, 7, 2.2, t.danger);
+          dot(pCurTrail.x, pCurTrail.y, 5, t.bone);
         }
 
-        // Key Trail Waypoints (Parking / Stream / Pass / Summit) + User Dropped Markers
+        // Waypoints rendered as crisp titanium pill badges so text NEVER clashes with thick trails
         const allWps = [
           ...HIKE_TRAIL.filter(p => p.name).map(p => ({ x: p.x, y: p.y, name: p.name, user: false })),
           ...state.hikeWaypoints,
         ];
         allWps.forEach(wp => {
           const p = toScreen(wp.x, wp.y);
-          if (Math.hypot(p.x - CENTER, p.y - CENTER) > 195) return;
+          if (Math.hypot(p.x - CENTER, p.y - CENTER) > 186 || p.y > 322 || p.y < 76) return;
           const col = wp.user ? t.go : (wp.name === '山顶' ? t.signal : t.bone);
-          dot(p.x, p.y, 8, t.bg);
-          circle(p.x, p.y, 4.5, 2, col);
-          label(wp.name, p.x + 10, p.y, 11.5, 700, col, 'left');
+          dot(p.x, p.y, 11, t.bg);
+          circle(p.x, p.y, 5, 2.2, col);
+          dot(p.x, p.y, 4, col);
+          ctx.font = '700 11px "Inter", "Noto Sans SC", sans-serif';
+          const lw = ctx.measureText(wp.name).width;
+          frameBox(p.x + 9, p.y - 9.5, lw + 10, 19, 5, 'rgba(14,18,23,0.92)', t.hairline, 1);
+          label(wp.name, p.x + 14, p.y + 0.5, 11, 700, col, 'left');
         });
 
-        // Subtle forward heading cone from center arrow
-        const coneGrad = ctx.createLinearGradient(cx, cy, cx, cy - 58);
-        coneGrad.addColorStop(0, `rgba(${t.signalRgb}, 0.24)`);
+        // Subtle Rescue Orange forward heading cone
+        const coneGrad = ctx.createLinearGradient(cx, cy, cx, cy - 64);
+        coneGrad.addColorStop(0, `rgba(${t.signalRgb}, 0.30)`);
         coneGrad.addColorStop(1, `rgba(${t.signalRgb}, 0)`);
         ctx.beginPath();
         ctx.moveTo(cx, cy);
-        ctx.lineTo(cx - 20, cy - 56);
-        ctx.lineTo(cx + 20, cy - 56);
+        ctx.lineTo(cx - 24, cy - 62);
+        ctx.lineTo(cx + 24, cy - 62);
         ctx.closePath();
         ctx.fillStyle = coneGrad;
         ctx.fill();
 
-        // Center Hiker Precision Arrow (always Heading-Up!)
+        // Sculpted Alpine Rescue Orange Navigation Arrow with crisp Glacier White outline
         const arrowCol = offTrail ? t.danger : t.signal;
         withGlow(arrowCol, 10, () => {
           ctx.beginPath();
-          ctx.moveTo(cx, cy - 13);
-          ctx.lineTo(cx + 9.5, cy + 10);
-          ctx.lineTo(cx, cy + 4.5);
-          ctx.lineTo(cx - 9.5, cy + 10);
+          ctx.moveTo(cx, cy - 16);
+          ctx.lineTo(cx + 12, cy + 12);
+          ctx.lineTo(cx, cy + 5.5);
+          ctx.lineTo(cx - 12, cy + 12);
           ctx.closePath();
           ctx.fillStyle = arrowCol;
           ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.lineJoin = 'round';
+          ctx.stroke();
         });
 
-        // Bottom OLED scrim so telemetry digits stay razor-clean over trail lines
-        const botScrim = ctx.createLinearGradient(0, 326, 0, 466);
+        // Smooth bottom OLED fade behind telemetry dock
+        const botScrim = ctx.createLinearGradient(0, 316, 0, 466);
         botScrim.addColorStop(0, 'rgba(0,0,0,0)');
-        botScrim.addColorStop(0.28, 'rgba(0,0,0,0.92)');
+        botScrim.addColorStop(0.24, 'rgba(0,0,0,0.92)');
         botScrim.addColorStop(1, 'rgba(0,0,0,1)');
         ctx.fillStyle = botScrim;
-        ctx.fillRect(0, 326, 466, 140);
+        ctx.fillRect(0, 316, 466, 150);
         ctx.restore();
 
-        // 3. Off-Trail Perimeter Warning Pulse OR Toast
+        // 3. Unified Outer Rotating Wayfinder Compass Bezel
+        drawAlpineBezel(t, -state.hikeHeading, true);
+
+        // 4. Unified Top Status Pill (Toast / Off-Track / TrackBack / Scale)
         if (now < state.hikeToastUntil && state.hikeToastText) {
-          withGlow(state.hikeToastCol || t.go, 8, () => label(state.hikeToastText, CENTER, 56, 14.5, 800, state.hikeToastCol || t.go));
+          drawAlpinePill(t, state.hikeToastText, state.hikeToastCol || t.go, t.bone, state.hikeToastCol || t.go, 56);
         } else if (offTrail) {
           const pulse = 0.55 + 0.45 * Math.sin(now * 0.015);
           ctx.save(); ctx.globalAlpha = pulse;
-          withGlow(t.danger, 10, () => circle(CENTER, CENTER, 224, 3.5, t.danger));
+          withGlow(t.danger, 12, () => circle(CENTER, CENTER, 224, 3.5, t.danger));
           ctx.restore();
-          withGlow(t.danger, 8, () => label(`偏离路线 ${Math.round(state.hikeOffDist)}m`, CENTER, 56, 15, 800, t.danger));
+          drawAlpinePill(t, `偏离路线 ${Math.round(state.hikeOffDist)}m`, t.danger, t.danger, t.danger, 56);
         } else if (state.hikeTrackBack) {
-          dot(CENTER - 36, 56, 6, t.amber);
-          label('原路返航', CENTER + 8, 56.5, 13.5, 700, t.amber);
+          drawAlpinePill(t, '原路返航中', t.signal, t.bone, t.signal, 56);
         } else {
-          label(`视野 ${scaleM}m`, CENTER, 56, 12.5, 700, t.muted);
+          drawAlpinePill(t, `视野 ${scaleM}m`, t.hairline, t.bone, null, 56);
         }
 
-        // 4. Minimal Bottom 2-Column Telemetry (Remaining Distance | Live Altitude)
-        line(112, 344, 354, 344, 1, t.hairline, 'butt');
-        line(CENTER, 356, CENTER, 404, 1, t.hairline, 'butt');
-
-        const targetDistM = state.hikeTrackBack ? sample.walkedM : sample.remainM;
-        const distStr = targetDistM >= 1000 ? `${(targetDistM / 1000).toFixed(2)}km` : `${Math.round(targetDistM)}m`;
-        label(distStr, 170, 372, 21, 800, state.hikeTrackBack ? t.amber : t.bone);
-        label(state.hikeTrackBack ? '距停车点' : '距山顶', 170, 398, 11, 600, t.muted);
-
-        label(`${Math.round(sample.alt)}m`, 296, 372, 21, 800, t.bone);
-        label('当前海拔', 296, 398, 11, 600, t.muted);
+        // 5. Unified Bottom Telemetry Dock (Next Landmark Distance | Current Altitude)
+        const nextLm = getNextHikeLandmark(state.hikeProgress, state.hikeTrackBack);
+        const isKm = nextLm.distM >= 1000;
+        drawAlpineDock(t, [
+          {
+            val: isKm ? (nextLm.distM / 1000).toFixed(2) : String(Math.round(nextLm.distM)),
+            unit: isKm ? 'km' : 'm',
+            label: `距${nextLm.name}`,
+            col: state.hikeTrackBack ? t.signal : t.bone,
+          },
+          {
+            val: String(Math.round(sample.alt)),
+            unit: 'm',
+            label: '当前海拔',
+            col: t.bone,
+          },
+        ]);
       }
 
       // ============================================================
-      // 08B. HIKE — ALTITUDE, ELEVATION GAIN & SUNSET COUNTDOWN
+      // 08B. HIKE — ALPINE ALTITUDE, RIDGE PROFILE & SUNSET
       // ============================================================
       function drawDialHikeAlt(t) {
         const sample = sampleHikeTrail(state.hikeProgress);
-        const start = 142, span = 256;
-        const climbRatio = Math.min(1, Math.max(0, (sample.alt - HIKE_TRAIL[0].alt) / (HIKE_TRAIL[HIKE_TRAIL.length - 1].alt - HIKE_TRAIL[0].alt)));
+        const minAlt = HIKE_TRAIL[0].alt;
+        const maxAlt = HIKE_TRAIL[HIKE_TRAIL.length - 1].alt;
+        const frac = Math.min(1, Math.max(0, state.hikeProgress / (HIKE_TRAIL.length - 1)));
 
-        // Crisp 11px Elevation Progress Arc (matching Digital Dial craft!)
-        arc(CENTER, 216, start, start + span, 11, t.rim);
-        if (climbRatio > 0.01) {
-          const endDeg = start + span * climbRatio;
-          withGlow(t.go, 8, () => arc(CENTER, 216, start, endDeg, 11, t.go));
-          mark(CENTER, endDeg, 210.5, 221.5, 2, t.bone);
-        }
+        // 1. Unified Outer Wayfinder Bezel (upright instrument frame)
+        drawAlpineBezel(t, 0, false);
 
-        // Top Sunset Countdown (critical offline alpine safety metric)
+        // 2. Unified Top Sunset Countdown Pill
         const nowDate = new Date();
         const nowMin = nowDate.getHours() * 60 + nowDate.getMinutes();
-        const sunsetMin = 18 * 60 + 20; // offline solar calc approx for 31°N
+        const sunsetMin = 18 * 60 + 20;
         const remMin = sunsetMin - nowMin;
         const sunsetSoon = remMin > 0 && remMin <= 45;
+        const sunsetUrgent = remMin <= 0 || sunsetSoon;
         const sunsetStr = remMin > 0
           ? `日落 18:20 · 剩 ${Math.floor(remMin / 60)}h${String(remMin % 60).padStart(2, '0')}m`
           : '已日落 · 注意照明';
-        dot(CENTER - 76, 98, 6, remMin <= 0 || sunsetSoon ? t.danger : t.amber);
-        label(sunsetStr, CENTER + 8, 98.5, 12.5, 700, remMin <= 0 || sunsetSoon ? t.danger : t.amber);
+        drawAlpinePill(t, sunsetStr, sunsetUrgent ? t.danger : t.hairline, sunsetUrgent ? t.danger : t.bone, sunsetUrgent ? t.danger : t.signal, 56);
 
-        // Hero Center Altitude Readout
+        // 3. Hero Glacier White Altitude Readout
         const altStr = String(Math.round(sample.alt));
-        ctx.font = '800 96px "Montserrat", "Inter", sans-serif';
+        ctx.font = '800 84px "Montserrat", "Inter", sans-serif';
         const aw = ctx.measureText(altStr).width;
         const numCx = CENTER - 10;
-        label(altStr, numCx, 196, 96, 800, t.bone);
-        label('m', numCx + aw / 2 + 6, 218, 24, 700, t.muted, 'left');
-        label('当前海拔', CENTER, 264, 12.5, 600, t.muted);
+        label(altStr, numCx, 138, 84, 800, t.bone);
+        label('m', numCx + aw / 2 + 6, 158, 22, 700, t.muted, 'left');
+        label(`当前海拔 · 距顶余升 ${Math.max(0, Math.round(maxAlt - sample.alt))}m`, CENTER, 190, 11.5, 600, t.muted);
 
-        // Bottom 3-Column Hairline Grid (Gain | Distance | Steps)
-        line(100, 294, 366, 294, 1, t.hairline, 'butt');
-        line(186, 310, 186, 376, 1, t.hairline, 'butt');
-        line(280, 310, 280, 376, 1, t.hairline, 'butt');
+        // 4. Dual-Tone Alpine Elevation Profile Chart (Climbed = Rescue Orange, Ahead = Glacier Titanium)
+        const gx0 = 90, gx1 = 376, gy0 = 224, gy1 = 300;
+        const ptXY = i => ({
+          x: gx0 + (i / (HIKE_TRAIL.length - 1)) * (gx1 - gx0),
+          y: gy1 - ((HIKE_TRAIL[i].alt - (minAlt - 60)) / ((maxAlt + 60) - (minAlt - 60))) * (gy1 - gy0),
+        });
+        const curX = gx0 + frac * (gx1 - gx0);
+        const curY = gy1 - ((sample.alt - (minAlt - 60)) / ((maxAlt + 60) - (minAlt - 60))) * (gy1 - gy0);
 
-        label(`+${Math.round(sample.gainM)}`, 142, 330, 23, 800, t.go);
-        label('累计爬升 m', 142, 362, 10.5, 600, t.muted);
+        // Subtle baseline & start/summit elevation ticks
+        line(gx0, gy1, gx1, gy1, 1, t.hairline, 'butt');
+        label(`${minAlt}m`, gx0, gy1 + 13, 10, 700, t.muted, 'left');
+        label(`${maxAlt}m 山顶`, gx1, gy1 + 13, 10, 700, t.muted, 'right');
 
-        label(`${(sample.walkedM / 1000).toFixed(1)}`, CENTER, 330, 26, 800, t.bone);
-        label('已行 km', CENTER, 362, 10.5, 600, t.muted);
+        // Full mountain silhouette (unclimbed ahead portion: titanium tint)
+        ctx.save();
+        ctx.beginPath();
+        HIKE_TRAIL.forEach((_, i) => {
+          const p = ptXY(i);
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        });
+        ctx.lineTo(gx1, gy1); ctx.lineTo(gx0, gy1); ctx.closePath();
+        ctx.fillStyle = 'rgba(126, 138, 154, 0.14)';
+        ctx.fill();
 
-        label(String(Math.round(state.hikeSteps)), 324, 330, 23, 800, t.bone);
-        label('步数', 324, 362, 10.5, 600, t.muted);
+        // Clipped climbed portion (left of curX): Rescue Orange fill
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(gx0, gy0 - 10, Math.max(0, curX - gx0), gy1 - gy0 + 12);
+        ctx.clip();
+        const og = ctx.createLinearGradient(0, gy0, 0, gy1);
+        og.addColorStop(0, `rgba(${t.signalRgb}, 0.42)`);
+        og.addColorStop(1, `rgba(${t.signalRgb}, 0.04)`);
+        ctx.beginPath();
+        HIKE_TRAIL.forEach((_, i) => {
+          const p = ptXY(i);
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        });
+        ctx.lineTo(gx1, gy1); ctx.lineTo(gx0, gy1); ctx.closePath();
+        ctx.fillStyle = og;
+        ctx.fill();
+        ctx.restore();
+
+        // Unclimbed ridge stroke (crisp titanium-white)
+        ctx.beginPath();
+        HIKE_TRAIL.forEach((_, i) => {
+          const p = ptXY(i);
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        });
+        ctx.strokeStyle = t.tickMid;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Climbed ridge stroke (blazing Rescue Orange)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(gx0 - 2, gy0 - 10, Math.max(0, curX - gx0 + 2), gy1 - gy0 + 14);
+        ctx.clip();
+        ctx.beginPath();
+        HIKE_TRAIL.forEach((_, i) => {
+          const p = ptXY(i);
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        });
+        ctx.strokeStyle = t.signal;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+        ctx.restore();
+
+        // Vertical drop hairline + glowing Rescue Orange hiker marker on ridge
+        line(curX, curY + 5, curX, gy1, 1, `rgba(${t.signalRgb}, 0.55)`, 'butt');
+        withGlow(t.signal, 10, () => dot(curX, curY, 10, t.signal));
+        dot(curX, curY, 4, t.bone);
+
+        // 5. Unified Bottom 3-Column Telemetry Dock
+        drawAlpineDock(t, [
+          { val: `+${Math.round(sample.gainM)}`, unit: 'm', label: '累计爬升', col: t.signal },
+          { val: (sample.walkedM / 1000).toFixed(1), unit: 'km', label: '已行距离', col: t.bone },
+          { val: String(Math.round(state.hikeSteps)), unit: '', label: '步数', col: t.bone },
+        ]);
       }
 
       // ============================================================
-      // 08C. HIKE — EMERGENCY SOS BEACON & WGS84 COORDINATE CARD
+      // 08C. HIKE — ALPINE EMERGENCY SOS & WGS84 COORDINATE CARD
       // ============================================================
       function drawDialHikeSos(t, now) {
         const sample = sampleHikeTrail(state.hikeProgress);
         const lat = (30.9812 + sample.y / 111111).toFixed(4);
         const lon = (102.9005 + sample.x / (111111 * Math.cos(31 * RAD))).toFixed(4);
 
+        // 1. Unified Outer Wayfinder Bezel (pulses crimson when SOS active)
+        drawAlpineBezel(t, 0, false);
         if (state.sosActive) {
           const pulse = 0.4 + 0.6 * Math.abs(Math.sin(now * 0.012));
           ctx.save(); ctx.globalAlpha = pulse;
-          withGlow(t.danger, 12, () => circle(CENTER, CENTER, 223, 4.5, t.danger));
+          withGlow(t.danger, 12, () => circle(CENTER, CENTER, 223, 4, t.danger));
           ctx.restore();
         }
 
-        // Precision Warning Triangle
-        ctx.beginPath();
-        ctx.moveTo(CENTER, 52);
-        ctx.lineTo(CENTER + 15, 78);
-        ctx.lineTo(CENTER - 15, 78);
-        ctx.closePath();
-        ctx.strokeStyle = t.danger;
-        ctx.lineWidth = 2.2;
-        ctx.lineJoin = 'round';
-        ctx.stroke();
-        line(CENTER, 62, CENTER, 69, 2.2, t.danger);
-        dot(CENTER, 73.5, 2.4, t.danger);
+        // 2. Unified Top Status Pill
+        if (state.sosActive) {
+          drawAlpinePill(t, 'SOS 求救鸣笛中', t.danger, t.danger, t.danger, 56);
+        } else {
+          drawAlpinePill(t, `应急坐标 · GPS ${state.gpsSats}星`, t.hairline, t.bone, t.go, 56);
+        }
 
-        label(state.sosActive ? 'SOS 求救鸣笛中' : '应急坐标卡', CENTER, 102, 14, 800, state.sosActive ? t.danger : t.muted);
-        line(108, 122, 358, 122, 1, t.hairline, 'butt');
+        // 3. Unified Titanium Coordinate Container (same surface/border/radius grammar as Bottom Dock!)
+        const cx0 = 88, cy0 = 96, cw = 290, ch = 168;
+        frameBox(cx0, cy0, cw, ch, 18, t.surface, state.sosActive ? t.danger : t.hairline, 1.2);
 
-        // Crisp High-Contrast Coordinate Rows (readable in rain/dark/emergency)
         const rows = [
-          { k: '北纬 N', v: `${lat}°` },
-          { k: '东经 E', v: `${lon}°` },
-          { k: '海拔', v: `${Math.round(sample.alt)} m` },
+          { k: '北纬 N', v: `${lat}°`, col: t.bone },
+          { k: '东经 E', v: `${lon}°`, col: t.bone },
+          { k: '海拔', v: `${Math.round(sample.alt)} m`, col: t.signal },
         ];
         rows.forEach((r, i) => {
-          const ry = 152 + i * 44;
-          label(r.k, 108, ry, 14, 600, t.muted, 'left');
-          label(r.v, 358, ry, 20, 800, t.bone, 'right');
-          if (i < rows.length - 1) line(108, ry + 22, 358, ry + 22, 1, t.rim, 'butt');
+          const ry = cy0 + 30 + i * 54;
+          label(r.k, cx0 + 20, ry, 13.5, 600, t.muted, 'left');
+          label(r.v, cx0 + cw - 20, ry, 21, 800, r.col, 'right');
+          if (i < rows.length - 1) line(cx0 + 18, ry + 27, cx0 + cw - 18, ry + 27, 1, t.rim, 'butt');
         });
-        line(108, 274, 358, 274, 1, t.hairline, 'butt');
 
-        // Tactile Circular Braun SOS Trigger Button
-        const btnY = 348, btnR = 35;
-        drawBraunButton(t, CENTER, btnY, btnR, state.sosActive, state.sosActive ? t.danger : t.tickMid);
-        if (state.sosActive) {
-          withGlow(t.danger, 8, () => label('停止', CENTER, btnY + 1, 16, 800, t.danger));
-        } else {
-          label('SOS', CENTER, btnY + 1, 18, 900, t.danger);
-        }
+        // 4. Unified Tactile Alpine SOS Action Button
+        drawAlpineActionBtn(t, CENTER, 342, 36, state.sosActive, state.sosActive ? '停止' : 'SOS');
+        label('长按 BOOT 10秒 也可盲触发', CENTER, 404, 10.5, 600, t.muted);
       }
 
       // ============================================================
@@ -2612,7 +2850,7 @@
         lastTs = now;
         stepPhysics(dt, now);
 
-        const t = SKINS[state.skinKey];
+        const t = getActiveTheme();
         ctx.save();
         ctx.clearRect(0, 0, 466, 466);
 
@@ -2637,7 +2875,10 @@
           ctx.translate(state.swipeOffset * 0.32, 0);
         }
 
-        if (state.screen !== SCR.CLOCK && state.screen !== SCR.RPM) circle(CENTER, CENTER, 225, 1, t.rim);
+        const isAlpineDial = state.screen === SCR.HIKE_NAV || state.screen === SCR.HIKE_ALT || state.screen === SCR.HIKE_SOS;
+        if (state.screen !== SCR.CLOCK && state.screen !== SCR.RPM && !isAlpineDial) {
+          circle(CENTER, CENTER, 225, 1, t.rim);
+        }
 
         if (state.screen === SCR.CLOCK) drawDialClock(t, now);
         else if (state.screen === SCR.DIGITAL) drawDialDigital(t, now);
@@ -2751,6 +2992,7 @@
           ? '<strong>手势</strong>：左右滑切换表盘；<strong>诊断 / 设置</strong>屏支持<strong>上下拖动或触控板滚轮</strong>浏览全部项目；<strong>直线加速</strong>先确认安全提示 → 选模式 → 开始。<br />键盘：<span class="kbd">W</span>油门 <span class="kbd">S</span>刹车 <span class="kbd">A</span>/<span class="kbd">D</span>过弯 <span class="kbd">Shift</span>升挡 <span class="kbd">Space</span>确认 <span class="kbd">←</span>/<span class="kbd">→</span>切表'
           : '<strong>徒步实体键（右侧 BOOT）</strong>：<strong>短按</strong>盲操一键打点；<strong>长按 5 秒</strong>开启原路返航；<strong>长按 10 秒</strong>直达应急 SOS。<br />轻点导航屏切换视野 · 键盘 <span class="kbd">←</span>/<span class="kbd">→</span> 切表';
         rebuildScreenNav();
+        syncThemeCss();
         syncWatchfaceCard();
         playTone(mode === 'HIKE' ? 880 : 660, 0.04, 'sine', 0.06);
       }
@@ -2776,9 +3018,8 @@
         syncWatchfaceCard(); playTone(760, 0.035, 'sine', 0.05);
       }
 
-      function applySkin(key) {
-        state.skinKey = key;
-        const s = SKINS[key];
+      function syncThemeCss() {
+        const s = getActiveTheme();
         const root = document.documentElement.style;
         root.setProperty('--accent', s.signal);
         root.setProperty('--accent-rgb', s.signalRgb);
@@ -2788,6 +3029,11 @@
         root.setProperty('--live-rgb', s.goRgb);
         root.setProperty('--txt', s.bone);
         root.setProperty('--muted', s.muted);
+      }
+
+      function applySkin(key) {
+        state.skinKey = key;
+        syncThemeCss();
       }
 
       function switchScreen(delta) {
@@ -2899,7 +3145,7 @@
             document.getElementById('btnHikeZoom').textContent = `缩放视野 ${HIKE_SCALES[state.hikeScaleIdx]}m`;
             playTone(760, 0.035, 'sine', 0.06);
           } else if (state.screen === SCR.HIKE_SOS) {
-            if (Math.hypot(x - CENTER, y - 348) <= 46) toggleSos();
+            if (Math.hypot(x - CENTER, y - 342) <= 46) toggleSos();
           } else if (state.screen === SCR.OBD) {
             if (y >= LIST_TOP && y <= LIST_BOT) {
               const idx = Math.floor((y - LIST_TOP + state.obdScroll) / OBD_ROW_H);
@@ -2934,8 +3180,9 @@
       }, { passive: false });
 
       function showHikeToast(text, col) {
+        const th = getActiveTheme();
         state.hikeToastText = text;
-        state.hikeToastCol = col || SKINS[state.skinKey].go;
+        state.hikeToastCol = col || th.go;
         state.hikeToastUntil = performance.now() + 1500;
       }
 
@@ -2943,7 +3190,7 @@
         const s = sampleHikeTrail(state.hikeProgress);
         const name = customName || `路点${state.hikeWaypoints.length + 1}`;
         state.hikeWaypoints.push({ x: s.x, y: s.y, name, user: true });
-        showHikeToast(`已标记 · ${name}`, SKINS[state.skinKey].go);
+        showHikeToast(`已标记 · ${name}`, getActiveTheme().go);
         playShiftGood();
       }
 
@@ -2952,7 +3199,7 @@
         const btn = document.getElementById('btnHikeBack');
         btn.classList.toggle('on', state.hikeTrackBack);
         btn.textContent = state.hikeTrackBack ? '恢复前进' : '原路返航';
-        showHikeToast(state.hikeTrackBack ? '已开启原路返航' : '已恢复正向导航', SKINS[state.skinKey].amber);
+        showHikeToast(state.hikeTrackBack ? '已开启原路返航' : '已恢复正向导航', getActiveTheme().signal);
         playTone(state.hikeTrackBack ? 880 : 620, 0.06, 'triangle', 0.08);
       }
 
