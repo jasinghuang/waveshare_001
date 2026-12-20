@@ -120,7 +120,88 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), margin 0.25s ease;
     }
+    .hardware-stage {
+      width: 560px;
+      height: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: height 0.25s ease;
+    }
+    body.scale-real .hardware-stage {
+      height: 280px;
+    }
+    body.scale-real .hardware-assembly {
+      transform: scale(var(--real-scale, 0.37));
+    }
+    .scale-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .scale-pill-group {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .scale-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .scale-btn:hover { color: var(--txt); }
+    .scale-btn.active {
+      color: var(--txt);
+      background: rgba(var(--accent-rgb), 0.18);
+      border-color: rgba(var(--accent-rgb), 0.55);
+    }
+    .real-mirror-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    body.scale-real .real-mirror-card { display: none; }
+    .real-mirror-bezel {
+      width: calc(466px * var(--real-scale, 0.37));
+      height: calc(466px * var(--real-scale, 0.37));
+      border-radius: 50%;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: #000;
+      box-shadow:
+        0 0 0 5px #0e1015,
+        0 0 0 6px rgba(255, 255, 255, 0.10),
+        0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+    #amoledMirror {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+    }
+    .real-mirror-meta { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .real-mirror-title { font-size: 12.5px; font-weight: 700; color: var(--txt); }
+    .real-mirror-sub { font-size: 11px; line-height: 1.5; color: var(--muted); }
+    .real-cal-row { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+    .real-cal-row input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .real-cal-val { font-family: var(--font-num); font-size: 11px; color: var(--muted); min-width: 46px; text-align: right; }
 
     .desk-shadow {
       position: absolute;
@@ -410,11 +491,17 @@
       <h1 class="brand-name">ROUNDOBD</h1>
       <span class="brand-sub">通用 BLE OBD-II · Dieter Rams × Leica · 466×466 AMOLED</span>
     </div>
-    <span class="top-hint">诊断屏与设置屏支持在圆屏内直接上下滑动 / 滚轮滚动</span>
+    <div class="scale-bar">
+      <div class="scale-pill-group" role="group" aria-label="显示比例切换">
+        <button class="scale-btn active" id="btnScaleZoom">高清放大 466px</button>
+        <button class="scale-btn" id="btnScaleReal">实物 1.75" (44.5mm)</button>
+      </div>
+    </div>
   </header>
 
   <main class="studio">
     <section class="hardware-col">
+      <div class="hardware-stage">
       <div class="hardware-assembly">
         <div class="desk-shadow"></div>
         <div class="usb-port-shadow"></div>
@@ -469,6 +556,7 @@
           <div class="sapphire-reflection"></div>
         </div>
       </div>
+      </div>
 
       <div class="mode-switch" role="tablist" aria-label="使用场景切换">
         <button class="mode-btn active" id="modeCar" role="tab" aria-selected="true">车载 OBD</button>
@@ -479,6 +567,20 @@
     </section>
 
     <aside class="controls-col">
+      <div class="real-mirror-card" id="realMirrorCard">
+        <div class="real-mirror-bezel">
+          <canvas id="amoledMirror" width="466" height="466"></canvas>
+        </div>
+        <div class="real-mirror-meta">
+          <div class="real-mirror-title">1.75" 实体 1:1 实时镜像</div>
+          <div class="real-mirror-sub">直径 44.5 mm 真实可视大小，可直接将开发板贴屏比对校准。</div>
+          <div class="real-cal-row">
+            <input type="range" id="realScaleSlider" min="30" max="52" value="37" aria-label="实体 1:1 尺寸校准" />
+            <span class="real-cal-val" id="realScaleVal">44.5mm</span>
+          </div>
+        </div>
+      </div>
+
       <div class="watchface-note" id="wfCard">
         <div>
           <div class="wf-name" id="wfName">TYPE / BOLD · 粗体海报</div>
@@ -1364,13 +1466,13 @@
       // ============================================================
       // 4. LIST DEFINITIONS (PURE SINGLE-LINE BRAUN × LEICA ROWS)
       // ============================================================
-      const LIST_TOP = 90;
-      const SETUP_LIST_TOP = 108;
-      const LIST_BOT = 410;
+      const LIST_TOP = 92;
+      const SETUP_LIST_TOP = 112;
+      const LIST_BOT = 414;
       const LIST_VIEW_H = LIST_BOT - LIST_TOP;
       const SETUP_VIEW_H = LIST_BOT - SETUP_LIST_TOP;
-      const OBD_ROW_H = 56;
-      const SETUP_ROW_H = 56;
+      const OBD_ROW_H = 74;
+      const SETUP_ROW_H = 78;
 
       function getObdRows(t) {
         const tempLim = getTempWarnLimit();
@@ -1990,9 +2092,9 @@
         if (!overheat && !hasDtc) return;
         const pulse = 0.55 + 0.45 * Math.sin(now * 0.012);
         const msg = overheat ? `高温 ${state.coolant}°C` : `故障 ${state.dtcs[0].code}`;
-        frameBox(CENTER - 74, 30, 148, 30, 6, t.surface, t.danger, 1.3);
-        dot(CENTER - 56, 45, 7, `rgba(${t.dangerRgb}, ${pulse})`);
-        label(msg, CENTER + 8, 45.5, 15, 700, t.danger);
+        frameBox(CENTER - 90, 26, 180, 36, 18, t.surface, t.danger, 1.5);
+        dot(CENTER - 68, 44, 8, `rgba(${t.dangerRgb}, ${pulse})`);
+        label(msg, CENTER + 10, 44.5, 20, 700, t.danger);
       }
 
       // ============================================================
@@ -2055,12 +2157,12 @@
 
           // All 12 friendly rounded numerals (calibrated for 1.75" physical clarity)
           for (let h = 1; h <= 12; h++) {
-            const p = polar(CENTER, CENTER, 170, h * 30 - 90);
-            label(String(h), p.x, p.y + 1, 26, 500, t.bone, 'center', HIKE_FONT);
+            const p = polar(CENTER, CENTER, 168, h * 30 - 90);
+            label(String(h), p.x, p.y + 1, 30, 600, t.bone, 'center', HIKE_FONT);
           }
 
           // Quiet warm date stamp printed softly on the lower paper dial
-          label(`${dateCn} · ${cnWeekShort}`, CENTER, 304, 17, 500, t.muted, 'center', HIKE_FONT);
+          label(`${dateCn} · ${cnWeekShort}`, CENTER, 306, 22, 600, t.muted, 'center', HIKE_FONT);
 
           // Tactile physical hands with subtle hover shadow + MUJI silent continuous sweep second hand
           const smoothSec = ss + ms / 1000;
@@ -2098,29 +2200,29 @@
             : '晚安山野';
 
           // Warm top calendar header (1.75" legible scale)
-          dot(CENTER - 44, 66, 7.5, t.go);
-          label(greeting, CENTER + 7, 67, 17, 500, t.go, 'center', HIKE_FONT);
-          label(`${cnMonth} · ${cnWeek}`, CENTER, 98, 16, 500, t.muted, 'center', HIKE_FONT);
+          dot(CENTER - 56, 62, 8.5, t.go);
+          label(greeting, CENTER + 8, 63, 22, 600, t.go, 'center', HIKE_FONT);
+          label(`${cnMonth} · ${cnWeek}`, CENTER, 98, 21, 500, t.muted, 'center', HIKE_FONT);
 
           // Large calm rounded time with breathing terracotta colon
           const colonAlpha = 0.55 + 0.45 * Math.sin(Date.now() * 0.003);
-          ctx.font = `600 98px ${HIKE_FONT}`;
+          ctx.font = `600 108px ${HIKE_FONT}`;
           const wHH = ctx.measureText(hh).width;
           const wMM = ctx.measureText(mm).width;
           const cGap = 24;
           const totalW = wHH + cGap + wMM;
           const sx = CENTER - totalW / 2;
-          label(hh, sx, 182, 98, 600, t.bone, 'left', HIKE_FONT);
-          dot(sx + wHH + cGap / 2, 166, 9, `rgba(${t.signalRgb}, ${colonAlpha})`);
-          dot(sx + wHH + cGap / 2, 198, 9, `rgba(${t.signalRgb}, ${colonAlpha})`);
-          label(mm, sx + wHH + cGap, 182, 98, 600, t.bone, 'left', HIKE_FONT);
+          label(hh, sx, 180, 108, 600, t.bone, 'left', HIKE_FONT);
+          dot(sx + wHH + cGap / 2, 164, 10, `rgba(${t.signalRgb}, ${colonAlpha})`);
+          dot(sx + wHH + cGap / 2, 196, 10, `rgba(${t.signalRgb}, ${colonAlpha})`);
+          label(mm, sx + wHH + cGap, 180, 108, 600, t.bone, 'left', HIKE_FONT);
 
           // Warm linen calendar bookmark pill
           const tagText = `${dateCn} · 日落 18:20`;
-          ctx.font = `500 16px ${HIKE_FONT}`;
+          ctx.font = `600 21px ${HIKE_FONT}`;
           const tw = ctx.measureText(tagText).width;
-          frameBox(CENTER - tw / 2 - 18, 240, tw + 36, 34, 17, t.surface, t.hairline, 1);
-          label(tagText, CENTER, 257.5, 16, 500, t.subText, 'center', HIKE_FONT);
+          frameBox(CENTER - tw / 2 - 20, 240, tw + 40, 40, 20, t.surface, t.hairline, 1.2);
+          label(tagText, CENTER, 260.5, 21, 600, t.subText, 'center', HIKE_FONT);
 
           // Living cabin-window miniature paper-cut mountain horizon at bottom chord
           const horizonY = 342;
@@ -2147,7 +2249,7 @@
           drawTinyPine(362, 334, t.go);
 
           const sample = sampleHikeTrail(state.hikeProgress);
-          label(`${Math.round(state.hikeSteps)} 步 · ${Math.round(sample.alt)}m`, CENTER, 386, 16.5, 500, t.subText, 'center', HIKE_FONT);
+          label(`${Math.round(state.hikeSteps)} 步 · ${Math.round(sample.alt)}m`, CENTER, 386, 22, 600, t.subText, 'center', HIKE_FONT);
 
         } else {
           // 3. IKEA Nordic 24-Hour Daylight Sundial (1.75" bold hero time + clear 24h daylight ring)
@@ -2179,9 +2281,9 @@
             dot(p.x, p.y, h % 6 === 0 ? 5 : 2.2, h % 6 === 0 ? t.tickMid : t.tickDim);
           }
 
-          // Clean top/bottom Nordic markers (keeping left/right open so giant 104px time breathes!)
-          label('正午', CENTER, 66, 15, 500, t.muted, 'center', HIKE_FONT);
-          label('子夜', CENTER, 400, 15, 500, t.muted, 'center', HIKE_FONT);
+          // Clean top/bottom Nordic markers (keeping left/right open so giant 114px time breathes!)
+          label('正午', CENTER, 68, 20, 600, t.muted, 'center', HIKE_FONT);
+          label('子夜', CENTER, 398, 20, 600, t.muted, 'center', HIKE_FONT);
 
           // Orbiting Sun or Crescent Moon medallion right on the 24h ring!
           const pNow = polar(CENTER, CENTER, ringR, curDeg);
@@ -2195,11 +2297,11 @@
           }
 
           // Bold, effortlessly glanceable 1.75" central time + clear sunset time
-          label(`${dateCn} · ${cnWeekShort}`, CENTER, 144, 17, 500, t.muted, 'center', HIKE_FONT);
-          label(`${hh}:${mm}`, CENTER, 224, 104, 700, t.bone, 'center', HIKE_FONT);
+          label(`${dateCn} · ${cnWeekShort}`, CENTER, 140, 22, 600, t.muted, 'center', HIKE_FONT);
+          label(`${hh}:${mm}`, CENTER, 224, 114, 700, t.bone, 'center', HIKE_FONT);
 
           const sunsetCol = (remSunMin > 0 && remSunMin <= 45) ? t.danger : (remSunMin > 0 ? t.go : t.muted);
-          label('日落时间 18:20', CENTER, 306, 17.5, 600, sunsetCol, 'center', HIKE_FONT);
+          label('日落时间 18:20', CENTER, 312, 23, 600, sunsetCol, 'center', HIKE_FONT);
         }
       }
 
@@ -2220,28 +2322,28 @@
         const face = CLOCK_FACES[state.clockFaceIdx % CLOCK_FACES.length].id;
 
         if (face === 'BOLD') {
-          dot(CENTER, 40, 7, t.signal);
-          label(hh, CENTER, 146, 152, 900, t.bone, 'center', '"Rubik", "Montserrat", sans-serif');
-          line(CENTER - 20, 232, CENTER + 20, 232, 4.5, t.signal, 'round');
-          label(mm, CENTER, 316, 152, 900, t.bone, 'center', '"Rubik", "Montserrat", sans-serif');
-          drawTrackedText(`${dayStr} ${dom} ${monStr}`, CENTER, 408, 18, 600, t.muted, 3);
+          dot(CENTER, 40, 8, t.signal);
+          label(hh, CENTER, 144, 152, 900, t.bone, 'center', '"Rubik", "Montserrat", sans-serif');
+          line(CENTER - 22, 230, CENTER + 22, 230, 5, t.signal, 'round');
+          label(mm, CENTER, 314, 152, 900, t.bone, 'center', '"Rubik", "Montserrat", sans-serif');
+          drawTrackedText(`${dayStr} ${dom} ${monStr}`, CENTER, 404, 24, 700, t.muted, 2.5);
         } else if (face === 'BRAUN') {
           for (let i = 0; i < 60; i++) {
             const deg = i * 6 - 90, maj = i % 5 === 0;
-            mark(CENTER, deg, maj ? 194 : 200, 212, maj ? 2.4 : 1, maj ? t.bone : t.tickDim);
+            mark(CENTER, deg, maj ? 194 : 200, 212, maj ? 2.6 : 1.1, maj ? t.bone : t.tickDim);
           }
-          triangle({ x: CENTER, y: 54 }, { x: CENTER - 5.5, y: 44 }, { x: CENTER + 5.5, y: 44 }, t.signal);
+          triangle({ x: CENTER, y: 54 }, { x: CENTER - 6, y: 44 }, { x: CENTER + 6, y: 44 }, t.signal);
           for (let h = 1; h <= 12; h++) {
             if (h === 3) continue;
-            const p = polar(CENTER, CENTER, 164, h * 30 - 90);
-            label(String(h), p.x, p.y, 23, 700, t.bone, 'center', '"Inter", sans-serif');
+            const p = polar(CENTER, CENTER, 162, h * 30 - 90);
+            label(String(h), p.x, p.y, 28, 700, t.bone, 'center', '"Inter", sans-serif');
           }
-          drawTrackedText('ROUNDOBD', CENTER, 136, 12.5, 700, t.tickMid, 3);
-          frameBox(358, CENTER - 18, 44, 36, 4, t.surface, t.tickDim, 1.2);
-          label(dom, 380, CENTER + 0.5, 19, 700, t.bone);
-          drawHand(((hr24 % 12) + mn / 60) * 30 - 90, 18, 114, 8.5, 6.5, t.bone);
-          drawHand((mn + ss / 60) * 6 - 90, 22, 164, 5.5, 4.5, t.bone);
-          drawHand(ss * 6 - 90, 34, 182, 2.2, 1.8, t.signal);
+          drawTrackedText('ROUNDOBD', CENTER, 134, 16, 700, t.tickMid, 2.5);
+          frameBox(352, CENTER - 21, 52, 42, 6, t.surface, t.tickDim, 1.4);
+          label(dom, 378, CENTER + 1, 24, 800, t.bone);
+          drawHand(((hr24 % 12) + mn / 60) * 30 - 90, 18, 114, 9, 6.8, t.bone);
+          drawHand((mn + ss / 60) * 6 - 90, 22, 164, 5.8, 4.8, t.bone);
+          drawHand(ss * 6 - 90, 34, 182, 2.4, 2, t.signal);
           dot(CENTER, CENTER, 14, t.signal);
           dot(CENTER, CENTER, 5, t.surface);
         } else {
@@ -2251,16 +2353,16 @@
           const wHH = ctx.measureText(hh).width;
           ctx.font = `300 138px ${fam}`;
           const wMM = ctx.measureText(mm).width;
-          const sq = 10, gap = 14;
+          const sq = 11, gap = 14;
           const totalW = wHH + gap + sq + gap + wMM;
           const startX = CENTER - totalW / 2;
-          const timeY = 216;
+          const timeY = 214;
 
           label(hh, startX, timeY, 138, 900, t.bone, 'left', fam);
           ctx.fillStyle = t.signal;
           ctx.fillRect(startX + wHH + gap, timeY - sq / 2 - 4, sq, sq);
           label(mm, startX + wHH + gap + sq + gap, timeY, 138, 300, t.muted, 'left', fam);
-          drawTrackedText(`${dayStr} · ${dom} ${monStr}`, CENTER, 326, 18.5, 600, t.muted, 3.5);
+          drawTrackedText(`${dayStr} · ${dom} ${monStr}`, CENTER, 330, 24, 600, t.muted, 3);
         }
         drawGlobalWarn(t, now);
       }
@@ -2303,32 +2405,32 @@
           const col = isRed ? t.danger : maj ? t.tickMajor : t.tickDim;
           mark(CENTER, a, maj ? 188 : 196, 204, maj ? 2.8 : 1.2, col);
           if (maj) {
-            const p = polar(CENTER, CENTER, 165, a);
-            label(String(i / 5), p.x, p.y, 22, 800, isRed ? t.danger : t.bone);
+            const p = polar(CENTER, CENTER, 163, a);
+            label(String(i / 5), p.x, p.y, 25, 800, isRed ? t.danger : t.bone);
           }
         }
 
-        label('×1000', CENTER, 108, 14, 700, t.muted);
+        label('×1000', CENTER, 104, 18, 700, t.muted);
 
         const spdLim = getSpeedWarnLimit();
         const overSpd = spdLim > 0 && state.speed >= spdLim;
-        if (avail) label(String(Math.round(state.speed)), CENTER, 204, 140, 800, overSpd ? t.danger : t.bone);
-        else { line(184, 208, 222, 208, 8, t.tickDim); line(244, 208, 282, 208, 8, t.tickDim); }
-        label('km/h', CENTER, 274, 16, 700, t.muted);
+        if (avail) label(String(Math.round(state.speed)), CENTER, 198, 142, 800, overSpd ? t.danger : t.bone);
+        else { line(184, 202, 222, 202, 8, t.tickDim); line(244, 202, 282, 202, 8, t.tickDim); }
+        label('km/h', CENTER, 272, 21, 700, t.muted);
 
-        line(112, 300, 354, 300, 1, t.hairline, 'butt');
-        line(CENTER, 314, CENTER, 386, 1, t.hairline, 'butt');
+        line(108, 298, 358, 298, 1, t.hairline, 'butt');
+        line(CENTER, 312, CENTER, 392, 1, t.hairline, 'butt');
 
         const badge = getDriveBadge(t);
-        label(badge.text, 168, 336, 38, 800, badge.col);
-        label(badge.sub, 168, 376, 15.5, 600, t.muted);
+        label(badge.text, 166, 338, 44, 800, badge.col);
+        label(badge.sub, 166, 382, 22, 600, t.muted);
 
         const tempLim = getTempWarnLimit();
         const isHev = getDriveMode() === 'HEV' && !(tempLim > 0 && state.coolant >= tempLim);
         const rightVal = !avail ? '--' : (isHev ? `${Math.round(state.hvSoc)}%` : `${state.coolant}°`);
         const rightCol = (tempLim > 0 && state.coolant >= tempLim) ? t.danger : t.bone;
-        label(rightVal, 298, 336, 38, 800, rightCol);
-        label(isHev ? '电量' : '水温', 298, 376, 15.5, 600, t.muted);
+        label(rightVal, 300, 338, 44, 800, rightCol);
+        label(isHev ? '电量' : '水温', 300, 382, 22, 600, t.muted);
 
         drawGlobalWarn(t, now);
       }
@@ -2356,26 +2458,26 @@
           const col = isRed ? t.danger : isThou ? t.tickMajor : isHalf ? t.tickMid : t.tickDim;
           mark(cy, a, inner, 207, isThou ? 3.2 : isHalf ? 1.6 : 1, col);
           if (isThou) {
-            const p = polar(CENTER, cy, 158, a);
-            label(String(i / 10), p.x, p.y, 25, 800, isRed ? t.danger : t.bone);
+            const p = polar(CENTER, cy, 156, a);
+            label(String(i / 10), p.x, p.y, 28, 800, isRed ? t.danger : t.bone);
           }
         }
 
-        label('×1000', CENTER, 134, 14, 700, t.muted);
+        label('×1000', CENTER, 132, 18, 700, t.muted);
 
         const spdLim = getSpeedWarnLimit();
         const overSpd = spdLim > 0 && state.speed >= spdLim;
-        if (avail) label(String(Math.round(state.speed)), CENTER, 314, 72, 800, overSpd ? t.danger : t.bone);
-        else label('--', CENTER, 314, 62, 800, t.muted);
+        if (avail) label(String(Math.round(state.speed)), CENTER, 312, 80, 800, overSpd ? t.danger : t.bone);
+        else label('--', CENTER, 312, 68, 800, t.muted);
 
         const badge = getDriveBadge(t);
-        line(136, 358, 330, 358, 1, t.hairline, 'butt');
-        label(badge.text, 162, 382, 21, 800, badge.col);
-        label('KM/H', CENTER, 382, 15, 700, t.muted);
+        line(128, 358, 338, 358, 1, t.hairline, 'butt');
+        label(badge.text, 158, 386, 26, 800, badge.col);
+        label('KM/H', CENTER, 386, 19, 700, t.muted);
         const tempLim = getTempWarnLimit();
         const isHev = getDriveMode() === 'HEV' && !(tempLim > 0 && state.coolant >= tempLim);
         const rightStat = isHev ? `${Math.round(state.hvSoc)}%` : `${state.coolant}°`;
-        label(avail ? rightStat : '--', 304, 382, 21, 800, (tempLim > 0 && state.coolant >= tempLim) ? t.danger : t.bone);
+        label(avail ? rightStat : '--', 308, 386, 26, 800, (tempLim > 0 && state.coolant >= tempLim) ? t.danger : t.bone);
 
         if (avail) {
           // Sharp 4:1 tapered motorsport spear needle (9px base -> razor 2.2px tip)
@@ -2427,21 +2529,21 @@
         line(CENTER + 11, 114, CENTER + 32, 114, 1.2, t.hairline, 'round');
         dot(CENTER, 114, 7, isRed ? t.danger : t.signal);
 
-        // 4. Crisp Hero Center RPM Readout (92px Bold Tabular, zero blurry text)
+        // 4. Crisp Hero Center RPM Readout (104px Bold Tabular, 1.75" physical glanceability)
         if (avail) {
           const rpmStr = String(Math.round(rpmVis));
-          label(rpmStr, CENTER, 232, 92, 900, isRed ? t.danger : t.bone);
+          label(rpmStr, CENTER, 230, 104, 900, isRed ? t.danger : t.bone);
         } else {
-          line(CENTER - 40, 232, CENTER - 10, 232, 7, t.bone, 'butt');
-          line(CENTER + 10, 232, CENTER + 40, 232, 7, t.bone, 'butt');
+          line(CENTER - 42, 230, CENTER - 10, 230, 8, t.bone, 'butt');
+          line(CENTER + 10, 230, CENTER + 42, 230, 8, t.bone, 'butt');
         }
-        label('rpm', CENTER, 302, 20, 600, t.muted);
+        label('rpm', CENTER, 306, 25, 700, t.muted);
 
         // 5. High-RPM Warning at 6 o'clock (only at redline)
         if (isRed) {
           const pulse = 0.65 + 0.35 * Math.sin(now * 0.02);
           ctx.save(); ctx.globalAlpha = pulse;
-          label('高转速', CENTER, 374, 17, 800, t.danger);
+          label('高转速', CENTER, 372, 24, 800, t.danger);
           ctx.restore();
         }
 
@@ -2563,61 +2665,61 @@
           }
         } else if (state.dragPhase === 'ARMED') {
           const pulse = 0.45 + 0.55 * Math.sin(now * 0.007);
-          dot(CENTER - 44, 80, 7, `rgba(${t.amberRgb}, ${pulse})`);
-          label('自动待命', CENTER + 8, 80.5, 16, 700, t.muted);
+          dot(CENTER - 56, 80, 8, `rgba(${t.amberRgb}, ${pulse})`);
+          label('自动待命', CENTER + 10, 80.5, 22, 700, t.muted);
         }
 
         const hasBanner = now < state.calloutUntil && state.calloutTitle;
         if (state.dragPhase === 'STAGING') {
           if (state.stageStep === 0) {
-            label('准备发车', CENTER, 126, 18, 700, t.muted);
+            label('准备发车', CENTER, 126, 24, 700, t.muted);
           } else if (state.stageStep < 5) {
-            label(inLaunch ? '绿区蓄力' : '踩油门进绿区', CENTER, 126, 18, 700, inLaunch ? t.go : t.bone);
+            label(inLaunch ? '绿区蓄力' : '踩油门进绿区', CENTER, 126, 23, 700, inLaunch ? t.go : t.bone);
           } else {
             const pulse = 0.65 + 0.35 * Math.sin(now * 0.018);
             ctx.save(); ctx.globalAlpha = pulse;
-            label(inLaunch ? '绿区锁定 · 等熄灯' : '等待熄灯', CENTER, 126, 18, 800, inLaunch ? t.go : t.danger);
+            label(inLaunch ? '绿区锁定 · 等熄灯' : '等待熄灯', CENTER, 126, 22, 800, inLaunch ? t.go : t.danger);
             ctx.restore();
           }
-          label(String(Math.round(state.rpm)), CENTER, 200, 88, 800, inLaunch ? t.go : t.bone);
-          label('起步转速', CENTER, 260, 15.5, 600, t.muted);
+          label(String(Math.round(state.rpm)), CENTER, 198, 94, 800, inLaunch ? t.go : t.bone);
+          label('起步转速', CENTER, 260, 21, 600, t.muted);
         } else {
           if (!hasBanner) {
-            if (inShift) withGlow(t.go, 8, () => label('立即换挡', CENTER, 114, 24, 900, t.go));
-            else if (inOverrev) withGlow(t.danger, 8, () => label('红线超转', CENTER, 114, 24, 900, t.danger));
-            else if (state.dragPhase === 'ARMED') label('踩油门起表', CENTER, 124, 18, 700, t.amber);
+            if (inShift) withGlow(t.go, 8, () => label('立即换挡', CENTER, 114, 28, 900, t.go));
+            else if (inOverrev) withGlow(t.danger, 8, () => label('红线超转', CENTER, 114, 28, 900, t.danger));
+            else if (state.dragPhase === 'ARMED') label('踩油门起表', CENTER, 124, 24, 700, t.amber);
           }
 
           const timeStr = state.dragTime.toFixed(2);
-          ctx.font = '800 88px "Montserrat", "Inter", sans-serif';
+          ctx.font = '800 94px "Montserrat", "Inter", sans-serif';
           const tw = ctx.measureText(timeStr).width;
           const numCx = CENTER - 10;
-          label(timeStr, numCx, 196, 88, 800, state.dragPhase === 'RUNNING' ? t.bone : t.muted);
-          label('s', numCx + tw / 2 + 6, 216, 24, 700, t.muted, 'left');
+          label(timeStr, numCx, 194, 94, 800, state.dragPhase === 'RUNNING' ? t.bone : t.muted);
+          label('s', numCx + tw / 2 + 6, 216, 28, 700, t.muted, 'left');
 
           if (state.ghostDelta !== null && state.dragPhase === 'RUNNING') {
             const ahead = state.ghostDelta <= 0;
-            label(`最佳 ${ahead ? '' : '+'}${state.ghostDelta.toFixed(2)}s`, CENTER, 260, 16.5, 700, ahead ? t.go : t.danger);
+            label(`最佳 ${ahead ? '' : '+'}${state.ghostDelta.toFixed(2)}s`, CENTER, 260, 22, 700, ahead ? t.go : t.danger);
           } else {
             const sub = state.split60 ? `0-60 ${state.split60.toFixed(2)}s` : `最佳 ${state.pb100.toFixed(2)}s`;
-            label(sub, CENTER, 260, 16, 600, t.muted);
+            label(sub, CENTER, 260, 21, 600, t.muted);
           }
         }
 
-        line(106, 288, 360, 288, 1, t.hairline, 'butt');
-        line(184, 304, 184, 372, 1, t.hairline, 'butt');
-        line(282, 304, 282, 372, 1, t.hairline, 'butt');
+        line(102, 288, 364, 288, 1, t.hairline, 'butt');
+        line(182, 304, 182, 376, 1, t.hairline, 'butt');
+        line(284, 304, 284, 376, 1, t.hairline, 'butt');
 
         const badge = getDriveBadge(t);
-        label(badge.text, 142, 326, 26, 800, inShift ? t.go : inOverrev ? t.danger : badge.col);
-        label(badge.sub, 142, 362, 15, 600, t.muted);
+        label(badge.text, 140, 326, 30, 800, inShift ? t.go : inOverrev ? t.danger : badge.col);
+        label(badge.sub, 140, 364, 20, 600, t.muted);
 
-        label(String(Math.round(state.speed)), CENTER, 326, 38, 800, t.bone);
-        label('km/h', CENTER, 362, 14.5, 600, t.muted);
+        label(String(Math.round(state.speed)), CENTER, 326, 42, 800, t.bone);
+        label('km/h', CENTER, 364, 19, 600, t.muted);
 
         const rVal = state.split100 ? `${state.split100.toFixed(2)}s` : `${Math.round(state.dragDist)}`;
-        label(rVal, 324, 326, 26, 800, state.split100 ? t.go : t.bone);
-        label(state.split100 ? '0-100' : '距离', 324, 362, 15, 600, t.muted);
+        label(rVal, 326, 326, 30, 800, state.split100 ? t.go : t.bone);
+        label(state.split100 ? '0-100' : '距离', 326, 364, 20, 600, t.muted);
 
         // 0 → 120 km/h crisp progress bar (3px sharp glowing bar)
         line(146, 392, 320, 392, 3, t.rim, 'round');
@@ -2644,78 +2746,78 @@
         line(CENTER, 73, CENTER, 82, 2.2, t.danger);
         dot(CENTER, 87, 2.6, t.danger);
 
-        label('安全提示', CENTER, 116, 17, 700, t.danger);
-        line(112, 138, 354, 138, 1, t.hairline, 'butt');
+        label('安全提示', CENTER, 114, 24, 700, t.danger);
+        line(104, 138, 362, 138, 1, t.hairline, 'butt');
 
-        label('请在封闭路段或赛道使用', CENTER, 174, 20, 700, t.bone);
-        label('确认路况干燥 · 无行人车辆', CENTER, 210, 16, 500, t.muted);
-        label('严禁公共道路超速驾驶', CENTER, 242, 16.5, 600, t.danger);
+        label('请在封闭路段或赛道使用', CENTER, 174, 24, 700, t.bone);
+        label('确认路况干燥 · 无行人车辆', CENTER, 212, 21, 500, t.muted);
+        label('严禁公共道路超速驾驶', CENTER, 248, 21, 700, t.danger);
 
-        line(112, 274, 354, 274, 1, t.hairline, 'butt');
+        line(104, 276, 362, 276, 1, t.hairline, 'butt');
 
-        const btnY = 348, btnR = 38;
+        const btnY = 348, btnR = 46;
         drawBraunButton(t, CENTER, btnY, btnR, false, t.bone);
-        label('OK', CENTER, btnY + 1, 20, 800, t.bone);
+        label('OK', CENTER, btnY + 1, 26, 800, t.bone);
       }
 
       // STEP B: Unified Unboxed Hairline Mode Selector
       function drawDragSelect(t) {
-        dot(CENTER, 42, 6, t.signal);
-        label('直线加速', CENTER, 68, 17, 700, t.muted);
-        line(112, 92, 354, 92, 1, t.hairline, 'butt');
+        dot(CENTER, 38, 7, t.signal);
+        label('直线加速', CENTER, 66, 23, 700, t.muted);
+        line(104, 92, 362, 92, 1, t.hairline, 'butt');
 
         const opts = [
           { mode: 'TREE', num: '01', title: 'F1 五灯发车', sub: '五灯逐亮 · 熄灯起跑', y: 138 },
-          { mode: 'AUTO', num: '02', title: '油门自动起表', sub: '静止待命 · 踩油门即计', y: 226 },
+          { mode: 'AUTO', num: '02', title: '油门自动起表', sub: '静止待命 · 踩油门即计', y: 228 },
         ];
 
         opts.forEach(o => {
           const active = state.launchMode === o.mode;
-          circle(98, o.y, 9, 1.5, active ? t.signal : t.tickDim);
-          if (active) dot(98, o.y, 10, t.signal);
+          circle(88, o.y, 11, 1.8, active ? t.signal : t.tickDim);
+          if (active) dot(88, o.y, 12, t.signal);
 
-          label(o.title, 122, o.y - 11, 20, 700, active ? t.bone : t.muted, 'left');
-          label(o.sub, 122, o.y + 16, 15, 500, active ? t.muted : t.tickDim, 'left');
-          label(o.num, 366, o.y, 17, 800, active ? t.signal : t.tickDim, 'right');
+          label(o.title, 114, o.y - 12, 25, 700, active ? t.bone : t.muted, 'left');
+          label(o.sub, 114, o.y + 18, 19, 500, active ? t.muted : t.tickDim, 'left');
+          label(o.num, 376, o.y, 21, 800, active ? t.signal : t.tickDim, 'right');
         });
 
-        line(94, 182, 372, 182, 1, t.hairline, 'butt');
-        line(112, 272, 354, 272, 1, t.hairline, 'butt');
+        line(86, 184, 380, 184, 1, t.hairline, 'butt');
+        line(104, 274, 362, 274, 1, t.hairline, 'butt');
 
-        const btnY = 348, btnR = 40;
+        const btnY = 350, btnR = 48;
         drawBraunButton(t, CENTER, btnY, btnR, false, t.signal);
-        dot(CENTER, btnY - 13, 6.5, t.signal);
-        label('开始', CENTER, btnY + 9, 19, 800, t.bone);
+        dot(CENTER, btnY - 15, 8, t.signal);
+        label('开始', CENTER, btnY + 12, 24, 800, t.bone);
       }
 
       function drawDragFinished(t) {
-        label('加速成绩', CENTER, 68, 17, 700, t.go);
+        label('加速成绩', CENTER, 62, 23, 700, t.go);
         const valStr = state.split100 ? state.split100.toFixed(2) : '--';
-        ctx.font = '800 76px "Montserrat", "Inter", sans-serif';
+        ctx.font = '800 84px "Montserrat", "Inter", sans-serif';
         const vw = ctx.measureText(valStr).width;
         const cxNum = CENTER - 8;
-        label(valStr, cxNum, 138, 76, 800, t.bone);
-        if (state.split100) label('s', cxNum + vw / 2 + 5, 154, 22, 700, t.muted, 'left');
-        label(`0-100 · 最佳 ${state.pb100.toFixed(2)}s`, CENTER, 192, 16, 600, t.muted);
+        label(valStr, cxNum, 134, 84, 800, t.bone);
+        if (state.split100) label('s', cxNum + vw / 2 + 5, 152, 26, 700, t.muted, 'left');
+        label(`0-100 · 最佳 ${state.pb100.toFixed(2)}s`, CENTER, 192, 20, 600, t.muted);
 
-        line(96, 216, 370, 216, 1, t.hairline, 'butt');
-        line(96, 288, 370, 288, 1, t.hairline, 'butt');
-        line(96, 360, 370, 360, 1, t.hairline, 'butt');
+        line(92, 216, 374, 216, 1, t.hairline, 'butt');
+        line(92, 288, 374, 288, 1, t.hairline, 'butt');
+        line(92, 360, 374, 360, 1, t.hairline, 'butt');
         line(CENTER, 216, CENTER, 360, 1, t.hairline, 'butt');
 
         const cells = [
-          { x: 164, y: 252, k: '0-60', v: state.split60 ? state.split60.toFixed(2) + 's' : '--' },
-          { x: 302, y: 252, k: '0-120', v: state.split120 ? state.split120.toFixed(2) + 's' : '--' },
-          { x: 164, y: 324, k: '峰值 G', v: `${state.dragPeakG.toFixed(2)} G` },
-          { x: 302, y: 324, k: state.totalShifts ? '完美换挡' : '模式', v: state.totalShifts ? `${state.perfectShifts}/${state.totalShifts}` : ({ AT: '自动', MT: '手动', HEV: '混动' }[getDriveMode()]) },
+          { x: 162, y: 252, k: '0-60', v: state.split60 ? state.split60.toFixed(2) + 's' : '--' },
+          { x: 304, y: 252, k: '0-120', v: state.split120 ? state.split120.toFixed(2) + 's' : '--' },
+          { x: 162, y: 324, k: '峰值 G', v: `${state.dragPeakG.toFixed(2)} G` },
+          { x: 304, y: 324, k: state.totalShifts ? '完美换挡' : '模式', v: state.totalShifts ? `${state.perfectShifts}/${state.totalShifts}` : ({ AT: '自动', MT: '手动', HEV: '混动' }[getDriveMode()]) },
         ];
         cells.forEach(c => {
-          label(c.v, c.x, c.y - 10, 25, 800, t.bone);
-          label(c.k, c.x, c.y + 18, 15, 600, t.muted);
+          label(c.v, c.x, c.y - 11, 29, 800, t.bone);
+          label(c.k, c.x, c.y + 19, 20, 600, t.muted);
         });
 
         const valid = Math.abs(state.slopePct) <= 1.0;
-        label(`坡度 ${state.slopePct > 0 ? '+' : ''}${state.slopePct}% · 点此重测`, CENTER, 394, 15, 600, valid ? t.muted : t.danger);
+        label(`坡度 ${state.slopePct > 0 ? '+' : ''}${state.slopePct}% · 点此重测`, CENTER, 396, 20, 600, valid ? t.muted : t.danger);
       }
 
       // ============================================================
@@ -2755,26 +2857,26 @@
 
         if (holdFrac > 0) arc(CENTER, 224, -90, -90 + holdFrac * 360, 4, t.signal);
 
-        if (holdFrac > 0) drawTrackedText('RESET', CENTER, 114, 12.5, 700, t.signal, 4);
-        else if (now < state.swResetNoticeUntil) drawTrackedText('ZEROED', CENTER, 114, 12.5, 700, t.go, 4);
+        if (holdFrac > 0) drawTrackedText('RESET', CENTER, 114, 18, 700, t.signal, 3);
+        else if (now < state.swResetNoticeUntil) drawTrackedText('ZEROED', CENTER, 114, 18, 700, t.go, 3);
         else {
           const ledCol = state.swRunning ? `rgba(${t.signalRgb}, ${0.45 + 0.55 * Math.sin(now * 0.008)})` : (ms > 0 ? t.amber : t.tickDim);
-          dot(CENTER, 92, 5.5, ledCol);
-          drawTrackedText('CHRONO', CENTER, 116, 11.5, 700, t.tickMid, 4.5);
+          dot(CENTER, 88, 7, ledCol);
+          drawTrackedText('CHRONO', CENTER, 116, 17, 700, t.tickMid, 3.5);
         }
 
-        label(String(mm).padStart(2, '0'), CENTER - 16, 206, 108, 800, t.bone, 'right');
-        label(':', CENTER, 198, 86, 700, state.swRunning ? t.signal : t.tickDim, 'center');
-        label(String(ss).padStart(2, '0'), CENTER + 16, 206, 108, 800, t.bone, 'left');
-        label(`.${String(cs).padStart(2, '0')}`, CENTER, 280, 38, 700, state.swRunning ? t.signal : t.muted);
+        label(String(mm).padStart(2, '0'), CENTER - 16, 202, 108, 800, t.bone, 'right');
+        label(':', CENTER, 194, 86, 700, state.swRunning ? t.signal : t.tickDim, 'center');
+        label(String(ss).padStart(2, '0'), CENTER + 16, 202, 108, 800, t.bone, 'left');
+        label(`.${String(cs).padStart(2, '0')}`, CENTER, 276, 42, 700, state.swRunning ? t.signal : t.muted);
 
-        const btnY = 362, btnR = 26;
+        const btnY = 356, btnR = 36;
         drawBraunButton(t, CENTER, btnY, btnR, state.swRunning, state.swRunning ? t.signal : t.tickDim);
         if (state.swRunning) {
           ctx.fillStyle = t.bone;
-          ctx.beginPath(); ctx.roundRect(CENTER - 6, btnY - 6, 12, 12, 2.5); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(CENTER - 9, btnY - 9, 18, 18, 3.5); ctx.fill();
         } else {
-          dot(CENTER, btnY, 12, t.signal);
+          dot(CENTER, btnY, 16, t.signal);
         }
 
         drawGlobalWarn(t, now);
@@ -2784,16 +2886,16 @@
       // 05. G-METER
       // ============================================================
       function drawDialGForce(t, now) {
-        const gy = 196, maxR = 114;
-        label('G 值', CENTER, 52, 17, 700, t.muted);
+        const gy = 196, maxR = 110;
+        label('G 值', CENTER, 52, 23, 700, t.muted);
         circle(CENTER, gy, maxR / 3, 1, t.rim);
         circle(CENTER, gy, (maxR * 2) / 3, 1, t.hairline);
         circle(CENTER, gy, maxR, 1.5, t.tickDim);
         line(CENTER - maxR, gy, CENTER + maxR, gy, 1, t.rim, 'butt');
         line(CENTER, gy - maxR, CENTER, gy + maxR, 1, t.rim, 'butt');
-        label('0.5', CENTER + maxR / 3 + 4, gy - 11, 13.5, 700, t.muted, 'left');
-        label('1.0', CENTER + (maxR * 2) / 3 + 4, gy - 11, 13.5, 700, t.muted, 'left');
-        label('1.5G', CENTER + maxR - 2, gy + 15, 13.5, 700, t.muted, 'right');
+        label('0.5', CENTER + maxR / 3 + 4, gy - 12, 17, 700, t.muted, 'left');
+        label('1.0', CENTER + (maxR * 2) / 3 + 4, gy - 12, 17, 700, t.muted, 'left');
+        label('1.5G', CENTER + maxR - 2, gy + 17, 17, 700, t.muted, 'right');
 
         const n = state.gTrail.length;
         for (let i = 0; i < n; i++) {
@@ -2813,16 +2915,16 @@
         });
         dot(bx, by, 5.5, t.bone);
 
-        line(100, 330, 366, 330, 1, t.hairline, 'butt');
-        line(188, 344, 188, 396, 1, t.hairline, 'butt');
-        line(278, 344, 278, 396, 1, t.hairline, 'butt');
+        line(96, 324, 370, 324, 1, t.hairline, 'butt');
+        line(184, 338, 184, 400, 1, t.hairline, 'butt');
+        line(282, 338, 282, 400, 1, t.hairline, 'butt');
 
-        label(`${state.latG >= 0 ? '+' : ''}${state.latG.toFixed(2)}`, 142, 356, 25, 800, t.bone);
-        label('横向', 142, 388, 15, 600, t.muted);
-        label(`${state.peakG.toFixed(2)}`, CENTER, 356, 27, 800, t.signal);
-        label('峰值 G', CENTER, 388, 15, 600, t.muted);
-        label(`${state.longG >= 0 ? '+' : ''}${state.longG.toFixed(2)}`, 324, 356, 25, 800, t.bone);
-        label('纵向', 324, 388, 15, 600, t.muted);
+        label(`${state.latG >= 0 ? '+' : ''}${state.latG.toFixed(2)}`, 138, 354, 29, 800, t.bone);
+        label('横向', 138, 390, 20, 600, t.muted);
+        label(`${state.peakG.toFixed(2)}`, CENTER, 354, 32, 800, t.signal);
+        label('峰值 G', CENTER, 390, 20, 600, t.muted);
+        label(`${state.longG >= 0 ? '+' : ''}${state.longG.toFixed(2)}`, 328, 354, 29, 800, t.bone);
+        label('纵向', 328, 390, 20, 600, t.muted);
 
         drawGlobalWarn(t, now);
       }
@@ -2834,9 +2936,9 @@
         const rows = getObdRows(t);
         const maxScroll = Math.max(0, rows.length * OBD_ROW_H - LIST_VIEW_H);
 
-        dot(CENTER - 52, 56, 7, state.bleConnected ? t.go : t.danger);
-        label('OBD 诊断', CENTER + 8, 56.5, 17, 700, t.muted);
-        line(112, 82, 354, 82, 1, t.hairline, 'butt');
+        dot(CENTER - 64, 54, 8, state.bleConnected ? t.go : t.danger);
+        label('OBD 诊断', CENTER + 10, 54.5, 23, 700, t.muted);
+        line(106, 84, 360, 84, 1, t.hairline, 'butt');
 
         ctx.save();
         ctx.beginPath();
@@ -2849,18 +2951,18 @@
 
           const midY = y + OBD_ROW_H / 2;
           const dist = Math.abs(midY - CENTER);
-          const halfW = Math.min(160, Math.round(Math.sqrt(Math.max(4000, 198 * 198 - dist * dist))));
+          const halfW = Math.min(166, Math.round(Math.sqrt(Math.max(4000, 202 * 202 - dist * dist))));
           const xL = CENTER - halfW + 4;
           const xR = CENTER + halfW - 10;
 
           if (r.dotCol) {
-            dot(xL + 5, midY, 7, r.dotCol);
-            label(r.label, xL + 18, midY, 18, 700, r.id === 'dtc' && state.dtcs.length ? t.danger : t.bone, 'left');
+            dot(xL + 6, midY, 8, r.dotCol);
+            label(r.label, xL + 20, midY, 22, 700, r.id === 'dtc' && state.dtcs.length ? t.danger : t.bone, 'left');
           } else {
-            label(r.label, xL, midY, 18, 600, t.subText, 'left');
+            label(r.label, xL, midY, 22, 600, t.subText, 'left');
           }
 
-          label(r.val, xR, midY, 20, 800, r.col, 'right');
+          label(r.val, xR, midY, 25, 800, r.col, 'right');
 
           if (i < rows.length - 1) {
             line(xL, y + OBD_ROW_H, xR, y + OBD_ROW_H, 1, t.rim, 'butt');
@@ -3132,14 +3234,14 @@
           if (Math.hypot(p.x - CENTER, p.y - CENTER) > 190 || p.y > foldY - 20 || p.y < 72) return;
           const col = drawLandmarkGlyph(t, p.x, p.y, wp.name, wp.user);
           ctx.save();
-          ctx.font = `600 16px ${HIKE_FONT}`;
+          ctx.font = `600 21px ${HIKE_FONT}`;
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
-          ctx.lineWidth = 5;
+          ctx.lineWidth = 6;
           ctx.strokeStyle = t.bg;
-          ctx.strokeText(wp.name, p.x + 17, p.y + 0.5);
+          ctx.strokeText(wp.name, p.x + 18, p.y + 0.5);
           ctx.fillStyle = col;
-          ctx.fillText(wp.name, p.x + 17, p.y + 0.5);
+          ctx.fillText(wp.name, p.x + 18, p.y + 0.5);
           ctx.restore();
         });
 
@@ -3176,28 +3278,28 @@
         const nAng = -state.hikeHeading - Math.PI / 2;
         const nx = CENTER + Math.cos(nAng) * 202;
         const ny = CENTER + Math.sin(nAng) * 202;
-        if (ny < foldY - 24) {
-          dot(nx, ny, 28, t.surface);
-          circle(nx, ny, 14, 1.5, t.signal);
-          label('北', nx, ny + 0.5, 15, 700, t.signal, 'center', HIKE_FONT);
+        if (ny < foldY - 26) {
+          dot(nx, ny, 34, t.surface);
+          circle(nx, ny, 17, 1.6, t.signal);
+          label('北', nx, ny + 0.5, 19, 700, t.signal, 'center', HIKE_FONT);
         }
 
         // Top cartographic paper scale bar (OR gentle coral off-trail ribbon when off-course)
         if (offTrail) {
           const pulse = 0.65 + 0.35 * Math.sin(now * 0.01);
           ctx.fillStyle = t.danger;
-          ctx.fillRect(0, 0, 466, 72);
+          ctx.fillRect(0, 0, 466, 78);
           ctx.save(); ctx.globalAlpha = pulse;
-          dot(CENTER - 84, 48, 8, t.btnText);
+          dot(CENTER - 104, 50, 9, t.btnText);
           ctx.restore();
-          label(`偏离 ${Math.round(state.hikeOffDist)}m · 回主路`, CENTER + 8, 48.5, 16.5, 600, t.btnText, 'center', HIKE_FONT);
+          label(`偏离 ${Math.round(state.hikeOffDist)}m · 回主路`, CENTER + 10, 50.5, 22, 700, t.btnText, 'center', HIKE_FONT);
         } else {
           // Authentic paper-map graphic scale bar: ├━━ 300m ━━┤
-          const sy = 46, sw = 74;
-          line(CENTER - sw / 2, sy + 10, CENTER + sw / 2, sy + 10, 1.6, t.tickMid, 'butt');
-          line(CENTER - sw / 2, sy + 4, CENTER - sw / 2, sy + 10, 1.6, t.tickMid, 'butt');
-          line(CENTER + sw / 2, sy + 4, CENTER + sw / 2, sy + 10, 1.6, t.tickMid, 'butt');
-          label(`${scaleM} m`, CENTER, sy - 4, 15.5, 600, t.muted, 'center', HIKE_FONT);
+          const sy = 50, sw = 82;
+          line(CENTER - sw / 2, sy + 12, CENTER + sw / 2, sy + 12, 1.8, t.tickMid, 'butt');
+          line(CENTER - sw / 2, sy + 5, CENTER - sw / 2, sy + 12, 1.8, t.tickMid, 'butt');
+          line(CENTER + sw / 2, sy + 5, CENTER + sw / 2, sy + 12, 1.8, t.tickMid, 'butt');
+          label(`${scaleM} m`, CENTER, sy - 5, 20, 600, t.muted, 'center', HIKE_FONT);
         }
 
         ctx.restore();
@@ -3220,23 +3322,23 @@
         const distUnit = isKm ? 'km' : 'm';
 
         if (now < state.hikeToastUntil && state.hikeToastText) {
-          dot(CENTER - 72, 366, 8, state.hikeToastCol || t.go);
-          label(state.hikeToastText, CENTER + 6, 367, 18.5, 600, state.hikeToastCol || t.go, 'center', HIKE_FONT);
-          label(`海拔 ${Math.round(sample.alt)} 米`, CENTER, 402, 16, 500, t.muted, 'center', HIKE_FONT);
+          dot(CENTER - 88, 364, 9, state.hikeToastCol || t.go);
+          label(state.hikeToastText, CENTER + 8, 365, 23, 600, state.hikeToastCol || t.go, 'center', HIKE_FONT);
+          label(`海拔 ${Math.round(sample.alt)} 米`, CENTER, 404, 21, 500, t.muted, 'center', HIKE_FONT);
         } else {
           const leadText = state.hikeTrackBack
             ? '沿来路返回停车点'
             : (nextLm.name === '山顶' ? '前方山顶' : `下一站 · ${nextLm.name}`);
-          label(leadText, CENTER, 356, 16, 500, state.hikeTrackBack ? t.signal : t.muted, 'center', HIKE_FONT);
+          label(leadText, CENTER, 356, 21, 600, state.hikeTrackBack ? t.signal : t.muted, 'center', HIKE_FONT);
 
-          ctx.font = `700 34px ${HIKE_FONT}`;
+          ctx.font = `700 42px ${HIKE_FONT}`;
           const vw = ctx.measureText(distVal).width;
-          ctx.font = `500 17px ${HIKE_FONT}`;
-          const rest = `${distUnit}  ·  ${Math.round(sample.alt)}m`;
+          ctx.font = `600 22px ${HIKE_FONT}`;
+          const rest = `${distUnit} · ${Math.round(sample.alt)}m`;
           const rw = ctx.measureText(rest).width;
-          const sx = CENTER - (vw + 3 + rw) / 2;
-          label(distVal, sx, 396, 34, 700, state.hikeTrackBack ? t.signal : t.bone, 'left', HIKE_FONT);
-          label(rest, sx + vw + 3, 400, 17, 500, t.muted, 'left', HIKE_FONT);
+          const sx = CENTER - (vw + 4 + rw) / 2;
+          label(distVal, sx, 398, 42, 700, state.hikeTrackBack ? t.signal : t.bone, 'left', HIKE_FONT);
+          label(rest, sx + vw + 4, 403, 22, 600, t.muted, 'left', HIKE_FONT);
         }
       }
 
@@ -3280,18 +3382,18 @@
         const skyMsg = remMin > 0
           ? `日落时间 18:20`
           : '天色已暗 · 记得开灯';
-        label(skyMsg, CENTER, 86, 16.5, 600, sunsetUrgent ? t.danger : t.go, 'center', HIKE_FONT);
+        label(skyMsg, CENTER, 82, 22, 600, sunsetUrgent ? t.danger : t.go, 'center', HIKE_FONT);
 
         // 2. Editorial Open-Sky Altitude Headline (1.75" bold glanceable scale)
         const altStr = String(Math.round(sample.alt));
-        ctx.font = `700 84px ${HIKE_FONT}`;
+        ctx.font = `700 94px ${HIKE_FONT}`;
         const aw = ctx.measureText(altStr).width;
-        const numX = CENTER - 12;
-        label(altStr, numX, 148, 84, 700, t.bone, 'center', HIKE_FONT);
-        label('米', numX + aw / 2 + 6, 166, 22, 600, t.muted, 'left', HIKE_FONT);
+        const numX = CENTER - 14;
+        label(altStr, numX, 148, 94, 700, t.bone, 'center', HIKE_FONT);
+        label('米', numX + aw / 2 + 6, 168, 26, 600, t.muted, 'left', HIKE_FONT);
 
         const remAlt = Math.max(0, Math.round(maxAlt - sample.alt));
-        label(remAlt > 20 ? `距山顶还剩 ${remAlt} 米` : '已登顶 · 歇一歇', CENTER, 198, 16, 500, t.muted, 'center', HIKE_FONT);
+        label(remAlt > 20 ? `距山顶还剩 ${remAlt} 米` : '已登顶 · 歇一歇', CENTER, 202, 21, 500, t.muted, 'center', HIKE_FONT);
 
         // 3. Full-Bleed Edge-to-Edge Layered Japanese Paper-Cut Mountains
         const baseY = 320;
@@ -3385,13 +3487,13 @@
         line(68, baseY, 398, baseY, 1, t.hairline, 'round');
 
         const cols = [
-          { x: 122, val: `+${Math.round(sample.gainM)}m`, lbl: '爬升', col: t.go },
+          { x: 118, val: `+${Math.round(sample.gainM)}m`, lbl: '爬升', col: t.go },
           { x: CENTER, val: `${(sample.walkedM / 1000).toFixed(1)}km`, lbl: '里程', col: t.bone },
-          { x: 344, val: String(Math.round(state.hikeSteps)), lbl: '步数', col: t.bone },
+          { x: 348, val: String(Math.round(state.hikeSteps)), lbl: '步数', col: t.bone },
         ];
         cols.forEach(c => {
-          label(c.val, c.x, 360, 24, 700, c.col, 'center', HIKE_FONT);
-          label(c.lbl, c.x, 394, 15, 500, t.muted, 'center', HIKE_FONT);
+          label(c.val, c.x, 358, 28, 700, c.col, 'center', HIKE_FONT);
+          label(c.lbl, c.x, 396, 20, 600, t.muted, 'center', HIKE_FONT);
         });
       }
 
@@ -3409,17 +3511,17 @@
           ctx.fillRect(0, 0, 466, 466);
 
           const pulse = 0.55 + 0.45 * Math.sin(now * 0.01);
-          dot(CENTER - 84, 68, 9, `rgba(251, 248, 242, ${pulse})`);
-          label('留在原地 · 正在呼救', CENTER + 8, 69, 18, 600, t.btnText, 'center', HIKE_FONT);
+          dot(CENTER - 106, 66, 10, `rgba(251, 248, 242, ${pulse})`);
+          label('留在原地 · 正在呼救', CENTER + 10, 67, 23, 700, t.btnText, 'center', HIKE_FONT);
 
           // Live synchronized International Morse SOS Light Strip: · · ·  — — —  · · ·
           const activeGlyph = SOS_PATTERN[state.sosStepIdx] && SOS_PATTERN[state.sosStepIdx].on
             ? Math.floor(state.sosStepIdx / 2)
             : -1;
           const morseLayout = [
-            { w: 13 }, { w: 13 }, { w: 13 },
-            { w: 32, gapBefore: 16 }, { w: 32 }, { w: 32 },
-            { w: 13, gapBefore: 16 }, { w: 13 }, { w: 13 },
+            { w: 14 }, { w: 14 }, { w: 14 },
+            { w: 34, gapBefore: 16 }, { w: 34 }, { w: 34 },
+            { w: 14, gapBefore: 16 }, { w: 14 }, { w: 14 },
           ];
           const baseGap = 9;
           const totalW = morseLayout.reduce((acc, g, idx) => acc + g.w + (idx > 0 ? (g.gapBefore || baseGap) : 0), 0);
@@ -3427,49 +3529,48 @@
           morseLayout.forEach((g, idx) => {
             if (idx > 0) mx += (g.gapBefore || baseGap);
             const lit = idx === activeGlyph;
-            frameBox(mx, 128, g.w, 13, 6.5, lit ? t.btnText : 'rgba(251, 248, 242, 0.24)', null, 0);
+            frameBox(mx, 118, g.w, 14, 7, lit ? t.btnText : 'rgba(251, 248, 242, 0.24)', null, 0);
             mx += g.w;
           });
-          label('S  ·  O  ·  S', CENTER, 162, 15, 600, 'rgba(251, 248, 242, 0.82)', 'center', HIKE_FONT);
+          label('S  ·  O  ·  S', CENTER, 152, 19, 700, 'rgba(251, 248, 242, 0.86)', 'center', HIKE_FONT);
 
           // High-clarity cream coordinates for rescuers (1.75" legible)
-          label(`${lat}° N`, CENTER, 206, 28, 700, t.btnText, 'center', HIKE_FONT);
-          label(`${lon}° E`, CENTER, 242, 28, 700, t.btnText, 'center', HIKE_FONT);
-          label(`海拔 ${Math.round(sample.alt)} 米`, CENTER, 276, 16, 500, 'rgba(251, 248, 242, 0.88)', 'center', HIKE_FONT);
+          label(`${lat}° N`, CENTER, 196, 34, 700, t.btnText, 'center', HIKE_FONT);
+          label(`${lon}° E`, CENTER, 236, 34, 700, t.btnText, 'center', HIKE_FONT);
+          label(`海拔 ${Math.round(sample.alt)} 米`, CENTER, 272, 22, 600, 'rgba(251, 248, 242, 0.90)', 'center', HIKE_FONT);
 
-          // Tactile cream ceramic STOP button
+          // Tactile cream ceramic STOP button (106px diameter = 10mm thumb target)
           ctx.save();
           ctx.shadowColor = 'rgba(0, 0, 0, 0.22)';
           ctx.shadowBlur = 14;
           ctx.shadowOffsetY = 5;
-          dot(CENTER, 344, 88, t.btnText);
+          dot(CENTER, 352, 106, t.btnText);
           ctx.restore();
-          label('停止', CENTER, 345, 20, 700, t.danger, 'center', HIKE_FONT);
+          label('停止', CENTER, 353, 26, 700, t.danger, 'center', HIKE_FONT);
           return;
         }
 
         // CALM STATE: Serene Printed MUJI Cotton-Paper Location Card (1.75" legible scale)
-        dot(CENTER - 68, 66, 8.5, t.go);
-        label(`定位正常 · ${state.gpsSats}星`, CENTER + 8, 67, 16, 500, t.muted, 'center', HIKE_FONT);
-        line(CENTER - 52, 92, CENTER + 52, 92, 1, t.hairline, 'round');
+        dot(CENTER - 86, 62, 9, t.go);
+        label(`定位正常 · ${state.gpsSats}星`, CENTER + 10, 63, 22, 600, t.muted, 'center', HIKE_FONT);
+        line(CENTER - 60, 90, CENTER + 60, 90, 1, t.hairline, 'round');
 
-        label('当前位置', CENTER, 114, 15.5, 500, t.muted, 'center', HIKE_FONT);
-        label(`${lat}° N`, CENTER, 154, 36, 700, t.bone, 'center', HIKE_FONT);
-        label(`${lon}° E`, CENTER, 200, 36, 700, t.bone, 'center', HIKE_FONT);
-        label(`海拔 ${Math.round(sample.alt)} 米`, CENTER, 244, 16.5, 500, t.go, 'center', HIKE_FONT);
+        label(`${lat}° N`, CENTER, 138, 40, 700, t.bone, 'center', HIKE_FONT);
+        label(`${lon}° E`, CENTER, 188, 40, 700, t.bone, 'center', HIKE_FONT);
+        label(`海拔 ${Math.round(sample.alt)} 米`, CENTER, 234, 22, 600, t.go, 'center', HIKE_FONT);
 
-        // Soft ceramic-clay tactile round SOS button
+        // Soft ceramic-clay tactile round SOS button (106px diameter = 10mm)
         ctx.save();
         ctx.shadowColor = t.isLight ? 'rgba(200, 91, 50, 0.28)' : 'rgba(0, 0, 0, 0.45)';
         ctx.shadowBlur = 16;
         ctx.shadowOffsetY = 6;
-        dot(CENTER, 338, 88, t.signal);
+        dot(CENTER, 326, 106, t.signal);
         ctx.restore();
-        circle(CENTER, 338, 50, 1.3, `rgba(${t.signalRgb}, 0.28)`);
-        label('SOS', CENTER, 330, 24, 700, t.btnText, 'center', HIKE_FONT);
-        label('呼救', CENTER, 356, 14, 500, 'rgba(251, 248, 242, 0.90)', 'center', HIKE_FONT);
+        circle(CENTER, 326, 60, 1.5, `rgba(${t.signalRgb}, 0.28)`);
+        label('SOS', CENTER, 315, 28, 700, t.btnText, 'center', HIKE_FONT);
+        label('呼救', CENTER, 348, 19, 600, 'rgba(251, 248, 242, 0.92)', 'center', HIKE_FONT);
 
-        label('长按 BOOT 10秒', CENTER, 410, 15, 500, t.muted, 'center', HIKE_FONT);
+        label('长按 BOOT 10秒', CENTER, 412, 20, 600, t.muted, 'center', HIKE_FONT);
       }
 
       // ============================================================
@@ -3547,7 +3648,7 @@
         }
 
         // Top Back Header (1.75" legible Dieter Rams × Leica hierarchy)
-        label('‹  蓝牙 OBD', CENTER - 4, 46, 17.5, 700, t.bone);
+        label('‹  蓝牙 OBD', CENTER - 4, 46, 24, 700, t.bone);
 
         // Live BLE / ELM327 Handshake Status Strip
         let statusText = '点选设备免密配对';
@@ -3570,18 +3671,18 @@
           statusDot = t.go;
         }
 
-        ctx.font = '600 15px "Montserrat", "Inter", "Noto Sans SC", sans-serif';
+        ctx.font = '600 20px "Montserrat", "Inter", "Noto Sans SC", sans-serif';
         const sw = ctx.measureText(statusText).width;
-        dot(CENTER - sw / 2 - 10, 80, 6.5, statusDot);
-        label(statusText, CENTER + 4, 80.5, 15, 600, statusCol);
-        line(92, 104, 374, 104, 1, t.hairline, 'butt');
+        dot(CENTER - sw / 2 - 12, 82, 8, statusDot);
+        label(statusText, CENTER + 6, 82.5, 20, 600, statusCol);
+        line(92, 106, 374, 106, 1, t.hairline, 'butt');
 
-        // Discovered BLE OBD Device Rows (3 spacious 68px rows — effortless 1.75" tap targets)
-        const listTop = 112, rowH = 68;
+        // Discovered BLE OBD Device Rows (3 spacious 74px rows — effortless 1.75" tap targets)
+        const listTop = 108, rowH = 74;
         const visible = BLE_DEVICES.slice(0, state.bleFoundCount);
 
         if (visible.length === 0) {
-          label('正在搜索附近 OBD...', CENTER, 214, 16.5, 600, t.muted);
+          label('正在搜索附近 OBD...', CENTER, 216, 22, 600, t.muted);
         } else {
           visible.forEach((dev, i) => {
             const y = listTop + i * rowH;
@@ -3590,22 +3691,22 @@
             const isBusy = state.bleConnectingId === dev.id;
 
             const dist = Math.abs(midY - CENTER);
-            const halfW = Math.min(162, Math.round(Math.sqrt(Math.max(4000, 198 * 198 - dist * dist))));
+            const halfW = Math.min(168, Math.round(Math.sqrt(Math.max(4000, 202 * 202 - dist * dist))));
             const xL = CENTER - halfW + 6;
             const xR = CENTER + halfW - 10;
 
             if (isConn) {
-              dot(xL + 6, midY, 8.5, t.go);
+              dot(xL + 7, midY, 10, t.go);
             } else if (isBusy) {
-              dot(xL + 6, midY, 8.5, `rgba(${t.amberRgb}, ${0.45 + 0.55 * Math.sin(now * 0.018)})`);
+              dot(xL + 7, midY, 10, `rgba(${t.amberRgb}, ${0.45 + 0.55 * Math.sin(now * 0.018)})`);
             } else {
-              circle(xL + 6, midY, 5.5, 1.4, t.tickDim);
+              circle(xL + 7, midY, 6.5, 1.6, t.tickDim);
             }
 
-            label(dev.name, xL + 22, midY - 10, 19, 700, isConn ? t.go : (isBusy ? t.amber : t.bone), 'left');
-            label(isConn ? '已绑定 · NVS 记忆' : dev.sub, xL + 22, midY + 14, 14.5, 500, isConn ? t.subText : t.muted, 'left');
+            label(dev.name, xL + 24, midY - 12, 24, 700, isConn ? t.go : (isBusy ? t.amber : t.bone), 'left');
+            label(isConn ? '已绑定 · NVS 记忆' : dev.sub, xL + 24, midY + 16, 18, 500, isConn ? t.subText : t.muted, 'left');
 
-            drawSignalBars(xR - 22, midY - 2, dev.bars, isConn ? t.go : t.tickMid, t.rim);
+            drawSignalBars(xR - 24, midY - 2, dev.bars, isConn ? t.go : t.tickMid, t.rim);
 
             if (i < visible.length - 1) {
               line(xL, y + rowH, xR, y + rowH, 1, t.rim, 'butt');
@@ -3613,17 +3714,17 @@
           });
         }
 
-        // Bottom Action Bar: Rescan (+ Disconnect when connected)
-        line(112, 324, 354, 324, 1, t.hairline, 'butt');
+        // Bottom Action Bar: Rescan (+ Disconnect when connected) — 56px thumb buttons
+        line(108, 332, 358, 332, 1, t.hairline, 'butt');
         if (state.bleConnected && !state.bleConnectingId) {
-          frameBox(102, 344, 122, 44, 22, t.surface, t.hairline, 1.2);
-          label('重新扫描', 163, 366.5, 16, 700, t.bone);
+          frameBox(90, 344, 134, 56, 28, t.surface, t.hairline, 1.4);
+          label('重新扫描', 157, 372.5, 21, 700, t.bone);
 
-          frameBox(242, 344, 122, 44, 22, t.surface, t.danger, 1.2);
-          label('断开连接', 303, 366.5, 16, 700, t.danger);
+          frameBox(242, 344, 134, 56, 28, t.surface, t.danger, 1.4);
+          label('断开连接', 309, 372.5, 21, 700, t.danger);
         } else {
-          frameBox(CENTER - 84, 344, 168, 44, 22, t.surface, state.bleScanning ? t.signal : t.hairline, 1.2);
-          label(state.bleScanning ? '扫描中...' : '重新扫描', CENTER, 366.5, 16.5, 700, state.bleScanning ? t.signal : t.bone);
+          frameBox(CENTER - 98, 344, 196, 56, 28, t.surface, state.bleScanning ? t.signal : t.hairline, 1.4);
+          label(state.bleScanning ? '扫描中...' : '重新扫描', CENTER, 372.5, 21, 700, state.bleScanning ? t.signal : t.bone);
         }
       }
 
@@ -3637,32 +3738,32 @@
         const isHike = state.appMode === 'HIKE';
         const fam = isHike ? HIKE_FONT : '"Montserrat", "Inter", "Noto Sans SC", sans-serif';
 
-        label('设置', CENTER, 42, 17, isHike ? 600 : 700, t.muted, 'center', fam);
+        label('设置', CENTER, 40, 22, isHike ? 600 : 700, t.muted, 'center', fam);
 
         // 3-Column Hardware Status Strip (OBD/GPX | GPS | Battery — 1.75" legible scale)
         const sy = 76;
-        line(184, sy - 8, 184, sy + 8, 1, t.hairline, isHike ? 'round' : 'butt');
-        line(284, sy - 8, 284, sy + 8, 1, t.hairline, isHike ? 'round' : 'butt');
+        line(186, sy - 9, 186, sy + 9, 1, t.hairline, isHike ? 'round' : 'butt');
+        line(286, sy - 9, 286, sy + 9, 1, t.hairline, isHike ? 'round' : 'butt');
 
         if (state.appMode === 'CAR') {
           const obdCol = state.bleConnected ? t.go : t.danger;
-          dot(98, sy, 6.5, obdCol);
-          label(state.bleConnected ? `OBD ${state.bleLatencyMs}` : 'OBD 断', 108, sy + 0.5, 14.5, 700, state.bleConnected ? t.bone : t.danger, 'left', fam);
+          dot(88, sy, 7.5, obdCol);
+          label(state.bleConnected ? `OBD ${state.bleLatencyMs}` : 'OBD 断', 100, sy + 0.5, 18.5, 700, state.bleConnected ? t.bone : t.danger, 'left', fam);
         } else {
           const gpxCol = state.hikeGpxLog ? t.go : t.muted;
-          dot(102, sy, 6.5, gpxCol);
-          label(state.hikeGpxLog ? 'GPX 录' : 'GPX 停', 112, sy + 0.5, 14.5, 600, state.hikeGpxLog ? t.bone : t.muted, 'left', fam);
+          dot(92, sy, 7.5, gpxCol);
+          label(state.hikeGpxLog ? 'GPX 录' : 'GPX 停', 104, sy + 0.5, 18.5, 600, state.hikeGpxLog ? t.bone : t.muted, 'left', fam);
         }
 
         const gpsOk = state.gpsSats >= 4;
-        dot(202, sy, 6.5, gpsOk ? t.go : t.amber);
-        label(`GPS ${state.gpsSats}`, 212, sy + 0.5, 14.5, isHike ? 600 : 700, t.bone, 'left', fam);
+        dot(200, sy, 7.5, gpsOk ? t.go : t.amber);
+        label(`GPS ${state.gpsSats}`, 212, sy + 0.5, 18.5, isHike ? 600 : 700, t.bone, 'left', fam);
 
         const batCol = state.devBatPct <= 20 ? t.danger : state.devBatPct <= 40 ? t.amber : t.go;
         drawMiniBattery(298, sy, state.devBatPct, batCol, t.tickMid);
-        label(`${state.devBatPct}%`, 325, sy + 0.5, 14.5, isHike ? 600 : 700, t.bone, 'left', fam);
+        label(`${state.devBatPct}%`, 326, sy + 0.5, 18.5, isHike ? 600 : 700, t.bone, 'left', fam);
 
-        line(92, 102, 374, 102, 1, t.hairline, isHike ? 'round' : 'butt');
+        line(88, 106, 378, 106, 1, t.hairline, isHike ? 'round' : 'butt');
 
         ctx.save();
         ctx.beginPath();
@@ -3675,18 +3776,18 @@
 
           const midY = y + SETUP_ROW_H / 2;
           const dist = Math.abs(midY - CENTER);
-          const halfW = Math.min(160, Math.round(Math.sqrt(Math.max(4000, 198 * 198 - dist * dist))));
+          const halfW = Math.min(166, Math.round(Math.sqrt(Math.max(4000, 202 * 202 - dist * dist))));
           const xL = CENTER - halfW + 4;
           const xR = CENTER + halfW - 10;
 
           if (row.dot) {
-            dot(xL + 5, midY, 7, row.dot(t));
-            label(row.name, xL + 18, midY, 18, isHike ? 600 : 700, t.bone, 'left', fam);
+            dot(xL + 6, midY, 8.5, row.dot(t));
+            label(row.name, xL + 22, midY, 23, isHike ? 600 : 700, t.bone, 'left', fam);
           } else {
-            label(row.name, xL, midY, 18, isHike ? 500 : 600, t.subText, 'left', fam);
+            label(row.name, xL, midY, 23, isHike ? 600 : 600, t.subText, 'left', fam);
           }
 
-          label(row.getVal(), xR, midY, 18.5, isHike ? 600 : 800, row.getCol(t), 'right', fam);
+          label(row.getVal(), xR, midY, 23, isHike ? 700 : 800, row.getCol(t), 'right', fam);
 
           if (i < rows.length - 1) {
             line(xL, y + SETUP_ROW_H, xR, y + SETUP_ROW_H, 1, t.rim, isHike ? 'round' : 'butt');
@@ -3773,11 +3874,11 @@
             const frac = isStage2 ? Math.min(1, (heldSec - 5.0) / 5.0) : Math.min(1, heldSec / 5.0);
             const col = isStage2 ? t.danger : t.amber;
             arc(CENTER, 224, -90, -90 + frac * 360, 5, col);
-            frameBox(CENTER - 94, 24, 188, 34, 17, t.surface, col, 1.4);
+            frameBox(CENTER - 110, 22, 220, 42, 21, t.surface, col, 1.5);
             const msg = isStage2
               ? `应急呼救 ${(10 - heldSec).toFixed(1)}s`
               : `原路回家 ${(5 - heldSec).toFixed(1)}s`;
-            label(msg, CENTER, 41.5, 16, 600, t.bone, 'center', HIKE_FONT);
+            label(msg, CENTER, 43.5, 21, 600, t.bone, 'center', HIKE_FONT);
           }
         }
 
@@ -3788,6 +3889,12 @@
         }
 
         ctx.restore();
+
+        // Live 1:1 physical-size mirror sync (44.5mm real-size watch preview)
+        if (mirrorCtx && !document.body.classList.contains('scale-real')) {
+          mirrorCtx.clearRect(0, 0, 466, 466);
+          mirrorCtx.drawImage(canvas, 0, 0, 466, 466);
+        }
 
         if (state.appMode === 'CAR') {
           const b = getDriveBadge(t);
@@ -3966,7 +4073,9 @@
             state.setupVel = deltaCanvas / dtMove;
           }
         } else if (gestureAxis === 'x') {
-          state.swipeOffset = Math.max(-130, Math.min(130, dx));
+          const rect = surface.getBoundingClientRect();
+          const dxCanvas = dx * (466 / Math.max(1, rect.width));
+          state.swipeOffset = Math.max(-130, Math.min(130, dxCanvas));
         }
         lastY = e.clientY;
         lastMoveTime = now;
@@ -3974,7 +4083,8 @@
 
       surface.addEventListener('pointerup', e => {
         if (startX === null) return;
-        const dx = e.clientX - startX;
+        const rectUp = surface.getBoundingClientRect();
+        const dx = (e.clientX - startX) * (466 / Math.max(1, rectUp.width));
         const axis = gestureAxis;
         startX = null; startY = null; gestureAxis = null;
         state.swipeOffset = 0;
@@ -4002,14 +4112,14 @@
             nextWatchface();
           } else if (state.screen === SCR.DRAG) {
             if (state.dragPhase === 'WARNING') {
-              if (Math.hypot(x - CENTER, y - 348) <= 46) {
+              if (Math.hypot(x - CENTER, y - 348) <= 54) {
                 enterDragSelect();
                 playTone(780, 0.045, 'sine', 0.08);
               }
             } else if (state.dragPhase === 'SELECT') {
-              if (y >= 94 && y <= 182) { state.launchMode = 'TREE'; playTone(740, 0.035, 'sine', 0.06); }
-              else if (y >= 186 && y <= 274) { state.launchMode = 'AUTO'; playTone(740, 0.035, 'sine', 0.06); }
-              else if (Math.hypot(x - CENTER, y - 348) <= 46) beginSelectedDragMode();
+              if (y >= 92 && y <= 184) { state.launchMode = 'TREE'; playTone(740, 0.035, 'sine', 0.06); }
+              else if (y >= 186 && y <= 276) { state.launchMode = 'AUTO'; playTone(740, 0.035, 'sine', 0.06); }
+              else if (Math.hypot(x - CENTER, y - 350) <= 56) beginSelectedDragMode();
             } else if (state.dragPhase === 'FINISHED') {
               enterDragSelect(); playTone(680, 0.04, 'sine', 0.06);
             } else if (state.dragPhase === 'RUNNING') {
@@ -4024,7 +4134,8 @@
             document.getElementById('btnHikeZoom').textContent = `缩放视野 ${HIKE_SCALES[state.hikeScaleIdx]}m`;
             playTone(760, 0.035, 'sine', 0.06);
           } else if (state.screen === SCR.HIKE_SOS) {
-            if (Math.hypot(x - CENTER, y - 344) <= 48) toggleSos();
+            const btnCy = state.sosActive ? 352 : 326;
+            if (Math.hypot(x - CENTER, y - btnCy) <= 60) toggleSos();
           } else if (state.screen === SCR.OBD) {
             if (y >= LIST_TOP && y <= LIST_BOT) {
               const idx = Math.floor((y - LIST_TOP + state.obdScroll) / OBD_ROW_H);
@@ -4033,18 +4144,18 @@
             }
           } else if (state.screen === SCR.SETUP) {
             if (state.appMode === 'CAR' && state.setupSub === 'BLE') {
-              if (y <= 96) {
+              if (y <= 104) {
                 state.setupSub = null;
                 playTone(580, 0.035, 'sine', 0.05);
-              } else if (y >= 112 && y <= 316) {
-                const idx = Math.floor((y - 112) / 68);
+              } else if (y >= 108 && y <= 330) {
+                const idx = Math.floor((y - 108) / 74);
                 if (idx >= 0 && idx < state.bleFoundCount) {
                   const dev = BLE_DEVICES[idx];
                   if (!(state.bleConnected && state.bleDeviceId === dev.id)) {
                     connectBleDevice(dev);
                   }
                 }
-              } else if (y >= 332 && y <= 402) {
+              } else if (y >= 336 && y <= 408) {
                 if (state.bleConnected && !state.bleConnectingId) {
                   if (x < CENTER) startBleScan();
                   else disconnectBle();
@@ -4234,6 +4345,29 @@
         else if (e.code === 'KeyS' || e.code === 'ArrowDown') { state.brake = false; document.getElementById('btnBrake').classList.remove('pressed'); }
         else if (e.code === 'KeyA' || e.code === 'KeyD') { state.steer = 0; steerSlider.value = 0; document.getElementById('steerVal').textContent = '0.00 G'; }
       });
+
+      // 1.75" Physical Scale Mode & Live 1:1 Mirror
+      const mirrorCanvas = document.getElementById('amoledMirror');
+      const mirrorCtx = mirrorCanvas ? mirrorCanvas.getContext('2d') : null;
+      const btnScaleZoom = document.getElementById('btnScaleZoom');
+      const btnScaleReal = document.getElementById('btnScaleReal');
+      const realScaleSlider = document.getElementById('realScaleSlider');
+      const realScaleVal = document.getElementById('realScaleVal');
+
+      function setPhysicalScale(isReal) {
+        document.body.classList.toggle('scale-real', isReal);
+        if (btnScaleZoom) btnScaleZoom.classList.toggle('active', !isReal);
+        if (btnScaleReal) btnScaleReal.classList.toggle('active', isReal);
+      }
+      if (btnScaleZoom) btnScaleZoom.addEventListener('click', () => setPhysicalScale(false));
+      if (btnScaleReal) btnScaleReal.addEventListener('click', () => setPhysicalScale(true));
+      if (realScaleSlider) {
+        realScaleSlider.addEventListener('input', e => {
+          const sc = Number(e.target.value) / 100;
+          document.documentElement.style.setProperty('--real-scale', sc.toFixed(2));
+          if (realScaleVal) realScaleVal.textContent = `${Math.round(466 * sc)}px`;
+        });
+      }
 
       applySkin(state.skinKey);
       rebuildScreenNav();
