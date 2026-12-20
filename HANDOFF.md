@@ -145,3 +145,4 @@
 - PWR 键防误触发：`XPowersLib 0.3.3` 的 `getIrqStatus()` 在 I2C 失败返回 `-1` 时会被当成 `0xFF`，固件改用直接读 `XPOWERS_AXP2101_INTSTS2` 判断短按。
 - 音频功放：`ES8311` 使用经实机验证的 `BCLK` 派生时钟初始化（`reg01=0xBF`, `reg44=0x58`），功放使能脚 `GPIO46` 空闲 3.5 秒自动拉低以消除底噪与省电。
 - Arduino `.ino` 自动原型生成在文件顶部执行，用作函数参数的结构体（如 `Theme`）必须声明在 `.h` 头文件中，不能放在 `.ino` 内部。
+- **踩坑记录（2026-12-20）**：`SensorLib 0.5.2` 中已弃用的 `SensorQMI8658.hpp` 在调用 `sQmi.begin(Wire, 0x6B, SDA, SCL)` 时会在 `ComplexStaticDeviceWithHal::begin` 触发 `Core 1 panic (InstrFetchProhibited, PC=0x00000000)` 导致反复重启黑屏；改用直接 I2C 读写寄存器（`WHO_AM_I=0x05`, `CTRL1=0x40`, `CTRL2=0x15`, `CTRL7=0x01`, `0x35..0x3A`）彻底解决。另必须设置 `Serial.setTxTimeoutMs(0)` 与 `Wire.setTimeOut(50); Wire.setTimeout(20);` 防止脱离串口监视器或休眠器件阻塞。

@@ -5,7 +5,6 @@
 #include <Preferences.h>
 #include <XPowersLib.h>
 #include <SensorPCF85063.hpp>
-#include <SensorQMI8658.hpp>
 #include <ESP_I2S.h>
 #include <SD_MMC.h>
 #include <FS.h>
@@ -23,8 +22,44 @@ bool gOriginSet = false;
 static SemaphoreHandle_t sI2cMux = nullptr;
 static XPowersPMU sPmu;
 static SensorPCF85063 sRtc;
-static SensorQMI8658 sQmi;
 static I2SClass sI2s;
+
+// Direct minimal QMI8658 I2C driver (avoids SensorLib 0.5.2 deprecated SensorQMI8658 NULL HAL panic)
+static bool qmiW(uint8_t reg, uint8_t val) {
+  Wire.beginTransmission(I2C_ADDR_QMI8658);
+  Wire.write(reg);
+  Wire.write(val);
+  return Wire.endTransmission() == 0;
+}
+static bool qmiR(uint8_t reg, uint8_t *buf, uint8_t len) {
+  Wire.beginTransmission(I2C_ADDR_QMI8658);
+  Wire.write(reg);
+  if (Wire.endTransmission(false) != 0) return false;
+  if (Wire.requestFrom((uint8_t)I2C_ADDR_QMI8658, len) != len) return false;
+  for (uint8_t i = 0; i < len; i++) buf[i] = Wire.read();
+  return true;
+}
+static bool qmiInitDirect() {
+  uint8_t who = 0;
+  if (!qmiR(0x00, &who, 1) || who != 0x05) return false;
+  qmiW(0x02, 0x40); // CTRL1: address auto-increment, little-endian
+  qmiW(0x03, 0x15); // CTRL2: Accel +/-4g (8192 LSB/g), 250 Hz
+  qmiW(0x06, 0x01); // CTRL5: Accel LPF enabled
+  qmiW(0x08, 0x01); // CTRL7: Enable accelerometer
+  return true;
+}
+static bool qmiReadAccelDirect(float &ax, float &ay, float &az) {
+  uint8_t raw[6];
+  if (!qmiR(0x35, raw, 6)) return false;
+  int16_t rx = (int16_t)((raw[1] << 8) | raw[0]);
+  int16_t ry = (int16_t)((raw[3] << 8) | raw[2]);
+  int16_t rz = (int16_t)((raw[5] << 8) | raw[4]);
+  constexpr float kScale = 1.0f / 8192.0f;
+  ax = rx * kScale;
+  ay = ry * kScale;
+  az = rz * kScale;
+  return true;
+}
 
 static bool sAudioReady = false;
 static bool sAudioIdle = false;
@@ -193,6 +228,8 @@ void hwEarlyPowerInit() {
   sI2cMux = xSemaphoreCreateMutex();
   Wire.begin(IIC_SDA, IIC_SCL);
   Wire.setClock(400000);
+  Wire.setTimeOut(50);
+  Wire.setTimeout(20);
 
   if (sPmu.begin(Wire, AXP2101_SLAVE_ADDRESS, IIC_SDA, IIC_SCL)) {
     gHw.pmuOk = true;
@@ -796,13 +833,7 @@ void audioApplyVolume() {
 void hwInitPeripherals() {
   if (i2cLock(50)) {
     gHw.rtcOk = sRtc.begin(Wire, IIC_SDA, IIC_SCL);
-    gHw.imuOk = sQmi.begin(Wire, QMI8658_L_SLAVE_ADDRESS, IIC_SDA, IIC_SCL);
-    if (gHw.imuOk) {
-      sQmi.configAccelerometer(SensorQMI8658::ACC_RANGE_4G,
-                               SensorQMI8658::ACC_ODR_125Hz,
-                               SensorQMI8658::LPF_MODE_0);
-      sQmi.enableAccelerometer();
-    }
+    gHw.imuOk = qmiInitDirect();
     i2cUnlock();
   }
   sdInit();
@@ -833,7 +864,7 @@ void hwPoll(float dt) {
     float ax = 0, ay = 0, az = 1.0f;
     bool got = false;
     if (i2cLock(10)) {
-      if (sQmi.getDataReady()) got = sQmi.getAccelerometer(ax, ay, az);
+      got = qmiReadAccelDirect(ax, ay, az);
       i2cUnlock();
     }
     if (got) {
@@ -902,7 +933,7 @@ void hwCalibrateImuZero() {
   for (int i = 0; i < 8; i++) {
     float ax, ay, az;
     if (i2cLock(15)) {
-      if (sQmi.getAccelerometer(ax, ay, az)) { sx += ax; sy += ay; sz += az; n++; }
+      if (qmiReadAccelDirect(ax, ay, az)) { sx += ax; sy += ay; sz += az; n++; }
       i2cUnlock();
     }
     delay(12);

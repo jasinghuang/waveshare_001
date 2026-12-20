@@ -1672,6 +1672,7 @@ static void stepRuntime(float dt, uint32_t now) {
 // ============================================================================
 void setup() {
   Serial.begin(115200);
+  Serial.setTxTimeoutMs(0);
   pinMode(BOOT_BTN_PIN, INPUT_PULLUP);
   cfgLoad();
 
@@ -1684,6 +1685,12 @@ void setup() {
   }
   gfx->setUTF8Print(true);
   sPanel->setBrightness(hwBrightnessValue());
+  // Immediate visual feedback so screen illuminates before BLE/SD finish init
+  const Theme &bootT = activeTheme();
+  gfx->fillScreen(bootT.bg);
+  gfx->fillCircle(CX, CY - 34, 6, bootT.signal);
+  drawText("ROUNDOBD", CX, CY + 6, u8g2_font_helvB24_tf, bootT.bone, 0);
+  gfx->flush();
 
   // 3. Initialize CST9217 touch (reset() required after begin() to exit command mode)
   sTouch.setPins(TP_RESET, TP_INT);
