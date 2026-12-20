@@ -104,10 +104,10 @@ locator=locator.cut(rect(28,35,22,6,0,0,1)).cut(rect(42,11,22,6,0,0,1))
 locator=locator.cut(rect(9,12,22,6,-16,11,1))
 k=k.union(locator)
 k=k.cut(rect(11.6,7.9,20,9,8.2,18.35,2.2)).cut(rect(16,5.9,20,9,1,-20.4,2.2))
-# The low rectangular pad clears the PCB during rear insertion.
-body = turn([(0,flange_face),(3.41,flange_face),(3.55,flange_face+.14),(3.55,28.555),
-             (2.8,29.305),(2.8,cap-.36),(2.44,cap),(0,cap)])
-key = body.union(rect(1.4,5.6,face,flange_face-face+.20,r=.24))
+# A circular contact stays aligned throughout rotation in the round guide.
+key = turn([(0,face),(1.04,face),(1.13,face+.09),(1.13,flange_face),
+            (flange-.14,flange_face),(flange,flange_face+.14),(flange,28.555),
+            (button_radius,29.305),(button_radius,cap-.36),(button_radius-.36,cap),(0,cap)])
 # The tool well in each rear post permits short screws without moving the Qi module.
 d=(c.Workplane('XZ').moveTo(0,38.9).lineTo(26.15,38.9).lineTo(26.15,27.6)
  .lineTo(29.6,27.6).threePointArc((29.88284,27.71716),(30,28)).lineTo(30,38.671573)

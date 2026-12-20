@@ -7,5 +7,5 @@
 ## 仓库目录
 
 - [`obd-prototype/index.html`](obd-prototype/index.html) — **RoundOBD 1:1 圆屏交互原型**（Dieter Rams × Leica 风格，支持「车载 OBD 9 屏 ↔ 户外徒步 6 屏」双模式切换，含 F1 五灯直线加速、极品飞车 9 换挡判定、极简转速表、离线面包屑轨迹导航、海拔日落与应急 SOS）。
-- [TamaPoke R6.1 外壳](TamaPoke%20Rear%20R6.1/试装说明.md) — 当前打印套件，含宽平端侧键。
+- [TamaPoke R6.1 外壳](TamaPoke%20Rear%20R6.1/试装说明.md) — 当前打印套件，含可自由旋转的圆平端侧键。
 - `factory_1.75.bin` — 微雪官方 `ESP32-S3-Touch-AMOLED-1.75` 出厂恢复固件。
