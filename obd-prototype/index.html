@@ -1466,13 +1466,13 @@
       // ============================================================
       // 4. LIST DEFINITIONS (PURE SINGLE-LINE BRAUN × LEICA ROWS)
       // ============================================================
-      const LIST_TOP = 94;
+      const LIST_TOP = 96;
       const SETUP_LIST_TOP = 102;
-      const LIST_BOT = 426;
+      const LIST_BOT = 420;
       const LIST_VIEW_H = LIST_BOT - LIST_TOP;
       const SETUP_VIEW_H = LIST_BOT - SETUP_LIST_TOP;
-      const OBD_ROW_H = 110;
-      const SETUP_ROW_H = 108;
+      const OBD_ROW_H = 108;
+      const SETUP_ROW_H = 106;
 
       function getObdRows(t) {
         const tempLim = getTempWarnLimit();
@@ -2190,29 +2190,16 @@
           dot(CENTER, CENTER, 6, t.surface);
 
         } else if (face === 'NITORI_CALENDAR') {
-          // 2. NITORI Cabin Desk Calendar (single crisp date+weekday, bold 126px time, large sunrise/sunset)
-          label(`${dateCn} · ${cnWeekShort}`, CENTER, 78, 32, 700, t.go, 'center', HIKE_FONT);
+          // 2. NITORI Cabin Desk Calendar (balanced optical center: date -> giant 132px time -> lower mountain sunrise/sunset)
+          label(`${dateCn} · ${cnWeekShort}`, CENTER, 94, 32, 700, t.go, 'center', HIKE_FONT);
 
-          // Bold rounded time with breathing terracotta colon
-          const colonAlpha = 0.55 + 0.45 * Math.sin(Date.now() * 0.003);
-          ctx.font = `800 126px ${HIKE_FONT}`;
-          const wHH = ctx.measureText(hh).width;
-          const wMM = ctx.measureText(mm).width;
-          const cGap = 28;
-          const totalW = wHH + cGap + wMM;
-          const sx = CENTER - totalW / 2;
-          label(hh, sx, 178, 126, 800, t.bone, 'left', HIKE_FONT);
-          dot(sx + wHH + cGap / 2, 160, 12, `rgba(${t.signalRgb}, ${colonAlpha})`);
-          dot(sx + wHH + cGap / 2, 196, 12, `rgba(${t.signalRgb}, ${colonAlpha})`);
-          label(mm, sx + wHH + cGap, 178, 126, 800, t.bone, 'left', HIKE_FONT);
-
-          // Living cabin-window miniature paper-cut mountain horizon at bottom chord
-          const horizonY = 346;
+          // Living cabin-window miniature paper-cut mountain horizon gently framing the lower third
+          const horizonY = 342;
           ctx.beginPath();
           ctx.moveTo(0, 466);
-          ctx.lineTo(0, 328);
-          ctx.quadraticCurveTo(118, 298, 212, 326);
-          ctx.quadraticCurveTo(328, 288, 466, 326);
+          ctx.lineTo(0, 318);
+          ctx.quadraticCurveTo(118, 286, 214, 316);
+          ctx.quadraticCurveTo(332, 278, 466, 318);
           ctx.lineTo(466, 466); ctx.closePath();
           ctx.fillStyle = t.hillFar;
           ctx.fill();
@@ -2220,22 +2207,40 @@
           ctx.beginPath();
           ctx.moveTo(0, 466);
           ctx.lineTo(0, horizonY);
-          ctx.quadraticCurveTo(148, 320, 266, 342);
-          ctx.quadraticCurveTo(372, 322, 466, 348);
+          ctx.quadraticCurveTo(150, 312, 268, 336);
+          ctx.quadraticCurveTo(374, 316, 466, 344);
           ctx.lineTo(466, 466); ctx.closePath();
           ctx.fillStyle = t.earthBand;
           ctx.fill();
 
-          drawTinyPine(96, 336, t.go);
-          drawTinyPine(110, 340, t.go);
-          drawTinyPine(368, 338, t.go);
+          drawTinyPine(76, 328, t.go);
+          drawTinyPine(90, 334, t.go);
+          drawTinyPine(388, 330, t.go);
 
-          // Large legible Sunrise & Sunset card (bottom duplicate date removed)
+          // Hero bold rounded time seated right on the optical center of the dial
+          const colonAlpha = 0.55 + 0.45 * Math.sin(Date.now() * 0.003);
+          ctx.font = `800 132px ${HIKE_FONT}`;
+          const wHH = ctx.measureText(hh).width;
+          const wMM = ctx.measureText(mm).width;
+          const cGap = 28;
+          const totalW = wHH + cGap + wMM;
+          const sx = CENTER - totalW / 2;
+          label(hh, sx, 206, 132, 800, t.bone, 'left', HIKE_FONT);
+          dot(sx + wHH + cGap / 2, 186, 12.5, `rgba(${t.signalRgb}, ${colonAlpha})`);
+          dot(sx + wHH + cGap / 2, 224, 12.5, `rgba(${t.signalRgb}, ${colonAlpha})`);
+          label(mm, sx + wHH + cGap, 206, 132, 800, t.bone, 'left', HIKE_FONT);
+
+          // Lowered warm cotton-paper Sunrise & Sunset card nestled harmoniously across the mountains
           const sunTag = '日出 06:10 · 日落 18:20';
           ctx.font = `700 28px ${HIKE_FONT}`;
           const tw = ctx.measureText(sunTag).width;
-          frameBox(CENTER - tw / 2 - 22, 260, tw + 44, 56, 28, t.surface, t.hairline, 1.5);
-          label(sunTag, CENTER, 288.5, 28, 700, t.bone, 'center', HIKE_FONT);
+          ctx.save();
+          ctx.shadowColor = t.isLight ? 'rgba(43, 37, 31, 0.10)' : 'rgba(0, 0, 0, 0.35)';
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetY = 4;
+          frameBox(CENTER - tw / 2 - 22, 316, tw + 44, 58, 29, t.surface, t.hairline, 1.5);
+          ctx.restore();
+          label(sunTag, CENTER, 346, 28, 700, t.bone, 'center', HIKE_FONT);
 
         } else {
           // 3. IKEA Nordic 24-Hour Daylight Sundial (redesigned roomy 1.75" typography)
@@ -2890,15 +2895,15 @@
       }
 
       // ============================================================
-      // 06. SCROLLABLE OBD DIAGNOSTICS (3 Spacious Rows per Screen)
+      // 06. SCROLLABLE OBD DIAGNOSTICS (3 Bold Centered Pill Cards per Screen)
       // ============================================================
       function drawDialOBD(t) {
         const rows = getObdRows(t);
         const maxScroll = Math.max(0, rows.length * OBD_ROW_H - LIST_VIEW_H);
+        const fam = '"Montserrat", "Inter", "Noto Sans SC", sans-serif';
 
-        dot(CENTER - 72, 54, 9, state.bleConnected ? t.go : t.danger);
-        label('OBD 诊断', CENTER + 12, 54.5, 26, 800, t.muted);
-        line(104, 86, 362, 86, 1.2, t.hairline, 'butt');
+        dot(CENTER - 76, 56, 10, state.bleConnected ? t.go : t.danger);
+        label('OBD 诊断', CENTER + 12, 56.5, 28, 800, t.bone, 'center', fam);
 
         ctx.save();
         ctx.beginPath();
@@ -2911,22 +2916,33 @@
 
           const midY = y + OBD_ROW_H / 2;
           const dist = Math.abs(midY - CENTER);
-          const halfW = Math.min(182, Math.round(Math.sqrt(Math.max(4000, 212 * 212 - dist * dist))));
-          const xL = CENTER - halfW + 4;
-          const xR = CENTER + halfW - 8;
+          // Contour-matched watch pill card pulled gently inward so left/right text feel cohesive & bold
+          const pillHalfW = Math.min(196, Math.round(Math.sqrt(Math.max(4000, 214 * 214 - dist * dist))));
+          const cardH = 92;
+          frameBox(CENTER - pillHalfW, midY - cardH / 2, pillHalfW * 2, cardH, 28, t.surface, t.rim, 1.3);
 
-          if (r.dotCol) {
-            dot(xL + 8, midY, 11, r.dotCol);
-            label(r.label, xL + 26, midY, 30, 700, r.id === 'dtc' && state.dtcs.length ? t.danger : t.bone, 'left');
-          } else {
-            label(r.label, xL, midY, 30, 600, t.subText, 'left');
+          const pad = 22;
+          const xL = CENTER - pillHalfW + pad;
+          const xR = CENTER + pillHalfW - pad;
+          const lblX = r.dotCol ? xL + 22 : xL;
+
+          // Auto-fit label & value at bold 33px/37px so nothing collides on curved top/bottom cards
+          const availTotal = xR - lblX;
+          let lblSize = 33, valSize = 37;
+          ctx.font = `700 ${lblSize}px ${fam}`;
+          let lw = ctx.measureText(r.label).width;
+          ctx.font = `800 ${valSize}px ${fam}`;
+          let vw = ctx.measureText(r.val).width;
+          while ((lw + vw + 16 > availTotal) && lblSize > 24) {
+            lblSize -= 2; valSize -= 2;
+            ctx.font = `700 ${lblSize}px ${fam}`; lw = ctx.measureText(r.label).width;
+            ctx.font = `800 ${valSize}px ${fam}`; vw = ctx.measureText(r.val).width;
           }
 
-          label(r.val, xR, midY, 34, 800, r.col, 'right');
-
-          if (i < rows.length - 1) {
-            line(xL, y + OBD_ROW_H, xR, y + OBD_ROW_H, 1.2, t.rim, 'butt');
-          }
+          if (r.dotCol) dot(xL + 7, midY, 11, r.dotCol);
+          label(r.label, lblX, midY, lblSize, r.dotCol ? 700 : 600,
+                r.id === 'dtc' && state.dtcs.length ? t.danger : (r.dotCol ? t.bone : t.subText), 'left', fam);
+          label(r.val, xR, midY, valSize, 800, r.col, 'right', fam);
         });
 
         drawScrollFade(LIST_TOP, LIST_BOT);
@@ -3662,8 +3678,8 @@
         const isHike = state.appMode === 'HIKE';
         const fam = isHike ? HIKE_FONT : '"Montserrat", "Inter", "Noto Sans SC", sans-serif';
 
-        // Bold unified Top Status Pill (replaces tiny 3-column bar & redundant "设置" title)
-        const sy = 62;
+        // Bold unified Top Status Pill (crisp 26px scale)
+        const sy = 58;
         const leftText = state.appMode === 'CAR'
           ? (state.bleConnected ? 'OBD' : 'OBD断')
           : (state.hikeGpxLog ? 'GPX' : 'GPX停');
@@ -3671,13 +3687,11 @@
           ? (state.bleConnected ? t.go : t.danger)
           : (state.hikeGpxLog ? t.go : t.muted);
         const statusLine = `${leftText} · GPS${state.gpsSats} · ${state.devBatPct}%`;
-        ctx.font = `700 24px ${fam}`;
+        ctx.font = `700 26px ${fam}`;
         const stW = ctx.measureText(statusLine).width;
-        frameBox(CENTER - stW / 2 - 28, sy - 22, stW + 52, 44, 22, t.surface, t.hairline, 1.4);
-        dot(CENTER - stW / 2 - 11, sy, 10, leftCol);
-        label(statusLine, CENTER + 6, sy + 1, 24, 700, t.bone, 'center', fam);
-
-        line(74, 98, 392, 98, 1.2, t.hairline, isHike ? 'round' : 'butt');
+        frameBox(CENTER - stW / 2 - 28, sy - 23, stW + 52, 46, 23, t.surface, t.hairline, 1.5);
+        dot(CENTER - stW / 2 - 11, sy, 11, leftCol);
+        label(statusLine, CENTER + 6, sy + 1, 26, 700, t.bone, 'center', fam);
 
         ctx.save();
         ctx.beginPath();
@@ -3690,35 +3704,33 @@
 
           const midY = y + SETUP_ROW_H / 2;
           const dist = Math.abs(midY - CENTER);
-          const halfW = Math.min(184, Math.round(Math.sqrt(Math.max(4000, 214 * 214 - dist * dist))));
-          const xL = CENTER - halfW + 4;
-          const xR = CENTER + halfW - 8;
+          // Contour-matched watch pill card pulled inward so 35px bold text fills the row cleanly
+          const pillHalfW = Math.min(196, Math.round(Math.sqrt(Math.max(4000, 214 * 214 - dist * dist))));
+          const cardH = 92;
+          frameBox(CENTER - pillHalfW, midY - cardH / 2, pillHalfW * 2, cardH, 28, t.surface, t.rim, 1.3);
 
-          const nameFont = 31;
-          const nameX = row.dot ? xL + 26 : xL;
-          if (row.dot) {
-            dot(xL + 8, midY, 11, row.dot(t));
-            label(row.name, nameX, midY, nameFont, 700, t.bone, 'left', fam);
-          } else {
-            label(row.name, nameX, midY, nameFont, 600, t.subText, 'left', fam);
-          }
-
-          // Auto-fit right value font size so long BLE names never touch the left label
+          const pad = 22;
+          const xL = CENTER - pillHalfW + pad;
+          const xR = CENTER + pillHalfW - pad;
+          const nameX = row.dot ? xL + 22 : xL;
           const valStr = row.getVal();
-          ctx.font = `700 ${nameFont}px ${fam}`;
-          const nameW = ctx.measureText(row.name).width;
-          const availValW = Math.max(80, xR - (nameX + nameW + 22));
-          let valSize = 31;
-          ctx.font = `800 ${valSize}px ${fam}`;
-          while (valSize > 22 && ctx.measureText(valStr).width > availValW) {
-            valSize -= 2;
-            ctx.font = `800 ${valSize}px ${fam}`;
-          }
-          label(valStr, xR, midY, valSize, 800, row.getCol(t), 'right', fam);
 
-          if (i < rows.length - 1) {
-            line(xL, y + SETUP_ROW_H, xR, y + SETUP_ROW_H, 1.2, t.rim, isHike ? 'round' : 'butt');
+          const availTotal = xR - nameX;
+          let nameFont = 35, valSize = 35;
+          ctx.font = `700 ${nameFont}px ${fam}`;
+          let nw = ctx.measureText(row.name).width;
+          ctx.font = `800 ${valSize}px ${fam}`;
+          let vw = ctx.measureText(valStr).width;
+          while ((nw + vw + 16 > availTotal) && valSize > 24) {
+            valSize -= 2;
+            if (nw + vw + 16 > availTotal + 24 && nameFont > 28) nameFont -= 2;
+            ctx.font = `700 ${nameFont}px ${fam}`; nw = ctx.measureText(row.name).width;
+            ctx.font = `800 ${valSize}px ${fam}`; vw = ctx.measureText(valStr).width;
           }
+
+          if (row.dot) dot(xL + 7, midY, 11, row.dot(t));
+          label(row.name, nameX, midY, nameFont, row.dot ? 700 : 600, row.dot ? t.bone : t.subText, 'left', fam);
+          label(valStr, xR, midY, valSize, 800, row.getCol(t), 'right', fam);
         });
 
         drawScrollFade(SETUP_LIST_TOP, LIST_BOT, t.bgRgb || '0,0,0');
