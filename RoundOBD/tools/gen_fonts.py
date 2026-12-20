@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Generate 4bpp anti-aliased LVGL 8.4 C fonts from macOS TTF/TTC fonts.
+"""Generate standalone 4bpp anti-aliased C fonts (zero LVGL dependency) for RoundOBD.
 
-Produces RoundOBD/ui_fonts.h and RoundOBD/ui_fonts.c offline with zero external
-Node/npm dependencies. Uses Pillow/FreeType 8-bit grayscale rasterization
-quantized cleanly to 4bpp (16 alpha levels) packed MSB-first per LVGL 8.4 spec.
+Renders DIN Alternate Bold (numeric/instrument display) and Hiragino Sans GB W6
+(bold CJK UI) using Pillow/FreeType 8-bit grayscale -> packed 4bpp (16 alpha levels).
 """
 import os
 from PIL import Image, ImageDraw, ImageFont
@@ -12,29 +11,32 @@ OUT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 DIN_BOLD = "/System/Library/Fonts/Supplemental/DIN Alternate Bold.ttf"
 HIRAGINO_W6 = "/System/Library/Fonts/Hiragino Sans GB.ttc"  # index 2 = W6 Bold
-HIRAGINO_W3 = "/System/Library/Fonts/Hiragino Sans GB.ttc"  # index 0 = W3 Regular
 
 ASCII_PRINT = "".join(chr(c) for c in range(0x20, 0x7F))
-EXTRA_SYM = "°·—–✓✕›‹•±℃"
+EXTRA_SYM = "°·—–✓✕›‹•±℃×λ"
 
-# Curated CJK charset covering Car OBD, Outdoor Hike, Setup, Hardware Self-Test,
-# BLE pairing, clocks, drag mode, SOS, and dates.
+# Complete CJK charset covering every single Car OBD, Outdoor Hike, BLE, and Self-Test string
 CJK_CHARS = (
     "一二三四五六七八九十百千万零"
     "年月日时分秒周天今昨明"
-    "车载户外徒步模式切换设置系统硬件自检"
+    "车载户外徒步模式切换使用场景设置系统硬件自检固件版本"
     "时钟数字仪表模拟指针转速表直线加速秒表诊断"
-    "配色皮肤徕卡红博朗橙极简白日光纸感夜间柔炭"
-    "屏幕亮度旋转方向自动息屏熄火策略音量音效静音开启关闭"
+    "配色皮肤徕卡红博朗橙极简白日光纸感夜间柔炭画面"
+    "屏幕亮度旋转方向自动息屏省电前挡镜像熄火策略音量音效提示静音开启关闭"
     "模拟试驾运行中已暂停点击开始归零长按"
-    "档位换挡完美过早过慢加挡减挡油门刹车车速水温电压负荷进气节气门"
-    "蓝牙扫描连接断开配对设备搜索信号正常异常未插卡已挂载可用总计"
-    "电量充电供电电池状态卫星定位搜索中信号强弱海拔爬升里程步数日落时间"
-    "循迹导航原路返回回家标记起点终点方向指南针轨迹记录应急呼救求救"
+    "档位挡位换挡完美过早过慢加挡减挡油门刹车车速水温电压负荷进气节气门空燃比"
+    "冷却液机油发动机实时压力流量点火提前角短期长期燃油修正瞬时油耗"
+    "蓝牙扫描连接断开配对设备搜索信号正常异常未插卡已挂载可用总计无故障码清"
+    "电量充电供电电池状态卫星定位中强弱海拔爬升里程步数日出日落时间正午子夜"
+    "循迹导航原路返回返航回家标记起点终点方向指南针轨迹记录应急紧急呼救求救停止"
+    "偏离偏航报警回主路下一站前方目标停车点水源垭口山顶北米已记下路点"
     "重启设备安全关机恢复默认确认取消返回完成成功失败"
     "公园挂钟山居台历北欧日光盘瑞士字重极简标尺"
-    "电源管理触控陀螺仪六轴时钟芯片存储卡音频功放通信模块"
-    "灵敏度校准归零手动校时区封闭路段安全风险提示"
+    "电源管理触控陀螺仪六轴时钟芯片存储卡音频功放通信模块扩展"
+    "灵敏度校准手动校时区封闭路段安全风险提示路况干燥无行人严禁公共道路超速"
+    "五灯发车逐亮熄灯起跑起步静止待命踩油门即计准备绿区蓄力锁定等待立即红线超转高"
+    "加速成绩最佳峰值坡度点此重测实时横向纵向自动重连量程预警提醒动力类型混动"
+    "正在附近绑定记忆免密探测握手"
 )
 
 
@@ -42,31 +44,18 @@ def unique_sorted(s: str):
     return sorted({ord(ch) for ch in s})
 
 
-def render_font_c(name: str, font_path: str, face_idx: int, px_size: int, chars: str,
-                  tabular_digits: bool = False, tight_metrics: bool = False):
+def build_font(name: str, font_path: str, face_idx: int, px_size: int, chars: str,
+               tabular_digits: bool = False, tight_metrics: bool = False):
     font = ImageFont.truetype(font_path, px_size, index=face_idx)
     ascent, descent = font.getmetrics()
-    # Keep tight, balanced vertical metrics
     line_height = ascent + descent
     base_line = descent
 
     cps = unique_sorted(chars)
+    tab_adv = max(int(round(font.getlength(d))) for d in "0123456789") if tabular_digits else None
 
-    # Optional tabular advance for digits 0-9 so fast-changing speed/clock never jitters horizontally
-    tab_adv = None
-    if tabular_digits:
-        tab_adv = max(int(round(font.getlength(d))) for d in "0123456789")
-
-    glyph_bitmaps = bytearray()
-    glyph_dscs = []
-
-    # Glyph ID 0 is reserved by LVGL
-    glyph_dscs.append((0, 0, 0, 0, 0, 0))
-
-    # Build sparse or contiguous cmaps (split into contiguous runs + sparse blocks)
-    # Using LV_FONT_FMT_TXT_CMAP_SPARSE_TINY when codepoints are sparse (e.g. CJK)
-    # and FORMAT0_TINY for contiguous ASCII. Even simpler: split into chunks <= 65535 span!
-    mapped_cps = []
+    bitmaps = bytearray()
+    glyphs = []  # (codepoint, bm_offset, adv_w, box_w, box_h, ofs_x, ofs_y_from_baseline_top)
 
     canvas_w = px_size * 3
     canvas_h = px_size * 3
@@ -75,188 +64,142 @@ def render_font_c(name: str, font_path: str, face_idx: int, px_size: int, chars:
 
     for cp in cps:
         ch = chr(cp)
-        adv_px = font.getlength(ch)
-        if tabular_digits and '0' <= ch <= '9':
-            adv_use = float(tab_adv)
-        else:
-            adv_use = adv_px
+        adv_use = float(tab_adv) if (tabular_digits and '0' <= ch <= '9') else font.getlength(ch)
+        adv_i = max(1, int(round(adv_use)))
 
         img = Image.new("L", (canvas_w, canvas_h), 0)
         draw = ImageDraw.Draw(img)
-        # Anchor 'ls' = left, baseline -> baseline is at y = orig_y
         draw.text((orig_x, orig_y), ch, fill=255, font=font, anchor="ls")
         bbox = img.getbbox()
 
         if bbox is None:
-            # Whitespace glyph (e.g., space)
-            bm_idx = len(glyph_bitmaps)
-            adv_w_fp = int(round(adv_use * 16.0))
-            glyph_dscs.append((bm_idx, adv_w_fp, 0, 0, 0, 0))
-            mapped_cps.append(cp)
+            glyphs.append((cp, len(bitmaps), adv_i, 0, 0, 0, 0))
             continue
 
         x0, y0, x1, y1 = bbox
-        box_w = x1 - x0
-        box_h = y1 - y0
+        bw = x1 - x0
+        bh = y1 - y0
         crop = img.crop(bbox)
         pixels = list(crop.getdata())
 
-        # Center tabular digits horizontally inside their fixed cell
-        ofs_x = x0 - orig_x
-        if tabular_digits and '0' <= ch <= '9':
-            ofs_x = int(round((adv_use - box_w) / 2.0))
+        ofs_x = int(round((adv_use - bw) / 2.0)) if (tabular_digits and '0' <= ch <= '9') else (x0 - orig_x)
+        # ofs_y: signed Y offset from baseline to TOP of glyph bitmap (negative = above baseline)
+        ofs_y_top = y0 - orig_y
 
-        # LVGL 8.4: gpos.y = pos_p->y + (line_height - base_line) - box_h - ofs_y
-        # With baseline at orig_y, glyph bottom relative to baseline (upward positive):
-        # ofs_y = orig_y - y1
-        ofs_y = orig_y - y1
-
-        bm_idx = len(glyph_bitmaps)
-        # Pack 4bpp (2 pixels per byte, MSB first, contiguous across glyph rows per LVGL spec)
-        total_px = box_w * box_h
+        bm_ofs = len(bitmaps)
+        total_px = bw * bh
         for i in range(0, total_px, 2):
             p0 = (pixels[i] * 15 + 127) // 255
             p1 = (pixels[i + 1] * 15 + 127) // 255 if (i + 1) < total_px else 0
-            glyph_bitmaps.append(((p0 & 0xF) << 4) | (p1 & 0xF))
+            bitmaps.append(((p0 & 0xF) << 4) | (p1 & 0xF))
 
-        adv_w_fp = int(round(adv_use * 16.0))
-        glyph_dscs.append((bm_idx, adv_w_fp, box_w, box_h, ofs_x, ofs_y))
-        mapped_cps.append(cp)
+        glyphs.append((cp, bm_ofs, adv_i, bw, bh, ofs_x, ofs_y_top))
 
     if tight_metrics:
-        non_empty = [g for g in glyph_dscs[1:] if g[3] > 0]
+        non_empty = [g for g in glyphs if g[4] > 0]
         if non_empty:
-            max_top = max(g[3] + g[5] for g in non_empty)
-            min_bot = min(g[5] for g in non_empty)
-            base_line = max(0, -min_bot) + 2
-            line_height = max_top + base_line + 2
+            min_top = min(g[6] for g in non_empty)
+            max_bot = max(g[6] + g[4] for g in non_empty)
+            ascent = max(1, -min_top)
+            descent = max(0, max_bot)
+            line_height = ascent + descent
+            base_line = descent
 
-    # Partition mapped_cps into cmaps where (cp - range_start) fits in uint16_t (< 65535)
-    cmaps = []
-    i = 0
-    while i < len(mapped_cps):
-        start_cp = mapped_cps[i]
-        gid_start = i + 1
-        j = i
-        while j < len(mapped_cps) and (mapped_cps[j] - start_cp) <= 65534:
-            j += 1
-        sub = mapped_cps[i:j]
-        span = sub[-1] - start_cp + 1
-        if span == len(sub):
-            cmaps.append(("FORMAT0_TINY", start_cp, span, gid_start, None))
-        else:
-            rels = [c - start_cp for c in sub]
-            cmaps.append(("SPARSE_TINY", start_cp, span, gid_start, rels))
-        i = j
+    # Compute exact optical vertical center relative to baseline (avg of '0' or 'A' or '中')
+    ref = next((g for g in glyphs if g[0] in (ord('0'), ord('中'), ord('A')) and g[4] > 0), None)
+    if ref is not None:
+        # Middle of ink relative to baseline (negative = above baseline)
+        mid_ofs = ref[6] + ref[4] // 2
+    else:
+        mid_ofs = -(ascent // 2)
 
-    # Emit C source for this font
     lines = []
-    lines.append(f"/* ===== {name} ({os.path.basename(font_path)} @ {px_size}px, 4bpp AA, {len(mapped_cps)} glyphs, {len(glyph_bitmaps)} bytes) ===== */")
-    lines.append(f"static LV_ATTRIBUTE_LARGE_CONST const uint8_t {name}_bitmap[] = {{")
-    for k in range(0, len(glyph_bitmaps), 16):
-        chunk = ", ".join(f"0x{b:02x}" for b in glyph_bitmaps[k:k+16])
-        lines.append(f"    {chunk},")
-    if len(glyph_bitmaps) == 0:
-        lines.append("    0x00")
+    lines.append(f"/* {name}: {os.path.basename(font_path)} @ {px_size}px, {len(glyphs)} glyphs, {len(bitmaps):,} bytes */")
+    lines.append(f"static const uint8_t {name}_bm[] = {{")
+    for k in range(0, len(bitmaps), 16):
+        lines.append("  " + ", ".join(f"0x{b:02x}" for b in bitmaps[k:k+16]) + ",")
+    if not bitmaps:
+        lines.append("  0x00")
+    lines.append("};")
+
+    lines.append(f"static const AaGlyph {name}_gl[] = {{")
+    for cp, bm_ofs, adv, bw, bh, ox, oy in glyphs:
+        lines.append(f"  {{0x{cp:04x}u, {bm_ofs}u, {adv}, {bw}, {bh}, {ox}, {oy}}},")
+    lines.append("};")
+
+    lines.append(f"const AaFont {name} = {{")
+    lines.append(f"  {name}_bm, {name}_gl, {len(glyphs)}u, {line_height}, {base_line}, {mid_ofs}")
     lines.append("};\n")
 
-    lines.append(f"static const lv_font_fmt_txt_glyph_dsc_t {name}_glyph_dsc[] = {{")
-    for bm_idx, adv_w, bw, bh, ox, oy in glyph_dscs:
-        lines.append(f"    {{.bitmap_index = {bm_idx}, .adv_w = {adv_w}, .box_w = {bw}, .box_h = {bh}, .ofs_x = {ox}, .ofs_y = {oy}}},")
-    lines.append("};\n")
-
-    for ci, (ctype, rstart, rlen, gstart, rels) in enumerate(cmaps):
-        if rels is not None:
-            lines.append(f"static const uint16_t {name}_unicode_list_{ci}[] = {{")
-            for k in range(0, len(rels), 16):
-                chunk = ", ".join(f"0x{v:04x}" for v in rels[k:k+16])
-                lines.append(f"    {chunk},")
-            lines.append("};\n")
-
-    lines.append(f"static const lv_font_fmt_txt_cmap_t {name}_cmaps[] = {{")
-    for ci, (ctype, rstart, rlen, gstart, rels) in enumerate(cmaps):
-        ulist = f"{name}_unicode_list_{ci}" if rels is not None else "NULL"
-        llen = len(rels) if rels is not None else 0
-        lines.append(
-            f"    {{.range_start = {rstart}, .range_length = {rlen}, .glyph_id_start = {gstart}, "
-            f".unicode_list = {ulist}, .glyph_id_ofs_list = NULL, .list_length = {llen}, "
-            f".type = LV_FONT_FMT_TXT_CMAP_{ctype}}},"
-        )
-    lines.append("};\n")
-
-    lines.append(f"static lv_font_fmt_txt_glyph_cache_t {name}_cache;")
-    lines.append(f"static const lv_font_fmt_txt_dsc_t {name}_dsc = {{")
-    lines.append(f"    .glyph_bitmap = {name}_bitmap,")
-    lines.append(f"    .glyph_dsc = {name}_glyph_dsc,")
-    lines.append(f"    .cmaps = {name}_cmaps,")
-    lines.append(f"    .kern_dsc = NULL,")
-    lines.append(f"    .kern_scale = 0,")
-    lines.append(f"    .cmap_num = {len(cmaps)},")
-    lines.append(f"    .bpp = 4,")
-    lines.append(f"    .kern_classes = 0,")
-    lines.append(f"    .bitmap_format = 0,")
-    lines.append(f"    .cache = &{name}_cache")
-    lines.append("};\n")
-
-    lines.append(f"const lv_font_t {name} = {{")
-    lines.append("    .get_glyph_dsc = lv_font_get_glyph_dsc_fmt_txt,")
-    lines.append("    .get_glyph_bitmap = lv_font_get_bitmap_fmt_txt,")
-    lines.append(f"    .line_height = {line_height},")
-    lines.append(f"    .base_line = {base_line},")
-    lines.append("    .subpx = LV_FONT_SUBPX_NONE,")
-    lines.append("    .underline_position = -2,")
-    lines.append("    .underline_thickness = 2,")
-    lines.append(f"    .dsc = &{name}_dsc")
-    lines.append("};\n")
-
-    print(f"Generated {name}: {len(mapped_cps)} glyphs, {len(glyph_bitmaps):,} bytes bitmap, line_h={line_height}, base={base_line}")
-    return "\n".join(lines)
+    print(f"{name:14s}: {len(glyphs):3d} glyphs, {len(bitmaps):7,d} bytes, line_h={line_height}, mid_ofs={mid_ofs}")
+    return "\n".join(lines), len(bitmaps)
 
 
 def main():
-    c_parts = [
-        '#include "ui_fonts.h"\n',
-        '#ifndef LV_ATTRIBUTE_LARGE_CONST',
-        '#define LV_ATTRIBUTE_LARGE_CONST',
-        '#endif\n',
+    c_parts = ['#include "aa_fonts.h"\n']
+    total_bm = 0
+
+    specs = [
+        ("font_num_144", DIN_BOLD, 0, 144, "0123456789:.- ", True, True),
+        ("font_num_116", DIN_BOLD, 0, 116, "0123456789:.- ", True, True),
+        ("font_num_84",  DIN_BOLD, 0,  84, "0123456789:.-+s ", True, True),
+        ("font_num_52",  DIN_BOLD, 0,  52, "0123456789:.-+%/°ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ", True, True),
+        ("font_zh_34",   HIRAGINO_W6, 2, 34, ASCII_PRINT + EXTRA_SYM + CJK_CHARS, False, False),
+        ("font_zh_26",   HIRAGINO_W6, 2, 26, ASCII_PRINT + EXTRA_SYM + CJK_CHARS, False, False),
+        ("font_zh_20",   HIRAGINO_W6, 2, 20, ASCII_PRINT + EXTRA_SYM + CJK_CHARS, False, False),
     ]
 
-    # 1. Hero 144px DIN Bold tabular numerals (tight optical bounds: ~106px ink height = 10mm!)
-    c_parts.append(render_font_c("font_din_144", DIN_BOLD, 0, 144, "0123456789:.- ", tabular_digits=True, tight_metrics=True))
-
-    # 2. Secondary 68px DIN Bold (gear badge G1..G6, RPM hero, sub-clocks)
-    c_parts.append(render_font_c("font_din_68", DIN_BOLD, 0, 68, "0123456789:.-+%/°ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ", tabular_digits=True, tight_metrics=True))
-
-    # 3. Primary 28px Bold UI Chinese + ASCII (list titles, big buttons, status)
-    c_parts.append(render_font_c("font_ui_28", HIRAGINO_W6, 2, 28, ASCII_PRINT + EXTRA_SYM + CJK_CHARS, tabular_digits=False))
-
-    # 4. Minimum 22px Bold UI Chinese + ASCII (secondary tags, units — hard physical floor >= 2.1mm)
-    c_parts.append(render_font_c("font_ui_22", HIRAGINO_W6, 2, 22, ASCII_PRINT + EXTRA_SYM + CJK_CHARS, tabular_digits=False))
+    for sp in specs:
+        src, sz = build_font(*sp)
+        c_parts.append(src)
+        total_bm += sz
 
     h_code = """#pragma once
-#include <lvgl.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-LV_FONT_DECLARE(font_din_144);
-LV_FONT_DECLARE(font_din_68);
-LV_FONT_DECLARE(font_ui_28);
-LV_FONT_DECLARE(font_ui_22);
+typedef struct {
+  uint16_t codepoint;
+  uint32_t bmOffset;
+  uint8_t  advW;
+  uint8_t  boxW;
+  uint8_t  boxH;
+  int8_t   ofsX;
+  int16_t  ofsYTop;   // signed Y from baseline to top of bitmap (negative = above baseline)
+} AaGlyph;
+
+typedef struct {
+  const uint8_t *bitmap;
+  const AaGlyph *glyphs;  // sorted ascending by codepoint for O(log N) binary search
+  uint16_t glyphCount;
+  uint16_t lineHeight;
+  int16_t  baseLine;
+  int16_t  midOfs;        // ink vertical center relative to baseline (negative)
+} AaFont;
+
+extern const AaFont font_num_144;
+extern const AaFont font_num_116;
+extern const AaFont font_num_84;
+extern const AaFont font_num_52;
+extern const AaFont font_zh_34;
+extern const AaFont font_zh_26;
+extern const AaFont font_zh_20;
 
 #ifdef __cplusplus
 }
 #endif
 """
 
-    h_path = os.path.join(OUT_DIR, "ui_fonts.h")
-    c_path = os.path.join(OUT_DIR, "ui_fonts.c")
+    h_path = os.path.join(OUT_DIR, "aa_fonts.h")
+    c_path = os.path.join(OUT_DIR, "aa_fonts.c")
     with open(h_path, "w", encoding="utf-8") as f:
         f.write(h_code)
     with open(c_path, "w", encoding="utf-8") as f:
         f.write("\n".join(c_parts))
-    print(f"Wrote {h_path} and {c_path} ({os.path.getsize(c_path):,} bytes)")
+    print(f"Total 4bpp font bitmap data: {total_bm:,} bytes ({total_bm/1024:.1f} KB)")
 
 
 if __name__ == "__main__":

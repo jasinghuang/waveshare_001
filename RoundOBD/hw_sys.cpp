@@ -236,11 +236,21 @@ void hwEarlyPowerInit() {
     // AMOLED panel VDD is fed by AXP2101 BLDO1 (3.3V) on Waveshare 1.75 / 1.75-G (leave ALDOs at board defaults)
     sPmu.setBLDO1Voltage(3300);
     sPmu.enableBLDO1();
+
+    // Explicit LiPo battery charging configuration for 2-pin MX1.25 battery (no NTC thermistor wire)
+    sPmu.disableTSPinMeasure();
     sPmu.enableBattDetection();
     sPmu.enableBattVoltageMeasure();
     sPmu.enableVbusVoltageMeasure();
     sPmu.enableSystemVoltageMeasure();
     sPmu.enableTemperatureMeasure();
+    sPmu.setPrechargeCurr(XPOWERS_AXP2101_PRECHARGE_50MA);
+    sPmu.setChargerConstantCurr(XPOWERS_AXP2101_CHG_CUR_300MA);
+    sPmu.setChargerTerminationCurr(XPOWERS_AXP2101_CHG_ITERM_25MA);
+    sPmu.setChargeTargetVoltage(XPOWERS_AXP2101_CHG_VOL_4V2);
+    sPmu.enableCellbatteryCharge();
+    sPmu.setChargingLedMode(XPOWERS_CHG_LED_CTRL_CHG);
+
     sPmu.setSysPowerDownVoltage(3100);
     sPmu.setPowerKeyPressOffTime(XPOWERS_POWEROFF_4S);
     sPmu.disableIRQ(XPOWERS_AXP2101_ALL_IRQ);
@@ -848,18 +858,18 @@ void hwPoll(float dt) {
   if (gHw.pmuOk && (now - sLastPmuPoll >= 1500)) {
     sLastPmuPoll = now;
     if (i2cLock(15)) {
-      gHw.batPresent = sPmu.isBatteryConnect();
+      gHw.batMv      = (int)sPmu.getBattVoltage();
+      gHw.batPresent = sPmu.isBatteryConnect() || (gHw.batMv > 2500);
       gHw.charging   = sPmu.isCharging();
       gHw.usbPresent = sPmu.isVbusIn();
-      gHw.batMv      = (int)sPmu.getBattVoltage();
       gHw.batPct     = gHw.batPresent ? sPmu.getBatteryPercent() : 100;
       gHw.pmuTempC   = sPmu.getTemperature();
       i2cUnlock();
     }
   }
 
-  // 2. Poll QMI8658 6-axis IMU at ~50Hz for G-meter & step counter
-  if (gHw.imuOk && (now - sLastImuPoll >= 20)) {
+  // 2. Poll QMI8658 6-axis IMU at ~25Hz for G-meter & step counter
+  if (gHw.imuOk && (now - sLastImuPoll >= 40)) {
     sLastImuPoll = now;
     float ax = 0, ay = 0, az = 1.0f;
     bool got = false;
@@ -893,6 +903,10 @@ void hwPoll(float dt) {
 
 bool hwPwrShortPressed() {
   if (!gHw.pmuOk) return false;
+  static uint32_t sLastCheck = 0;
+  uint32_t now = millis();
+  if (now - sLastCheck < 100) return false;
+  sLastCheck = now;
   bool hit = false;
   if (i2cLock(10)) {
     // Direct INTSTS2 read avoids XPowersLib 0.3.3 getIrqStatus() I2C error -1 -> 0xFF bug
