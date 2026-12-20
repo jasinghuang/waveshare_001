@@ -2916,19 +2916,14 @@
 
           const midY = y + OBD_ROW_H / 2;
           const dist = Math.abs(midY - CENTER);
-          // Contour-matched watch pill card pulled gently inward so left/right text feel cohesive & bold
-          const pillHalfW = Math.min(196, Math.round(Math.sqrt(Math.max(4000, 214 * 214 - dist * dist))));
-          const cardH = 92;
-          frameBox(CENTER - pillHalfW, midY - cardH / 2, pillHalfW * 2, cardH, 28, t.surface, t.rim, 1.3);
-
-          const pad = 22;
-          const xL = CENTER - pillHalfW + pad;
-          const xR = CENTER + pillHalfW - pad;
+          // Unboxed pure hairline layout pulled gently inward with big 35px/38px typography
+          const halfW = Math.min(176, Math.round(Math.sqrt(Math.max(4000, 200 * 200 - dist * dist))));
+          const xL = CENTER - halfW;
+          const xR = CENTER + halfW;
           const lblX = r.dotCol ? xL + 22 : xL;
 
-          // Auto-fit label & value at bold 33px/37px so nothing collides on curved top/bottom cards
           const availTotal = xR - lblX;
-          let lblSize = 33, valSize = 37;
+          let lblSize = 34, valSize = 38;
           ctx.font = `700 ${lblSize}px ${fam}`;
           let lw = ctx.measureText(r.label).width;
           ctx.font = `800 ${valSize}px ${fam}`;
@@ -2943,6 +2938,10 @@
           label(r.label, lblX, midY, lblSize, r.dotCol ? 700 : 600,
                 r.id === 'dtc' && state.dtcs.length ? t.danger : (r.dotCol ? t.bone : t.subText), 'left', fam);
           label(r.val, xR, midY, valSize, 800, r.col, 'right', fam);
+
+          if (i < rows.length - 1) {
+            line(xL, y + OBD_ROW_H, xR, y + OBD_ROW_H, 1.2, t.rim, 'butt');
+          }
         });
 
         drawScrollFade(LIST_TOP, LIST_BOT);
@@ -3693,6 +3692,8 @@
         dot(CENTER - stW / 2 - 11, sy, 11, leftCol);
         label(statusLine, CENTER + 6, sy + 1, 26, 700, t.bone, 'center', fam);
 
+        line(78, 96, 388, 96, 1.2, t.hairline, isHike ? 'round' : 'butt');
+
         ctx.save();
         ctx.beginPath();
         ctx.rect(0, SETUP_LIST_TOP, 466, SETUP_VIEW_H);
@@ -3704,26 +3705,22 @@
 
           const midY = y + SETUP_ROW_H / 2;
           const dist = Math.abs(midY - CENTER);
-          // Contour-matched watch pill card pulled inward so 35px bold text fills the row cleanly
-          const pillHalfW = Math.min(196, Math.round(Math.sqrt(Math.max(4000, 214 * 214 - dist * dist))));
-          const cardH = 92;
-          frameBox(CENTER - pillHalfW, midY - cardH / 2, pillHalfW * 2, cardH, 28, t.surface, t.rim, 1.3);
-
-          const pad = 22;
-          const xL = CENTER - pillHalfW + pad;
-          const xR = CENTER + pillHalfW - pad;
+          // Unboxed pure hairline layout pulled gently inward with big 36px typography
+          const halfW = Math.min(176, Math.round(Math.sqrt(Math.max(4000, 200 * 200 - dist * dist))));
+          const xL = CENTER - halfW;
+          const xR = CENTER + halfW;
           const nameX = row.dot ? xL + 22 : xL;
           const valStr = row.getVal();
 
           const availTotal = xR - nameX;
-          let nameFont = 35, valSize = 35;
+          let nameFont = 36, valSize = 36;
           ctx.font = `700 ${nameFont}px ${fam}`;
           let nw = ctx.measureText(row.name).width;
           ctx.font = `800 ${valSize}px ${fam}`;
           let vw = ctx.measureText(valStr).width;
-          while ((nw + vw + 16 > availTotal) && valSize > 24) {
+          while ((nw + vw + 18 > availTotal) && valSize > 24) {
             valSize -= 2;
-            if (nw + vw + 16 > availTotal + 24 && nameFont > 28) nameFont -= 2;
+            if (nw + vw + 18 > availTotal + 24 && nameFont > 28) nameFont -= 2;
             ctx.font = `700 ${nameFont}px ${fam}`; nw = ctx.measureText(row.name).width;
             ctx.font = `800 ${valSize}px ${fam}`; vw = ctx.measureText(valStr).width;
           }
@@ -3731,6 +3728,10 @@
           if (row.dot) dot(xL + 7, midY, 11, row.dot(t));
           label(row.name, nameX, midY, nameFont, row.dot ? 700 : 600, row.dot ? t.bone : t.subText, 'left', fam);
           label(valStr, xR, midY, valSize, 800, row.getCol(t), 'right', fam);
+
+          if (i < rows.length - 1) {
+            line(xL, y + SETUP_ROW_H, xR, y + SETUP_ROW_H, 1.2, t.rim, isHike ? 'round' : 'butt');
+          }
         });
 
         drawScrollFade(SETUP_LIST_TOP, LIST_BOT, t.bgRgb || '0,0,0');
