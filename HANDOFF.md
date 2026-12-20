@@ -145,4 +145,7 @@
 - PWR 键防误触发：`XPowersLib 0.3.3` 的 `getIrqStatus()` 在 I2C 失败返回 `-1` 时会被当成 `0xFF`，固件改用直接读 `XPOWERS_AXP2101_INTSTS2` 判断短按。
 - 音频功放：`ES8311` 使用经实机验证的 `BCLK` 派生时钟初始化（`reg01=0xBF`, `reg44=0x58`），功放使能脚 `GPIO46` 空闲 3.5 秒自动拉低以消除底噪与省电。
 - Arduino `.ino` 自动原型生成在文件顶部执行，用作函数参数的结构体（如 `Theme`）必须声明在 `.h` 头文件中，不能放在 `.ino` 内部。
-- **踩坑记录（2026-12-20）**：`SensorLib 0.5.2` 中已弃用的 `SensorQMI8658.hpp` 在调用 `sQmi.begin(Wire, 0x6B, SDA, SCL)` 时会在 `ComplexStaticDeviceWithHal::begin` 触发 `Core 1 panic (InstrFetchProhibited, PC=0x00000000)` 导致反复重启黑屏；改用直接 I2C 读写寄存器（`WHO_AM_I=0x05`, `CTRL1=0x40`, `CTRL2=0x15`, `CTRL7=0x01`, `0x35..0x3A`）彻底解决。另必须设置 `Serial.setTxTimeoutMs(0)` 与 `Wire.setTimeOut(50); Wire.setTimeout(20);` 防止脱离串口监视器或休眠器件阻塞。
+- **踩坑记录（2026-12-20）**：
+  1. `SensorLib 0.5.2` 中已弃用的 `SensorQMI8658.hpp` 在调用 `sQmi.begin(Wire, 0x6B, SDA, SCL)` 时会在 `ComplexStaticDeviceWithHal::begin` 触发 `Core 1 panic (InstrFetchProhibited, PC=0x00000000)` 导致反复重启黑屏；改用直接 I2C 读写寄存器（`WHO_AM_I=0x05`, `CTRL1=0x40`, `CTRL2=0x15`, `CTRL7=0x01`, `0x35..0x3A`）彻底解决。另必须设置 `Serial.setTxTimeoutMs(0)` 与 `Wire.setTimeOut(50); Wire.setTimeout(20);`，共用 I2C 速率 `100 kHz` 兼容 `LC76G`，防止脱离串口监视器或休眠器件阻塞。
+  2. `Arduino_CO5300::setRotation()` 不支持 90°/270°（仅翻转 X/Y），软件屏幕旋转必须作用于 `Arduino_Canvas`（`gfx->setRotation(r)`）。
+  3. **macOS + ESP32-S3 原生 USB-Serial/JTAG + `esptool v5.3.0` 刷机后黑屏陷阱**：`arduino-cli upload` 结束时默认执行 `--after hard-reset`（`Hard resetting via RTS pin...`），会触发 `rst:0x15 (USB_UART_CHIP_RESET), boot:0x23 (DOWNLOAD(USB/UART0))` 并停留在 ROM 下载模式（`waiting for download`），导致刷机成功却全程黑屏无串口日志。解决：刷机后追加一次 `esptool --chip esp32s3 --port <PORT> --before no-reset --after watchdog-reset read-mac`（已封装到 `RoundOBD/flash.sh`），强制从 Flash 正常启动。实机已验证 8 颗外设全通：`PMU=1, TCA=1, LCD=1, TP=1, RTC=1, IMU=1, SD=1(29806MB), AUD=1, GPS=1`。

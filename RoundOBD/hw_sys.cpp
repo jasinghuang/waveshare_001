@@ -227,13 +227,13 @@ static bool tcaInit() {
 void hwEarlyPowerInit() {
   sI2cMux = xSemaphoreCreateMutex();
   Wire.begin(IIC_SDA, IIC_SCL);
-  Wire.setClock(400000);
+  Wire.setClock(100000);
   Wire.setTimeOut(50);
   Wire.setTimeout(20);
 
   if (sPmu.begin(Wire, AXP2101_SLAVE_ADDRESS, IIC_SDA, IIC_SCL)) {
     gHw.pmuOk = true;
-    // AMOLED panel VDD is fed by AXP2101 BLDO1 (3.3V) on 1.75 / 1.75-G
+    // AMOLED panel VDD is fed by AXP2101 BLDO1 (3.3V) on Waveshare 1.75 / 1.75-G (leave ALDOs at board defaults)
     sPmu.setBLDO1Voltage(3300);
     sPmu.enableBLDO1();
     sPmu.enableBattDetection();

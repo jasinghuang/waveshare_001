@@ -1165,7 +1165,8 @@ static void formatSettingVal(const char *id, const Theme &t, char *out, size_t s
 
 static void applyDisplayRotation() {
   uint8_t r = gCfg.rotation % 4;
-  sPanel->setRotation(r);
+  // CO5300 hardware does not support 90/270 rotation; rotate in PSRAM Arduino_Canvas instead
+  gfx->setRotation(r);
   // CST9217 native panel orientation is 180 deg inverted relative to CO5300 rotation 0
   if (r == 0)      { sTouch.setSwapXY(false); sTouch.setMirrorXY(true,  true);  }
   else if (r == 1) { sTouch.setSwapXY(true);  sTouch.setMirrorXY(false, true);  }
@@ -1680,15 +1681,12 @@ void setup() {
   hwEarlyPowerInit();
 
   // 2. Initialize 466x466 CO5300 AMOLED & PSRAM Canvas at 80MHz QSPI
-  if (!gfx->begin(LCD_QSPI_HZ)) {
-    Serial.println("[LCD] CO5300 begin failed");
-  }
+  gfx->begin(LCD_QSPI_HZ);
   gfx->setUTF8Print(true);
   sPanel->setBrightness(hwBrightnessValue());
-  // Immediate visual feedback so screen illuminates before BLE/SD finish init
   const Theme &bootT = activeTheme();
   gfx->fillScreen(bootT.bg);
-  gfx->fillCircle(CX, CY - 34, 6, bootT.signal);
+  gfx->fillCircle(CX, CY - 34, 8, bootT.signal);
   drawText("ROUNDOBD", CX, CY + 6, u8g2_font_helvB24_tf, bootT.bone, 0);
   gfx->flush();
 
@@ -1713,7 +1711,9 @@ void setup() {
   gApp.screen = (gCfg.appMode == 1) ? SCR_HIKE_NAV : SCR_CLOCK;
   gApp.lastActivityMs = millis();
   audioPlay(SFX_OK);
-  Serial.println("[SYS] RoundOBD v" FW_VERSION " ready");
+  Serial.printf("[SYS] RoundOBD ready | PMU=%d TCA=%d TP=%d RTC=%d IMU=%d SD=%d(%luMB) AUD=%d\n",
+                gHw.pmuOk, gHw.tcaOk, gHw.touchOk, gHw.rtcOk, gHw.imuOk,
+                gHw.sdOk, (unsigned long)gHw.sdTotalMB, gHw.audioOk);
 }
 
 void loop() {
