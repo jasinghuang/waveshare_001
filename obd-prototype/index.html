@@ -1520,7 +1520,7 @@
         {
           id: 'ble',
           modes: ['CAR'],
-          name: '蓝牙 OBD',
+          name: '蓝牙',
           getVal: () => state.bleConnected ? `${state.bleDeviceName} ›` : '未连接 ›',
           getCol: t => state.bleConnected ? t.go : t.danger,
           dot: t => state.bleConnected ? t.go : t.danger,
@@ -3694,14 +3694,27 @@
           const xL = CENTER - halfW + 4;
           const xR = CENTER + halfW - 8;
 
+          const nameFont = 31;
+          const nameX = row.dot ? xL + 26 : xL;
           if (row.dot) {
             dot(xL + 8, midY, 11, row.dot(t));
-            label(row.name, xL + 26, midY, 32, 700, t.bone, 'left', fam);
+            label(row.name, nameX, midY, nameFont, 700, t.bone, 'left', fam);
           } else {
-            label(row.name, xL, midY, 32, 600, t.subText, 'left', fam);
+            label(row.name, nameX, midY, nameFont, 600, t.subText, 'left', fam);
           }
 
-          label(row.getVal(), xR, midY, 32, 800, row.getCol(t), 'right', fam);
+          // Auto-fit right value font size so long BLE names never touch the left label
+          const valStr = row.getVal();
+          ctx.font = `700 ${nameFont}px ${fam}`;
+          const nameW = ctx.measureText(row.name).width;
+          const availValW = Math.max(80, xR - (nameX + nameW + 22));
+          let valSize = 31;
+          ctx.font = `800 ${valSize}px ${fam}`;
+          while (valSize > 22 && ctx.measureText(valStr).width > availValW) {
+            valSize -= 2;
+            ctx.font = `800 ${valSize}px ${fam}`;
+          }
+          label(valStr, xR, midY, valSize, 800, row.getCol(t), 'right', fam);
 
           if (i < rows.length - 1) {
             line(xL, y + SETUP_ROW_H, xR, y + SETUP_ROW_H, 1.2, t.rim, isHike ? 'round' : 'butt');
