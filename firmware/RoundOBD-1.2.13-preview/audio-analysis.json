@@ -1,0 +1,86 @@
+{
+  "tap": {
+    "samples": 1680,
+    "peak": 5494,
+    "dc": -0.8398809523809524,
+    "milliseconds": 35.0
+  },
+  "ok": {
+    "samples": 7200,
+    "peak": 10700,
+    "dc": 0.1938888888888889,
+    "milliseconds": 150.0
+  },
+  "back": {
+    "samples": 6960,
+    "peak": 8828,
+    "dc": -0.3343390804597701,
+    "milliseconds": 145.0
+  },
+  "shift_up": {
+    "samples": 13680,
+    "peak": 14985,
+    "dc": -18.851608187134502,
+    "milliseconds": 285.0
+  },
+  "shift_perfect": {
+    "samples": 13680,
+    "peak": 16611,
+    "dc": -18.697880116959066,
+    "milliseconds": 285.0
+  },
+  "shift_early": {
+    "samples": 13680,
+    "peak": 14332,
+    "dc": -19.63311403508772,
+    "milliseconds": 285.0
+  },
+  "shift_late": {
+    "samples": 13680,
+    "peak": 14449,
+    "dc": 18.10855263157895,
+    "milliseconds": 285.0
+  },
+  "shift_down": {
+    "samples": 15360,
+    "peak": 12251,
+    "dc": 37.64954427083333,
+    "milliseconds": 320.0
+  },
+  "f1_light": {
+    "samples": 5280,
+    "peak": 6435,
+    "dc": 0.3384469696969697,
+    "milliseconds": 110.0
+  },
+  "f1_go": {
+    "samples": 13440,
+    "peak": 14085,
+    "dc": 0.14032738095238095,
+    "milliseconds": 280.0
+  },
+  "finish": {
+    "samples": 16800,
+    "peak": 12540,
+    "dc": -0.1419642857142857,
+    "milliseconds": 350.0
+  },
+  "warn": {
+    "samples": 8640,
+    "peak": 10898,
+    "dc": -14.31087962962963,
+    "milliseconds": 180.0
+  },
+  "sos_dot": {
+    "samples": 6720,
+    "peak": 13520,
+    "dc": -0.0040178571428571425,
+    "milliseconds": 140.0
+  },
+  "sos_dash": {
+    "samples": 20160,
+    "peak": 15045,
+    "dc": -0.001488095238095238,
+    "milliseconds": 420.0
+  }
+}

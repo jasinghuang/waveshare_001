@@ -1,0 +1,53 @@
+--- v5.5.4/i2c_master.c
++++ backport/i2c_master.c
+@@ -10,6 +10,10 @@
+ #include <sys/lock.h>
+ #include "esp_rom_sys.h"
+ #include "sdkconfig.h"
++#include "esp_idf_version.h"
++#if ESP_IDF_VERSION != ESP_IDF_VERSION_VAL(5, 5, 4)
++#error "This I2C backport requires the ESP-IDF 5.5.4 SDK bundled with Arduino-ESP32 3.3.10"
++#endif
+ #include "esp_types.h"
+ #include "esp_attr.h"
+ #if CONFIG_I2C_ENABLE_DEBUG_LOG
+@@ -711,6 +715,9 @@
+ 
+     i2c_ll_txfifo_rst(hal->dev);
+     i2c_ll_rxfifo_rst(hal->dev);
++    // A new transaction must not inherit an unfinished read or pending IRQ from the previous one.
++    i2c_master->contains_read = false;
++    i2c_ll_clear_intr_mask(hal->dev, I2C_LL_INTR_MASK);
+     i2c_ll_enable_intr_mask(hal->dev, I2C_LL_MASTER_EVENT_INTR);
+     portEXIT_CRITICAL(&i2c_master->base->spinlock);
+ 
+@@ -804,13 +811,16 @@
+         i2c_master->trans_done = true;
+         i2c_master->event = I2C_EVENT_DONE;
+     }
+-    if (i2c_master->event != I2C_EVENT_ALIVE) {
+-        xQueueSendFromISR(i2c_master->event_queue, (void *)&i2c_master->event, &HPTaskAwoken);
+-    }
+     if (i2c_master->contains_read == true) {
+         if (int_mask & I2C_LL_INTR_MST_COMPLETE || int_mask & I2C_LL_INTR_END_DETECT) {
+             i2c_isr_receive_handler(i2c_master);
+         }
++    }
++
++    // A waiter on the other core may start the next transfer as soon as it is notified.
++    // Finish copying RX data while the current transaction still owns its buffers.
++    if (i2c_master->event != I2C_EVENT_ALIVE) {
++        xQueueSendFromISR(i2c_master->event_queue, (void *)&i2c_master->event, &HPTaskAwoken);
+     }
+ 
+     if (i2c_master->async_trans) {
+@@ -1387,6 +1397,9 @@
+     i2c_ll_txfifo_rst(hal->dev);
+     i2c_ll_rxfifo_rst(hal->dev);
+     i2c_ll_master_set_fractional_divider(hal->dev, 0, 0);
++    // Probes have no read buffers; discard read state and raw IRQs before enabling completion.
++    bus_handle->contains_read = false;
++    i2c_ll_clear_intr_mask(hal->dev, I2C_LL_INTR_MASK);
+     i2c_ll_enable_intr_mask(hal->dev, I2C_LL_MASTER_EVENT_INTR);
+     // 20ms is sufficient for stretch, since there is no device config on probe operation.
+     i2c_hal_master_set_scl_timeout_val(hal, 20 * 1000, bus_handle->base->clk_src_freq_hz);

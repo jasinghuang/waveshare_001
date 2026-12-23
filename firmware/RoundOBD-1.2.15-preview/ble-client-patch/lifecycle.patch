@@ -1,0 +1,119 @@
+--- Arduino-ESP32-3.3.10/BLEClient.cpp
++++ project/BLEClient.cpp
+@@ -38,6 +38,10 @@
+  ***************************************************************************/
+ 
+ #include "Arduino.h"
++#include "esp_arduino_version.h"
++#if ESP_ARDUINO_VERSION != ESP_ARDUINO_VERSION_VAL(3,3,10)
++#error "This BLE lifecycle patch requires Arduino-ESP32 3.3.10"
++#endif
+ #if SOC_BLE_SUPPORTED
+ #include <esp_bt.h>
+ #endif
+@@ -928,6 +932,7 @@
+   }
+ 
+   if (m_conn_id != BLE_HS_CONN_HANDLE_NONE || m_isConnected || m_pTaskData != nullptr) {
++    Serial.printf("[BLE-CORE] busy handle=%u connected=%d pending=%d\n",m_conn_id,m_isConnected,m_pTaskData!=nullptr);
+     log_e("Client busy, connected to %s, id=%u", m_peerAddress.toString().c_str(), getConnId());
+     return false;
+   }
+@@ -952,6 +957,10 @@
+ 
+   m_peerAddress = address;
+ 
++  clearServices();
++  BLETaskData taskData(this);
++  m_pTaskData = &taskData;
++  uint32_t waitMs = timeoutMs == portMAX_DELAY ? m_connectTimeout : timeoutMs;
+   int rc = 0;
+ 
+   /* Try to connect the the advertiser.  Allow 30 seconds (30000 ms) for
+@@ -959,7 +968,7 @@
+    *  Loop on BLE_HS_EBUSY if the scan hasn't stopped yet.
+    */
+   do {
+-    rc = ble_gap_connect(BLEDevice::m_ownAddrType, &peerAddr_t, m_connectTimeout, &m_pConnParams, BLEClient::handleGAPEvent, this);
++    rc = ble_gap_connect(BLEDevice::m_ownAddrType, &peerAddr_t, waitMs, &m_pConnParams, BLEClient::handleGAPEvent, this);
+     switch (rc) {
+       case 0: break;
+ 
+@@ -989,16 +998,18 @@
+ 
+   if (rc != 0) {
+     m_lastErr = rc;
+-    return false;
+-  }
+-
+-  BLETaskData taskData(this);
+-  m_pTaskData = &taskData;
++    m_pTaskData = nullptr;
++    Serial.printf("[BLE-CORE] connect failed rc=%d handle=%u\n",rc,m_conn_id);
++    if(m_conn_id != BLE_HS_CONN_HANDLE_NONE) ble_gap_terminate(m_conn_id, BLE_ERR_REM_USER_CONN_TERM);
++    return false;
++  }
+ 
+   // Wait for the connect timeout time +1 second for the connection to complete
+-  if (!BLEUtils::taskWait(taskData, m_connectTimeout + 1000)) {
++  if (!BLEUtils::taskWait(taskData, waitMs + 1000)) {
+     // If a connection was made but no response from MTU exchange proceed anyway
+-    if (isConnected()) {
++    struct ble_gap_conn_desc connection;
++    if (m_conn_id != BLE_HS_CONN_HANDLE_NONE && ble_gap_conn_find(m_conn_id, &connection) == 0 &&
++        !(BLESecurity::m_securityEnabled && BLESecurity::m_forceSecurity)) {
+       taskData.m_flags = 0;
+     } else {
+       // workaround; if the controller doesn't cancel the connection at the timeout, cancel it here.
+@@ -1014,9 +1025,13 @@
+   if (rc != 0) {
+     log_e("Connection failed; status=%d %s", rc, BLEUtils::returnCodeToString(rc));
+     m_lastErr = rc;
+-    return false;
+-  }
+-
++    m_pTaskData = nullptr;
++    Serial.printf("[BLE-CORE] connect failed rc=%d handle=%u\n",rc,m_conn_id);
++    if(m_conn_id != BLE_HS_CONN_HANDLE_NONE) ble_gap_terminate(m_conn_id, BLE_ERR_REM_USER_CONN_TERM);
++    return false;
++  }
++
++  Serial.printf("[BLE-CORE] connected handle=%u mtu=%u\n",m_conn_id,ble_att_mtu(m_conn_id));
+   m_isConnected = true;
+   m_pClientCallbacks->onConnect(this);
+ 
+@@ -1168,19 +1183,13 @@
+ 
+         client->m_conn_id = event->connect.conn_handle;
+ 
+-        rc = ble_gattc_exchange_mtu(client->m_conn_id, nullptr, nullptr);
+-        if (rc != 0) {
+-          log_e("BLEClient", "MTU exchange error; rc=%d %s", rc, BLEUtils::returnCodeToString(rc));
+-          break;
++        // ELM commands fit the mandatory ATT MTU. A peer retaining MTU 23 need
++        // not emit an MTU-change event, so GAP completion must release the waiter.
++        if (BLESecurity::m_securityEnabled && BLESecurity::m_forceSecurity) {
++          rc = BLESecurity::startSecurity(client->m_conn_id) ? 0 : BLE_HS_EAUTHEN;
++          if (rc == 0) return 0;
+         }
+-
+-        if (BLESecurity::m_securityEnabled && BLESecurity::m_forceSecurity) {
+-          BLESecurity::startSecurity(client->m_conn_id);
+-        }
+-
+-        // In the case of a multiconnecting device we ignore this device when
+-        // scanning since we are already connected to it
+-        // BLEDevice::addIgnored(client->m_peerAddress);
++        break;
+       } else {
+         client->m_conn_id = BLE_HS_CONN_HANDLE_NONE;
+         break;
+@@ -1437,7 +1446,7 @@
+   log_d(">> disconnect()");
+   int rc = 0;
+ 
+-  if (isConnected()) {
++  if (m_conn_id != BLE_HS_CONN_HANDLE_NONE) {
+     rc = ble_gap_terminate(m_conn_id, reason);
+     if (rc != 0 && rc != BLE_HS_ENOTCONN && rc != BLE_HS_EALREADY) {
+       m_lastErr = rc;

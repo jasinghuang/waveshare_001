@@ -1,5 +1,11 @@
 #include "hw_sys.h"
 #include "pin_config.h"
+#include "build_info.h"
+#include "continuous_clock.h"
+#include "audio_assets.h"
+#include <atomic>
+#include <esp_timer.h>
+#include <esp32-hal-i2c.h>
 
 #include <Wire.h>
 #include <Preferences.h>
@@ -10,6 +16,7 @@
 #include <FS.h>
 #include <math.h>
 #include <time.h>
+extern "C" int round_i2c_gnss_status(void);
 
 SysConfig gCfg = {};
 HwStatus  gHw  = {};
@@ -20,8 +27,11 @@ double gOriginLon = 102.9005;
 bool gOriginSet = false;
 
 static SemaphoreHandle_t sI2cMux = nullptr;
+static void gpsResetModule();
+static void gpsInit();
 static XPowersPMU sPmu;
 static SensorPCF85063 sRtc;
+static ContinuousClock sClock;
 static I2SClass sI2s;
 
 // Direct minimal QMI8658 I2C driver (avoids SensorLib 0.5.2 deprecated SensorQMI8658 NULL HAL panic)
@@ -62,10 +72,15 @@ static bool qmiReadAccelDirect(float &ax, float &ay, float &az) {
 }
 
 static bool sAudioReady = false;
-static bool sAudioIdle = false;
 static uint32_t sAmpHoldUntil = 0;
 static uint32_t sAmpOnAt = 0;
 static QueueHandle_t sAudioQ = nullptr;
+static QueueHandle_t sNmeaQ = nullptr;
+static std::atomic<uint32_t> sAudioGeneration{0};
+static std::atomic<uint8_t> sAudioVolume{0};
+static std::atomic<uint32_t> sAudioPlayed{0}, sAudioDropped{0}, sAudioWriteErrors{0};
+struct AudioEvent { uint8_t id; uint32_t queuedAt, generation; };
+static uint32_t sPlayingGeneration = 0;
 static File sGpxFile;
 static bool sGpxOpen = false;
 static uint32_t sLastPmuPoll = 0;
@@ -112,9 +127,10 @@ static void cfgSetDefaults() {
   gCfg.imuZeroX = 0.0f;
   gCfg.imuZeroY = 0.0f;
   gCfg.imuZeroZ = 1.0f;
-  gCfg.pb100 = 6.20f;
+  gCfg.pb100 = 0.0f;
   gCfg.obdMac[0] = '\0';
   gCfg.obdName[0] = '\0';
+  gCfg.obdAddressType = 0;
 }
 
 void cfgLoad() {
@@ -150,9 +166,10 @@ void cfgLoad() {
   gCfg.imuZeroX      = p.getFloat("izx", 0.0f);
   gCfg.imuZeroY      = p.getFloat("izy", 0.0f);
   gCfg.imuZeroZ      = p.getFloat("izz", 1.0f);
-  gCfg.pb100         = p.getFloat("pb100", 6.20f);
+  gCfg.pb100         = p.getFloat("pb100", 0.0f);
   String mac = p.getString("omac", "");
   String nam = p.getString("onam", "");
+  gCfg.obdAddressType = p.getUChar("oatype", 0) % 4;
   strncpy(gCfg.obdMac, mac.c_str(), sizeof(gCfg.obdMac) - 1);
   strncpy(gCfg.obdName, nam.c_str(), sizeof(gCfg.obdName) - 1);
   p.end();
@@ -189,6 +206,7 @@ void cfgSave() {
   p.putFloat("pb100", gCfg.pb100);
   p.putString("omac", gCfg.obdMac);
   p.putString("onam", gCfg.obdName);
+  p.putUChar("oatype", gCfg.obdAddressType);
   p.end();
 }
 
@@ -208,17 +226,16 @@ uint8_t hwBrightnessValue() {
 static bool tcaInit() {
   Wire.beginTransmission(I2C_ADDR_TCA9554);
   if (Wire.endTransmission() != 0) return false;
-  // Set P7 (GPS_RST) HIGH before switching it to output; keep P0..P6 as inputs
+  // RESET_N has its own pull-up; release it instead of driving it high.
   Wire.beginTransmission(I2C_ADDR_TCA9554);
-  Wire.write(0x01); // Output port register
-  Wire.write(1 << EXIO_GPS_RST);
-  Wire.endTransmission();
+  Wire.write(0x03);
+  Wire.write(0xff);
+  if(Wire.endTransmission()!=0) return false;
 
   Wire.beginTransmission(I2C_ADDR_TCA9554);
-  Wire.write(0x03); // Configuration register: 1=input, 0=output
-  Wire.write((uint8_t)(~(1 << EXIO_GPS_RST)));
-  Wire.endTransmission();
-  return true;
+  Wire.write(0x01);
+  Wire.write(0x00);
+  return Wire.endTransmission()==0;
 }
 
 // ============================================================================
@@ -263,6 +280,7 @@ void hwEarlyPowerInit() {
 
   gHw.tcaOk = tcaInit();
   delay(20);
+  gpsInit();
 }
 
 // ============================================================================
@@ -295,7 +313,8 @@ static uint32_t rtcReadUtcEpoch() {
   } else {
     return 0;
   }
-  if (dt.getYear() < 2024 || dt.getYear() > 2100) return 0;
+  if (dt.getYear() < 2024 || dt.getYear() > 2100 || dt.getMonth() < 1 || dt.getMonth() > 12 ||
+      dt.getDay() < 1 || dt.getDay() > 31 || dt.getHour() > 23 || dt.getMinute() > 59 || dt.getSecond() > 59) return 0;
   return civilToEpoch(dt.getYear(), dt.getMonth(), dt.getDay(),
                       dt.getHour(), dt.getMinute(), dt.getSecond());
 }
@@ -309,26 +328,18 @@ static void rtcWriteUtcEpoch(uint32_t utc) {
     sRtc.setDateTime(RTC_DateTime(tmv.tm_year + 1900, tmv.tm_mon + 1, tmv.tm_mday,
                                   tmv.tm_hour, tmv.tm_min, tmv.tm_sec));
     i2cUnlock();
+    sClock.setUtcSeconds(utc, esp_timer_get_time() / 1000);
   }
 }
 
-void hwGetLocalTime(int &year, int &mon, int &day, int &wday, int &hour, int &min, int &sec) {
-  static uint32_t sCachedUtc = 0;
-  static uint32_t sCachedMs = 0;
-  uint32_t nowMs = millis();
-  if (sCachedUtc == 0 || (nowMs - sCachedMs) > 15000) {
-    uint32_t e = rtcReadUtcEpoch();
-    if (e > 1700000000UL) {
-      sCachedUtc = e;
-      sCachedMs = nowMs;
-    } else if (sCachedUtc == 0) {
-      // Fallback to compile-time seed until GPS or manual sync sets RTC
-      sCachedUtc = 1766196000UL;
-      sCachedMs = nowMs;
-    }
+void hwGetLocalTime(int &year, int &mon, int &day, int &wday, int &hour, int &min, int &sec, int *millisecond) {
+  if (!sClock.initialized) {
+    uint32_t utc = rtcReadUtcEpoch();
+    sClock.setUtcSeconds(utc > 1700000000UL ? utc : FW_BUILD_EPOCH, esp_timer_get_time() / 1000);
   }
-  uint32_t utcNow = sCachedUtc + (nowMs - sCachedMs) / 1000;
-  int64_t localSec = (int64_t)utcNow + (int64_t)gCfg.tzOffset * 3600LL;
+  uint64_t utcMs = sClock.nowMs(esp_timer_get_time() / 1000);
+  if (millisecond) *millisecond = utcMs % 1000;
+  int64_t localSec = (int64_t)(utcMs / 1000) + (int64_t)gCfg.tzOffset * 3600LL;
   time_t tt = (time_t)localSec;
   struct tm tmv;
   gmtime_r(&tt, &tmv);
@@ -343,7 +354,7 @@ void hwGetLocalTime(int &year, int &mon, int &day, int &wday, int &hour, int &mi
 
 void hwAdjustClockMinutes(int deltaMin) {
   uint32_t e = rtcReadUtcEpoch();
-  if (e < 1700000000UL) e = 1766196000UL;
+  if (e < 1700000000UL) e = FW_BUILD_EPOCH;
   int64_t next = (int64_t)e + (int64_t)deltaMin * 60LL;
   if (next > 1700000000LL) rtcWriteUtcEpoch((uint32_t)next);
 }
@@ -372,11 +383,11 @@ static void gpxAppendPoint(double lat, double lon, float alt) {
     int y, m, d, wd, H, M, S;
     hwGetLocalTime(y, m, d, wd, H, M, S);
     char fname[48];
-    snprintf(fname, sizeof(fname), "/gpx/hike_%04d%02d%02d_%02d%02d.gpx", y, m, d, H, M);
+    snprintf(fname, sizeof(fname), "/gpx/hike_%04d%02d%02d_%02d%02d%02d.gpx", y, m, d, H, M, S);
     sGpxFile = SD_MMC.open(fname, FILE_WRITE);
     if (sGpxFile) {
       sGpxFile.println("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
-      sGpxFile.println("<gpx version=\"1.1\" creator=\"RoundOBD\">");
+      sGpxFile.println("<gpx version=\"1.1\" creator=\"RoundOBD\" xmlns=\"http://www.topografix.com/GPX/1/1\">");
       sGpxFile.println("<trk><name>WarmTrail</name><trkseg>");
       sGpxFile.flush();
       sGpxOpen = true;
@@ -384,7 +395,11 @@ static void gpxAppendPoint(double lat, double lon, float alt) {
   }
   if (sGpxOpen && sGpxFile) {
     sGpxFile.printf("<trkpt lat=\"%.6f\" lon=\"%.6f\"><ele>%.1f</ele></trkpt>\n", lat, lon, alt);
+    // Keep a complete XML document at every checkpoint, including after a reset.
+    size_t tail = sGpxFile.position();
+    sGpxFile.print("</trkseg></trk></gpx>\n");
     sGpxFile.flush();
+    sGpxFile.seek(tail);
     gHw.gpxPointsSaved++;
   }
 }
@@ -415,6 +430,27 @@ void hwClearTrack() {
 // ============================================================================
 // LC76G GNSS I2C DRIVER (Official Waveshare 0x50 / 0x54 Quectel Protocol)
 // ============================================================================
+static std::atomic<uint32_t> sGpsPolls{0}, sGpsTxErrors{0}, sGpsLenErrors{0}, sGpsDataErrors{0};
+static std::atomic<uint32_t> sGpsReadLength{0}, sGpsBytes{0}, sGpsQueued{0}, sGpsDropped{0};
+static std::atomic<uint32_t> sGpsValid{0}, sGpsBadChecksum{0}, sGpsLastRxMs{0}, sGpsLastValidMs{0};
+static std::atomic<uint32_t> sGpsLastReadError{0}, sGpsLastReadMs{0};
+static std::atomic<bool> sGpsTrace{false}, sGpsResetPending{false}, sGpsResetReady{false};
+
+void gpsRequestReset() { gHw.gpsFix=false;gHw.gpsOk=false;sGpsResetPending.store(true); }
+
+void gpsSetTrace(bool enabled) { sGpsTrace.store(enabled); }
+
+void gpsPrintStatus() {
+  uint32_t now=millis(), rx=sGpsLastRxMs.load(), valid=sGpsLastValidMs.load();
+  Serial.printf("[GPS] polls=%lu tx_errors=%lu len_errors=%lu data_errors=%lu pending=%lu bytes=%lu queued=%lu dropped=%lu valid=%lu bad_checksum=%lu rx_age=%ld valid_age=%ld fix=%d used=%d rtc_sync=%d read_error=%lu read_ms=%lu bus_status=%d\n",
+    (unsigned long)sGpsPolls.load(),(unsigned long)sGpsTxErrors.load(),(unsigned long)sGpsLenErrors.load(),
+    (unsigned long)sGpsDataErrors.load(),(unsigned long)sGpsReadLength.load(),(unsigned long)sGpsBytes.load(),
+    (unsigned long)sGpsQueued.load(),(unsigned long)sGpsDropped.load(),(unsigned long)sGpsValid.load(),
+    (unsigned long)sGpsBadChecksum.load(),rx?(long)(now-rx):-1L,valid?(long)(now-valid):-1L,
+    gHw.gpsFix,gHw.gpsSats,gHw.rtcSyncedFromGps,
+    (unsigned long)sGpsLastReadError.load(),(unsigned long)sGpsLastReadMs.load(),round_i2c_gnss_status());
+}
+
 static double nmeaToDeg(const char *s, char hemi) {
   if (!s || !s[0]) return 0.0;
   double v = atof(s);
@@ -426,7 +462,16 @@ static double nmeaToDeg(const char *s, char hemi) {
 }
 
 static void parseNmeaSentence(const char *line) {
-  if (line[0] != '$') return;
+  if(sGpsTrace.load()) Serial.printf("[GPS NMEA] %s\n",line);
+  if (line[0] != '$') { ++sGpsBadChecksum; return; }
+  const char *star = strchr(line, '*');
+  if (!star || strlen(star + 1) != 2) { ++sGpsBadChecksum; return; }
+  uint8_t sum = 0;
+  for (const char *c = line + 1; c < star; c++) sum ^= (uint8_t)*c;
+  char *end = nullptr;
+  unsigned long expected = strtoul(star + 1, &end, 16);
+  if (*end || expected != sum) { ++sGpsBadChecksum; return; }
+  ++sGpsValid;sGpsLastValidMs.store(millis());
   char buf[128];
   strncpy(buf, line, sizeof(buf) - 1);
   buf[sizeof(buf) - 1] = '\0';
@@ -452,6 +497,8 @@ static void parseNmeaSentence(const char *line) {
       gHw.lon = nmeaToDeg(fields[4], fields[5][0]);
       if (fields[9][0]) gHw.altM = atof(fields[9]);
 
+      gHw.gpsFixMs = millis();
+      if (gCfg.appMode != 1) return;
       if (!gOriginSet) {
         gOriginLat = gHw.lat;
         gOriginLon = gHw.lon;
@@ -495,89 +542,127 @@ static void parseNmeaSentence(const char *line) {
   }
 }
 
+enum class GpsIoResult { Ok, Busy, WriteError, ReadError };
+
+static GpsIoResult gpsReadRegister(uint16_t offset, uint8_t *bytes, size_t count) {
+  // LC76G needs turnaround time after a response before accepting another command.
+  // Wait outside the shared-bus lock so touch and telemetry remain responsive.
+  vTaskDelay(pdMS_TO_TICKS(10));
+  if(!i2cLock(40)) return GpsIoResult::Busy;
+  const uint8_t command[]={uint8_t(offset),uint8_t(offset>>8),0x51,0xaa,
+                           uint8_t(count),uint8_t(count>>8),0,0};
+  Wire.beginTransmission(I2C_ADDR_LC76G_W);Wire.write(command,sizeof(command));
+  uint8_t error=Wire.endTransmission();
+  size_t got=0;
+  esp_err_t readError=ESP_OK;
+  if(!error) {
+    // A split-address response belongs to its command; other peripherals must not interleave.
+    vTaskDelay(pdMS_TO_TICKS(10));
+    uint32_t started=millis();
+    // GNSS may stretch the clock; use a per-device wait without slowing other Wire callers.
+    readError=i2cRead(0,I2C_ADDR_LC76G_R,bytes,count,500,&got);
+    sGpsLastReadError.store(readError);sGpsLastReadMs.store(millis()-started);
+  }
+  i2cUnlock();
+  if(sGpsTrace.load() && (error || got!=count))
+    Serial.printf("[GPS IO] reg=%04x tx=%u got=%u want=%u read_error=%d read_ms=%lu\n",
+      offset,error,(unsigned)got,(unsigned)count,readError,(unsigned long)sGpsLastReadMs.load());
+  return error?GpsIoResult::WriteError:(!readError && got==count)?GpsIoResult::Ok:GpsIoResult::ReadError;
+}
+
+static void gpsResetModule() {
+  uint8_t output=0;
+  bool asserted=false,released=false;
+  if(gHw.tcaOk && i2cLock(40)) {
+    Wire.beginTransmission(I2C_ADDR_TCA9554);Wire.write(0x01);
+    if(Wire.endTransmission(false)==0 && Wire.requestFrom((uint8_t)I2C_ADDR_TCA9554,(size_t)1)==1) {
+      output=Wire.read();Wire.beginTransmission(I2C_ADDR_TCA9554);
+      Wire.write(0x01);Wire.write(output & ~(1<<EXIO_GPS_RST));
+      if(Wire.endTransmission()==0) {
+        Wire.beginTransmission(I2C_ADDR_TCA9554);Wire.write(0x03);
+        Wire.write((uint8_t)~(1<<EXIO_GPS_RST));asserted=Wire.endTransmission()==0;
+      }
+    }
+    // LC76G requires >=100ms low. Retain the lock until release so other callers
+    // cannot prevent deassertion; this runs only at startup or on explicit reset.
+    if(asserted) vTaskDelay(pdMS_TO_TICKS(120));
+    Wire.beginTransmission(I2C_ADDR_TCA9554);Wire.write(0x03);Wire.write(0xff);
+    released=Wire.endTransmission()==0;
+    // The module can pulse SDA while starting. Keep other I2C users out until boot settles.
+    if(asserted && released) vTaskDelay(pdMS_TO_TICKS(1500));
+    i2cUnlock();
+  }
+  Serial.printf("[GPS] module reset asserted=%d released=%d low_ms=%d settle_ms=%d\n",asserted,released,asserted?120:0,asserted&&released?1500:0);
+}
+
+static void gpsInit() {
+  gpsResetModule();
+  uint8_t length[4]={};
+  GpsIoResult result=gpsReadRegister(8,length,sizeof(length));
+  Serial.printf("[GPS] init result=%d clock=%lu read_error=%lu\n",int(result),(unsigned long)Wire.getClock(),(unsigned long)sGpsLastReadError.load());
+}
+
 static void gpsTask(void *) {
   static char nmeaLine[128];
-  int linePos = 0;
-
-  // Probe LC76G presence on I2C
+  int linePos=0;
   vTaskDelay(pdMS_TO_TICKS(600));
-  for (;;) {
-    uint8_t lenBuf[4] = {0};
-    bool ok = false;
-    if (i2cLock(40)) {
-      const uint8_t reqLen[8] = {0x08, 0x00, 0x51, 0xAA, 0x04, 0x00, 0x00, 0x00};
-      Wire.beginTransmission(I2C_ADDR_LC76G_W);
-      Wire.write(reqLen, sizeof(reqLen));
-      ok = (Wire.endTransmission() == 0);
-      i2cUnlock();
+  for(;;) {
+    if(sGpsResetPending.load()) {
+      sGpsResetReady.store(true);
+      while(sGpsResetPending.load()) vTaskDelay(pdMS_TO_TICKS(10));
+      sGpsResetReady.store(false);
+      linePos=0;if(sNmeaQ) xQueueReset(sNmeaQ);
     }
-    if (!ok) {
-      vTaskDelay(pdMS_TO_TICKS(2000));
-      continue;
+    ++sGpsPolls;
+    uint8_t lengthBytes[4]={};
+    GpsIoResult result=gpsReadRegister(0x0008,lengthBytes,sizeof(lengthBytes));
+    if(result!=GpsIoResult::Ok) {
+      if(result==GpsIoResult::WriteError) ++sGpsTxErrors;
+      else if(result==GpsIoResult::ReadError) ++sGpsLenErrors;
+      vTaskDelay(pdMS_TO_TICKS(1000));continue;
     }
-    gHw.gpsOk = true;
-    vTaskDelay(pdMS_TO_TICKS(60));
-
-    if (i2cLock(40)) {
-      if (Wire.requestFrom((uint8_t)I2C_ADDR_LC76G_R, (uint8_t)4) == 4) {
-        for (int i = 0; i < 4; i++) lenBuf[i] = Wire.read();
+    gHw.gpsOk=true;
+    uint32_t available=(uint32_t)lengthBytes[0]|((uint32_t)lengthBytes[1]<<8)|
+                        ((uint32_t)lengthBytes[2]<<16)|((uint32_t)lengthBytes[3]<<24);
+    sGpsReadLength.store(available);
+    if(!available) { vTaskDelay(pdMS_TO_TICKS(200));continue; }
+    // Bound each complete read to Wire's buffer and keep shared-bus occupancy short.
+    uint8_t bytes[128];
+    size_t count=min(available,(uint32_t)sizeof(bytes));
+    result=gpsReadRegister(0x2000,bytes,count);
+    if(result!=GpsIoResult::Ok) {
+      ++sGpsDataErrors;vTaskDelay(pdMS_TO_TICKS(1000));continue;
+    }
+    sGpsBytes.fetch_add(count);sGpsLastRxMs.store(millis());
+    if(sGpsTrace.load()) {
+      static uint32_t lastHead=0;
+      if(millis()-lastHead>=1000) {
+        Serial.printf("[GPS DATA] pending=%lu got=%u head=",(unsigned long)available,(unsigned)count);
+        for(size_t i=0;i<min(count,(size_t)24);++i) Serial.printf("%02x",bytes[i]);
+        Serial.println();lastHead=millis();
       }
-      i2cUnlock();
     }
-
-    uint32_t dataLen = (uint32_t)lenBuf[0] | ((uint32_t)lenBuf[1] << 8) |
-                       ((uint32_t)lenBuf[2] << 16) | ((uint32_t)lenBuf[3] << 24);
-    if (dataLen == 0 || dataLen > 2048) {
-      vTaskDelay(pdMS_TO_TICKS(900));
-      continue;
-    }
-
-    if (i2cLock(40)) {
-      uint8_t cmd[8] = {0x00, 0x20, 0x51, 0xAA, lenBuf[0], lenBuf[1], lenBuf[2], lenBuf[3]};
-      Wire.beginTransmission(I2C_ADDR_LC76G_W);
-      Wire.write(cmd, sizeof(cmd));
-      ok = (Wire.endTransmission() == 0);
-      i2cUnlock();
-    }
-    if (!ok) {
-      vTaskDelay(pdMS_TO_TICKS(900));
-      continue;
-    }
-    vTaskDelay(pdMS_TO_TICKS(50));
-
-    // Read NMEA stream in safe 64-byte Wire chunks so we never exceed RX buffer
-    uint32_t remaining = dataLen;
-    while (remaining > 0) {
-      uint8_t chunk = (remaining > 64) ? 64 : (uint8_t)remaining;
-      uint8_t tmp[64];
-      uint8_t got = 0;
-      if (i2cLock(40)) {
-        got = Wire.requestFrom((uint8_t)I2C_ADDR_LC76G_R, chunk);
-        for (uint8_t i = 0; i < got; i++) tmp[i] = Wire.read();
-        i2cUnlock();
-      }
-      if (got == 0) break;
-      for (uint8_t i = 0; i < got; i++) {
-        char c = (char)tmp[i];
-        if (c == '\r') continue;
-        if (c == '\n') {
-          nmeaLine[linePos] = '\0';
-          if (linePos > 6) parseNmeaSentence(nmeaLine);
-          linePos = 0;
-        } else if (linePos < (int)sizeof(nmeaLine) - 1) {
-          nmeaLine[linePos++] = c;
+    for(size_t i=0;i<count;++i) {
+      char c=bytes[i];
+      if(c=='\r') continue;
+      if(c=='\n') {
+        nmeaLine[linePos]='\0';
+        if(linePos>6 && sNmeaQ) {
+          if(xQueueSend(sNmeaQ,nmeaLine,0)==pdTRUE) ++sGpsQueued;
+          else ++sGpsDropped;
         }
-      }
-      remaining -= got;
+        linePos=0;
+      } else if(linePos<(int)sizeof(nmeaLine)-1) nmeaLine[linePos++]=c;
     }
-    vTaskDelay(pdMS_TO_TICKS(850));
+    vTaskDelay(pdMS_TO_TICKS(10));
   }
 }
 
 // ============================================================================
 // ES8311 + NS4150B PCM AUDIO SYNTH (Verified Waveshare 1.75 BCLK-derived init)
 // ============================================================================
-static constexpr int AUDIO_SR = 16000;
+static constexpr int AUDIO_SR = AUDIO_SAMPLE_RATE;
+static_assert(AUDIO_CLIP_COUNT == SFX_COUNT, "Audio clip order must match SfxId");
 
 static bool esW(uint8_t reg, uint8_t val) {
   Wire.beginTransmission(I2C_ADDR_ES8311);
@@ -614,6 +699,9 @@ static bool es8311Init() {
   esW(0x00, 0x80); esW(0x01, 0xBF); esW(0x09, 0x0C); esW(0x0A, 0x0C);
   esW(0x17, 0xBF); esW(0x0E, 0x02); esW(0x12, 0x00); esW(0x14, 0x1A);
   esW(0x0D, 0x01); esW(0x15, 0x40); esW(0x37, 0x08); esW(0x45, 0x00);
+  esW(0x01, 0x3F); // Use the wired 256fs MCLK, matching the vendor ES8311 coefficient table.
+  esW(0x02, 0x00); esW(0x03, 0x10); esW(0x04, 0x10);
+  esW(0x05, 0x00); esW(0x06, 0x03); esW(0x07, 0x00); esW(0x08, 0xFF);
   esW(0x32, 0xBF);
   { uint8_t r = esR(0x31); r &= 0x9F; esW(0x31, r); }
   return true;
@@ -622,7 +710,7 @@ static bool es8311Init() {
 static void updatePaPin() {
   static int last = -1;
   bool hold = (int32_t)(sAmpHoldUntil - millis()) > 0;
-  int want = (sAudioReady && gCfg.volume > 0 && (!sAudioIdle || hold)) ? HIGH : LOW;
+  int want = (sAudioReady && sAudioVolume.load() > 0 && hold) ? HIGH : LOW;
   if (want != last) {
     last = want;
     if (want == HIGH) sAmpOnAt = millis();
@@ -632,168 +720,60 @@ static void updatePaPin() {
 
 static float volGain() {
   static const float kG[4] = {0.0f, 0.28f, 0.58f, 0.95f};
-  return kG[gCfg.volume % 4];
+  return kG[sAudioVolume.load() % 4];
 }
 
 static int16_t sPcmBuf[256 * 2];
-static uint32_t sRng = 0x12345678u;
-static inline float fastNoise() {
-  sRng ^= sRng << 13; sRng ^= sRng >> 17; sRng ^= sRng << 5;
-  return ((int32_t)(sRng & 0xFFFF) - 32768) / 32768.0f;
+
+static bool writeStereo(int count) {
+  const uint8_t *bytes = (const uint8_t *)sPcmBuf;
+  size_t size = count * 4, written = 0;
+  while (written < size) {
+    size_t n = sI2s.write(bytes + written, size - written);
+    if (!n) { ++sAudioWriteErrors; return false; }
+    written += n;
+  }
+  return true;
 }
 
-static void writePcmSamples(const float *mono, int count) {
-  float g = volGain() * 22000.0f;
-  int off = 0;
-  while (off < count) {
-    int n = count - off;
-    if (n > 256) n = 256;
-    for (int i = 0; i < n; i++) {
-      float v = mono[off + i] * g;
-      if (v > 32000.0f) v = 32000.0f;
-      if (v < -32000.0f) v = -32000.0f;
-      int16_t s = (int16_t)v;
-      sPcmBuf[i * 2] = s;
-      sPcmBuf[i * 2 + 1] = s;
+static void playClip(const AudioClip &clip) {
+  int16_t last = 0;
+  for (uint32_t offset = 0; offset < clip.count;) {
+    if (sPlayingGeneration != sAudioGeneration.load() || !sAudioVolume.load()) {
+      // Bring an interrupted clip to zero before its queued DMA tail reaches the DAC.
+      for (int i = 0; i < 240; ++i) sPcmBuf[i*2] = sPcmBuf[i*2+1] = last * (239-i) / 239;
+      writeStereo(240);
+      return;
     }
-    sI2s.write((uint8_t *)sPcmBuf, n * 4);
-    off += n;
+    int n = min(256UL, clip.count - offset);
+    float gain = volGain();
+    for (int i = 0; i < n; ++i) {
+      last = (int16_t)(clip.samples[offset + i] * gain);
+      sPcmBuf[i*2] = sPcmBuf[i*2+1] = last;
+    }
+    if (!writeStereo(n)) return;
+    offset += n;
   }
-}
-
-static void synthTone(float freq, int ms, float amp = 0.55f, bool square = false) {
-  int total = AUDIO_SR * ms / 1000;
-  if (total <= 0) return;
-  float ph = 0.0f;
-  float inc = 2.0f * 3.1415926f * freq / AUDIO_SR;
-  float block[256];
-  int done = 0;
-  while (done < total) {
-    int n = total - done; if (n > 256) n = 256;
-    for (int i = 0; i < n; i++) {
-      int idx = done + i;
-      float env = 1.0f;
-      if (idx < 48) env = idx / 48.0f;
-      else if (idx > total - 96) env = (total - idx) / 96.0f;
-      float w = square ? (sinf(ph) >= 0 ? 1.0f : -1.0f) : sinf(ph);
-      block[i] = w * amp * env;
-      ph += inc;
-    }
-    writePcmSamples(block, n);
-    done += n;
-  }
-}
-
-// Real PCM NFS9 Upshift: sequential clunk + exhaust pop + 3-pulse turbo BOV flutter
-static void synthNfsUpshift(int quality) {
-  const int total = AUDIO_SR * 250 / 1000; // 250ms
-  static float mix[AUDIO_SR * 260 / 1000];
-  float phC = 0.0f, phP = 0.0f, lp = 0.0f, hp = 0.0f, prev = 0.0f;
-  for (int i = 0; i < total; i++) {
-    float t = (float)i / AUDIO_SR;
-    float s = 0.0f;
-
-    // 1. Dog-box mechanical clunk (0..50ms)
-    if (t < 0.055f) {
-      float f = 175.0f * expf(-t * 26.0f);
-      phC += 2.0f * 3.14159f * f / AUDIO_SR;
-      s += sinf(phC) * expf(-t * 48.0f) * 0.72f;
-    }
-    // 2. Exhaust upshift pop (16..70ms)
-    if (t >= 0.014f && t < 0.080f) {
-      float tp = t - 0.014f;
-      float fp = 115.0f * expf(-tp * 24.0f);
-      phP += 2.0f * 3.14159f * fp / AUDIO_SR;
-      s += (sinf(phP) * 0.55f + fastNoise() * 0.45f) * expf(-tp * 52.0f) * (quality == 1 ? 0.72f : 0.48f);
-    }
-    // 3. Signature 3-pulse Turbo BOV flutter "tsu-tu-tu" (24..230ms)
-    if (t >= 0.024f) {
-      float tb = t - 0.024f;
-      float pulse = 0.5f + 0.5f * cosf(2.0f * 3.14159f * 17.5f * tb);
-      float env = expf(-tb * 10.5f) * (0.28f + 0.72f * pulse);
-      float n = fastNoise();
-      // Simple resonant band-pass approximation for crisp BOV air hiss
-      hp = 0.75f * (hp + n - prev); prev = n;
-      lp += 0.35f * (hp - lp);
-      s += lp * env * (quality == 1 ? 0.95f : 0.65f);
-    }
-    mix[i] = tanhf(s * 1.4f);
-  }
-  writePcmSamples(mix, total);
-  if (quality == 1) { synthTone(988, 45, 0.28f); synthTone(1480, 80, 0.30f); }
-  else if (quality == 2) { synthTone(320, 65, 0.25f); }
-  else if (quality == 3) { synthTone(220, 95, 0.32f, true); }
-}
-
-// Real PCM NFS9 Downshift: heavy clunk + overdriven rev-match blip + 3 overrun pops
-static void synthNfsDownshift() {
-  const int total = AUDIO_SR * 310 / 1000;
-  static float mix[AUDIO_SR * 320 / 1000];
-  float ph1 = 0.0f, ph2 = 0.0f, lp = 0.0f;
-  const float popT[3] = {0.105f, 0.168f, 0.232f};
-  for (int i = 0; i < total; i++) {
-    float t = (float)i / AUDIO_SR;
-    float s = 0.0f;
-
-    // 1. Heavy mechanical engagement thud
-    if (t < 0.060f) {
-      s += sinf(2.0f * 3.14159f * (135.0f * expf(-t * 20.0f)) * t) * expf(-t * 44.0f) * 0.68f;
-    }
-    // 2. Heel-toe rev-match throttle blip (12..210ms)
-    if (t >= 0.012f && t < 0.220f) {
-      float tb = t - 0.012f;
-      float f = (tb < 0.068f) ? (95.0f + (tb / 0.068f) * 125.0f)
-                              : (220.0f - ((tb - 0.068f) / 0.140f) * 85.0f);
-      ph1 += f / AUDIO_SR; if (ph1 >= 1.0f) ph1 -= 1.0f;
-      ph2 += (f * 1.505f) / AUDIO_SR; if (ph2 >= 1.0f) ph2 -= 1.0f;
-      float saw = (ph1 * 2.0f - 1.0f) * 0.65f + (ph2 * 2.0f - 1.0f) * 0.35f;
-      lp += 0.26f * (saw - lp);
-      float env = (tb < 0.020f) ? (tb / 0.020f) : expf(-(tb - 0.020f) * 10.5f);
-      s += tanhf(lp * 2.8f) * env * 0.56f;
-    }
-    // 3. Three staggered exhaust overrun pops
-    for (int p = 0; p < 3; p++) {
-      if (t >= popT[p] && t < popT[p] + 0.042f) {
-        float tp = t - popT[p];
-        float env = expf(-tp * 65.0f) * (0.58f - p * 0.12f);
-        s += (sinf(2.0f * 3.14159f * 95.0f * tp) * 0.5f + fastNoise() * 0.5f) * env;
-      }
-    }
-    mix[i] = tanhf(s * 1.3f);
-  }
-  writePcmSamples(mix, total);
 }
 
 static void audioTask(void *) {
-  uint8_t id;
+  AudioEvent event;
   for (;;) {
-    if (xQueueReceive(sAudioQ, &id, pdMS_TO_TICKS(250)) == pdTRUE) {
-      if (!sAudioReady || gCfg.volume == 0) continue;
+    if (xQueueReceive(sAudioQ, &event, pdMS_TO_TICKS(50)) == pdTRUE) {
+      uint32_t maxAge = event.id <= SFX_BACK ? 150 : 220;
+      if (event.generation != sAudioGeneration.load() || millis() - event.queuedAt > maxAge || !sAudioVolume.load()) {
+        ++sAudioDropped;
+        continue;
+      }
+      sPlayingGeneration = event.generation;
       sAmpHoldUntil = millis() + 3500;
       updatePaPin();
       int32_t since = (int32_t)(millis() - sAmpOnAt);
       if (since >= 0 && since < 48) vTaskDelay(pdMS_TO_TICKS(48 - since));
-
-      switch ((SfxId)id) {
-        case SFX_TAP:           synthTone(820, 26, 0.35f); break;
-        case SFX_OK:            synthTone(880, 48, 0.42f); synthTone(1320, 82, 0.45f); break;
-        case SFX_BACK:          synthTone(560, 32, 0.32f); break;
-        case SFX_SHIFT_UP:      synthNfsUpshift(0); break;
-        case SFX_SHIFT_PERFECT: synthNfsUpshift(1); break;
-        case SFX_SHIFT_EARLY:   synthNfsUpshift(2); break;
-        case SFX_SHIFT_LATE:    synthNfsUpshift(3); break;
-        case SFX_SHIFT_DOWN:    synthNfsDownshift(); break;
-        case SFX_F1_LIGHT:      synthTone(440, 105, 0.42f, true); break;
-        case SFX_F1_GO:         synthTone(880, 110, 0.55f); synthTone(1320, 180, 0.55f); break;
-        case SFX_FINISH:        synthTone(784, 65, 0.48f); synthTone(1046, 65, 0.48f); synthTone(1568, 160, 0.52f); break;
-        case SFX_WARN:          synthTone(460, 75, 0.45f, true); synthTone(310, 110, 0.45f, true); break;
-        case SFX_SOS_DOT:       synthTone(2680, 130, 0.85f, true); break;
-        case SFX_SOS_DASH:      synthTone(2680, 340, 0.85f, true); break;
-        default: break;
-      }
-    } else {
-      updatePaPin();
+      playClip(kAudioClips[event.id]);
+      ++sAudioPlayed;
     }
+    updatePaPin();
   }
 }
 
@@ -818,23 +798,35 @@ void audioBegin() {
   }
   gHw.audioOk = true;
   sAudioReady = true;
-  sAudioQ = xQueueCreate(8, sizeof(uint8_t));
+  sAudioVolume.store(gCfg.volume);
+  sAudioQ = xQueueCreate(3, sizeof(AudioEvent));
+  uint32_t pcmBytes = 0;
+  for (const AudioClip &clip : kAudioClips) pcmBytes += clip.count * sizeof(int16_t);
+  Serial.printf("[AUDIO] PCM %luHz 16bit clips=%u flash=%luB MCLK=%luHz\n",
+                (unsigned long)AUDIO_SAMPLE_RATE, AUDIO_CLIP_COUNT, (unsigned long)pcmBytes,
+                (unsigned long)AUDIO_SAMPLE_RATE * 256);
   xTaskCreatePinnedToCore(audioTask, "audio", 6144, nullptr, 1, nullptr, 0);
 }
 
 void audioPlay(SfxId id) {
   if (!sAudioReady || gCfg.volume == 0 || !sAudioQ) return;
-  uint8_t v = (uint8_t)id;
-  xQueueSend(sAudioQ, &v, 0);
-}
-
-void audioSetIdle(bool idle) {
-  sAudioIdle = idle;
-  updatePaPin();
+  AudioEvent event = {(uint8_t)id, millis(), sAudioGeneration.load()};
+  if (xQueueSend(sAudioQ, &event, 0) != pdTRUE) ++sAudioDropped;
 }
 
 void audioApplyVolume() {
-  updatePaPin();
+  sAudioVolume.store(gCfg.volume);
+}
+
+void audioStop() {
+  ++sAudioGeneration;
+  if (sAudioQ) xQueueReset(sAudioQ);
+}
+
+void audioPrintStatus() {
+  Serial.printf("[AUDIO] rate=%lu volume=%u played=%lu dropped=%lu write_errors=%lu\n",
+                (unsigned long)AUDIO_SAMPLE_RATE, sAudioVolume.load(), (unsigned long)sAudioPlayed.load(),
+                (unsigned long)sAudioDropped.load(), (unsigned long)sAudioWriteErrors.load());
 }
 
 // ============================================================================
@@ -848,16 +840,28 @@ void hwInitPeripherals() {
   }
   sdInit();
   audioBegin();
+  sNmeaQ = xQueueCreate(16, 128);
   xTaskCreatePinnedToCore(gpsTask, "lc76g", 4096, nullptr, 1, nullptr, 0);
 }
 
-void hwPoll(float dt) {
+void hwPoll(float dt, bool uiBusy) {
+  // Reinitialization and its first exchange use the same owner as shared-bus startup.
+  if(sGpsResetPending.load() && sGpsResetReady.load()) {
+    gpsInit();
+    sGpsResetPending.store(false);
+  }
   uint32_t now = millis();
+  // Publish GNSS, breadcrumb and SD updates on the UI thread to avoid torn track reads.
+  char sentence[128];
+  for (int i = 0; i < 6 && sNmeaQ && xQueueReceive(sNmeaQ, sentence, 0) == pdTRUE; ++i)
+    parseNmeaSentence(sentence);
+  now = millis();
+  if (gHw.gpsFix && now - gHw.gpsFixMs > 5000) gHw.gpsFix = false;
 
   // 1. Poll AXP2101 telemetry every 1.5s
   if (gHw.pmuOk && (now - sLastPmuPoll >= 1500)) {
     sLastPmuPoll = now;
-    if (i2cLock(15)) {
+    if (i2cLock(uiBusy ? 0 : 15)) {
       gHw.batMv      = (int)sPmu.getBattVoltage();
       gHw.batPresent = sPmu.isBatteryConnect() || (gHw.batMv > 2500);
       gHw.charging   = sPmu.isCharging();
@@ -870,10 +874,11 @@ void hwPoll(float dt) {
 
   // 2. Poll QMI8658 6-axis IMU at ~25Hz for G-meter & step counter
   if (gHw.imuOk && (now - sLastImuPoll >= 40)) {
+    float imuDt = (now - sLastImuPoll) / 1000.0f;
     sLastImuPoll = now;
     float ax = 0, ay = 0, az = 1.0f;
     bool got = false;
-    if (i2cLock(10)) {
+    if (i2cLock(uiBusy ? 0 : 10)) {
       got = qmiReadAccelDirect(ax, ay, az);
       i2cUnlock();
     }
@@ -881,7 +886,7 @@ void hwPoll(float dt) {
       float dx = ax - gCfg.imuZeroX;
       float dy = ay - gCfg.imuZeroY;
       // Exponential smoothing to reject engine vibration while keeping crisp G response
-      float alpha = (dt * 12.0f > 1.0f) ? 1.0f : (dt * 12.0f);
+      float alpha = min(1.0f, imuDt * 12.0f);
       gHw.latG  += (dx - gHw.latG) * alpha;
       gHw.longG += (dy - gHw.longG) * alpha;
       float mag = sqrtf(gHw.latG * gHw.latG + gHw.longG * gHw.longG);
@@ -901,19 +906,25 @@ void hwPoll(float dt) {
   }
 }
 
-bool hwPwrShortPressed() {
-  if (!gHw.pmuOk) return false;
+bool hwPwrShortPressed(bool uiBusy) {
+  if (!gHw.tcaOk) return false;
   static uint32_t sLastCheck = 0;
+  static uint32_t pressedAt = 0;
+  static bool pressed = false;
   uint32_t now = millis();
-  if (now - sLastCheck < 100) return false;
+  if (now - sLastCheck < 20) return false;
   sLastCheck = now;
   bool hit = false;
-  if (i2cLock(10)) {
-    // Direct INTSTS2 read avoids XPowersLib 0.3.3 getIrqStatus() I2C error -1 -> 0xFF bug
-    int st = sPmu.readRegister(XPOWERS_AXP2101_INTSTS2);
-    if (st >= 0 && (st & (XPOWERS_AXP2101_PKEY_SHORT_IRQ >> 8))) {
-      sPmu.clearIrqStatus();
-      hit = true;
+  if (i2cLock(uiBusy ? 0 : 10)) {
+    // SYS_OUT on EXIO4 is active high; a failed read must never generate a key event.
+    Wire.beginTransmission(I2C_ADDR_TCA9554);
+    Wire.write(0x00);
+    if (Wire.endTransmission(false) == 0 &&
+        Wire.requestFrom((uint8_t)I2C_ADDR_TCA9554, (uint8_t)1) == 1) {
+      bool down = (Wire.read() & (1 << EXIO_PWR_BTN)) != 0;
+      if (down && !pressed) pressedAt = now;
+      if (!down && pressed) hit = now - pressedAt >= 30 && now - pressedAt < 1200;
+      pressed = down;
     }
     i2cUnlock();
   }
@@ -935,6 +946,10 @@ void hwPowerOff() {
 }
 
 void hwRestart() {
+  if (sGpxOpen && sGpxFile) {
+    sGpxFile.print("</trkseg></trk></gpx>\n");
+    sGpxFile.close();
+  }
   cfgSave();
   delay(80);
   ESP.restart();

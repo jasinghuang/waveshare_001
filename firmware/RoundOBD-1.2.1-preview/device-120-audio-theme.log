@@ -1,0 +1,19 @@
+rames=301 span=5001ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.8ms raster=0.0ms store=0.0ms draw=0.8ms flush=0.0ms p95=17.2ms worst=17.2ms ops=79 sram=1 lcd_err=0 heap=135400 psram=6883[PERF] fw=1.2.0-preview page=5 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.8ms raster=0.0ms store=0.0ms draw=0.8ms flush=0.0ms p95=17.1ms worst=17.2ms ops=79 sram=1 lcd_err=0 heap=135400 psram=6883512
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[HOST] obd status
+[HOST] audio status
+[HOST] touch status
+[HOST] audio test
+[DIAG] fw=1.2.0-preview mode=0 skin=2 hike_theme=0 page=5 rot=0 mirror=0 connected=0 connecting=0 scanning=0 listed=0 rpm=0 rpm_age=-1 speed=0 speed_age=-1 voltage=14.1 voltage_age=-1 status=蓝牙连接失败
+[AUDIO] rate=48000 volume=2 played=17 dropped=0 write_errors=0
+[DIAG] touch enabled=1 pressed=246 released=17 invalid=2 idle=0
+[PERF] fw=1.2.0-preview page=5 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.8ms raster=0.0ms store=0.0ms draw=0.8ms flush=0.0ms p95=17.6ms worst=18.6ms ops=79 sram=1 lcd_err=0 heap=135400 psram=6883512
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.2.0-preview page=5 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.8ms raster=0.0ms store=0.0ms draw=0.8ms flush=0.0ms p95=17.5ms worst=17.6ms ops=79 sram=1 lcd_err=0 heap=135400 psram=6883512
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0

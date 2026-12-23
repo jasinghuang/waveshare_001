@@ -1,0 +1,15 @@
+back.wav: 6960 samples, peak=8828, DC=-0.33, endpoints=0
+f1_go.wav: 13440 samples, peak=14085, DC=0.14, endpoints=0
+f1_light.wav: 5280 samples, peak=6435, DC=0.34, endpoints=0
+finish.wav: 16800 samples, peak=12540, DC=-0.14, endpoints=0
+ok.wav: 7200 samples, peak=10700, DC=0.19, endpoints=0
+shift-preview.wav: 150240 samples, peak=16611, DC=0.44, endpoints=0
+shift_down.wav: 15360 samples, peak=12251, DC=37.65, endpoints=0
+shift_early.wav: 13680 samples, peak=14332, DC=-19.63, endpoints=0
+shift_late.wav: 13680 samples, peak=14449, DC=18.11, endpoints=0
+shift_perfect.wav: 13680 samples, peak=16611, DC=-18.70, endpoints=0
+shift_up.wav: 13680 samples, peak=14985, DC=-18.85, endpoints=0
+sos_dash.wav: 20160 samples, peak=15045, DC=-0.00, endpoints=0
+sos_dot.wav: 6720 samples, peak=13520, DC=-0.00, endpoints=0
+tap.wav: 1680 samples, peak=5494, DC=-0.84, endpoints=0
+warn.wav: 8640 samples, peak=10898, DC=-14.31, endpoints=0

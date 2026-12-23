@@ -1,0 +1,181 @@
+[GPS] module reset asserted=1 released=1 low_ms=120
+[GPS STAGE] power core=1 clock=100000 length_result=0 available=952 read_error=0
+[GPS STAGE] power body_result=0 head=245051544d5645522c312c4d4f44554c452c4c4337364741424e523132413035
+[LCD] QSPI=80000kHz DMA=2x8192 bytes
+[HOST] gps trace on
+[GPS STAGE] display core=1 clock=100000 length_result=0 available=824 read_error=0
+[GPS STAGE] display body_result=0 head=0d0a24474e4747412c3233353934322e3031332c2c2c2c2c302c30302c39392e
+[GPS STAGE] touch core=1 clock=100000 length_result=0 available=696 read_error=0
+[GPS STAGE] touch body_result=0 head=53412c412c312c2c2c2c2c2c2c2c2c2c2c2c2c39392e39392c39392e39392c39
+[GPS STAGE] rtc-imu core=1 clock=100000 length_result=0 available=568 read_error=0
+[GPS STAGE] rtc-imu body_result=0 head=39392c342a33360d0a2447504753562c312c312c30302c312a36340d0a24474c
+[SD] Mounted: 0 / 29806 MB
+[GPS STAGE] sd core=1 clock=100000 length_result=0 available=851 read_error=0
+[GPS STAGE] sd body_result=0 head=32430d0a24474e5654472c2c542c2c4d2c2c4e2c2c4b2c4e2a33320d0a24474e
+[AUDIO] PCM 48000Hz 16bit clips=14 flash=313920B MCLK=12288000Hz
+[GPS STAGE] audio core=1 clock=100000 length_result=0 available=723 read_error=0
+[GPS STAGE] audio body_result=0 head=392e39392c39392e39392c39392e39392c312a33330d0a24474e4753412c412c
+[SYS] RoundOBD AA ready | PMU=1 bat=0mV(100%) chg=0 usb=1 | TP=1 RTC=1 IMU=1 SD=1(29806MB) AUD=1
+[DIAG] GPS trace updated
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[GPS] module reset asserted=1 released=1 low_ms=120
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[PERF] fw=1.2.8-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=298 span=5002ms fps=59.6 updates=0.2 wire=0% paint=0% plan=0.3ms raster=0.1ms store=0.0ms draw=0.4ms flush=0.1ms p95=17.6ms worst=46.0ms ops=5 sram=1 lcd_err=0 heap=135680 psram=7768256
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[HOST] gps status
+[GPS] polls=5 tx_errors=0 len_errors=5 data_errors=0 pending=0 bytes=0 queued=0 dropped=0 valid=0 bad_checksum=0 rx_age=-1 valid_age=-1 fix=0 used=0 rtc_sync=0 read_error=259 read_ms=1 bus_status=6
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[PERF] fw=1.2.8-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=301 span=5000ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=17.6ms worst=17.8ms ops=5 sram=1 lcd_err=0 heap=135416 psram=7768256
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12000ms handle=65535 connected=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[PERF] fw=1.2.8-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=301 span=5000ms fps=60.2 updates=0.2 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=17.6ms worst=27.1ms ops=5 sram=1 lcd_err=0 heap=135416 psram=7768256
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[PERF] fw=1.2.8-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=301 span=5000ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=17.6ms worst=20.7ms ops=5 sram=1 lcd_err=0 heap=135224 psram=7768256
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[PERF] fw=1.2.8-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=301 span=5000ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=17.6ms worst=20.8ms ops=5 sram=1 lcd_err=0 heap=135224 psram=7768256
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=1
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[GPS IO] reg=0008 tx=0 got=0 want=4 read_error=259 read_ms=0
+[HOST] gps trace off
+[DIAG] GPS trace updated
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0

@@ -1,0 +1,125 @@
+{
+  "version": "1.1.2-preview",
+  "target": "ESP32-S3-Touch-AMOLED-1.75-G",
+  "sku": 31264,
+  "flash_bytes": 16777216,
+  "psram_bytes": 8388608,
+  "flash_offset": "0x0",
+  "firmware": "RoundOBD-1.1.2-preview-ESP32S3-175G-full.bin",
+  "sha256": "d7f8334b3e8614cf887af023be173b8de3f1f30246ba0785d811987701889886",
+  "application_image_bytes": 2295184,
+  "build_utc": "2026-12-21T05:21:24+00:00",
+  "fqbn": "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB",
+  "arduino_esp32": "3.3.10",
+  "esp_idf": "5.5.4",
+  "libraries": {
+    "GFX Library for Arduino": "1.7.0",
+    "SensorLib": "0.5.2",
+    "XPowersLib": "0.3.3"
+  },
+  "prototype": "obd-prototype/index.html",
+  "prototype_sha256": "67e79f96da58d8f6850f62e0bbd7df1381e160aeb39b04f552e3019b58d73b95",
+  "upstream": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.75",
+  "upstream_commit": "54816190c194c3a9cf612f85063899c89b18a776",
+  "validation": {
+    "target_build": "passed",
+    "host_asan_ubsan": "passed including BLE negotiation/ELM failure paths, cached UI and partial panel writes/rotations",
+    "graphics_regression": "29 pixel-identical desktop frames",
+    "merged_image_offsets": "passed",
+    "nvs_region": "erased in full image",
+    "on_device": "1.1.1 baseline measured; 1.1.2 not flashed",
+    "measured_fps": null,
+    "baseline_111_clock_fps": "18–19",
+    "baseline_111_full_flush_ms": 24.2,
+    "i2c_handler": "0x42014618: i2c_master_isr_handler_default at /Users/jasing/Documents/Work/waveshare_001/RoundOBD/src/idf_i2c/i2c_master.c:790"
+  },
+  "partitions": [
+    {
+      "label": "nvs",
+      "type": 1,
+      "subtype": 2,
+      "offset": "0x9000",
+      "size": 20480
+    },
+    {
+      "label": "otadata",
+      "type": 1,
+      "subtype": 0,
+      "offset": "0xe000",
+      "size": 8192
+    },
+    {
+      "label": "app0",
+      "type": 0,
+      "subtype": 16,
+      "offset": "0x10000",
+      "size": 3145728
+    },
+    {
+      "label": "app1",
+      "type": 0,
+      "subtype": 17,
+      "offset": "0x310000",
+      "size": 3145728
+    },
+    {
+      "label": "ffat",
+      "type": 1,
+      "subtype": 129,
+      "offset": "0x610000",
+      "size": 10354688
+    },
+    {
+      "label": "coredump",
+      "type": 1,
+      "subtype": 3,
+      "offset": "0xff0000",
+      "size": 65536
+    }
+  ],
+  "source_sha256": {
+    "RoundOBD/RoundOBD.ino": "c48bc5da20db86194e07a458535795c0f20316edfe3a839402571edf13d61170",
+    "RoundOBD/aa_fonts.c": "396b5fa8408b056ef6280a7fbd3f9fe84d6f0009d043b3b09a16f6ebda5b7ea1",
+    "RoundOBD/aa_fonts.h": "f8bc07f71545e0f6dcdf2ff2ba3f4b01d9133d400b84295b1a360dbbd995ad2a",
+    "RoundOBD/aa_gfx.h": "0f75cd23ffa99726608bf51654c195da705824a631d3a542d69d7c7aaca728eb",
+    "RoundOBD/ble_obd.cpp": "0ca84a31a56bd097527ed4519bb4cb0ba3cc481c58aa7c299a077fc6c8216743",
+    "RoundOBD/ble_obd.h": "d04ccf75ff8da4ebfdd81c19c7698db6eef07cdb84d5e67be7258f6390e69d9e",
+    "RoundOBD/build.sh": "5063087f7d25aa47d5da9cb060a5d2b10c86087e102f983b779aa4aef77438bf",
+    "RoundOBD/build_info.h": "da68304306a60a031eeba7773d35207c14edb0ace781439eae35100e69e51558",
+    "RoundOBD/continuous_clock.h": "fbce45b96825fa5032c0633f48866b9301ae9fdb544393ba2ebb5ce30bbe8948",
+    "RoundOBD/flash.sh": "86c7835427c76f0224f05e424f8958c4e9d523fe6f86eaee9ecfd69551cfaf27",
+    "RoundOBD/hw_sys.cpp": "2ad4d8156dd44553adc180e7433f18be037f912c7593d465fce19abe52dece0c",
+    "RoundOBD/hw_sys.h": "3c8e76905f232c905772682b31d6b73eefa377f80396354998e5d24b43edac20",
+    "RoundOBD/pin_config.h": "f7308e992a96a68b86726f2b9a7b1a1c62fd917aec6fb76b3bf6e4afb19f8116",
+    "RoundOBD/src/idf_i2c/i2c_master.c": "cabdcb310a87fbab521102e68aea3bb3ccbef554f837b04fa7ecee51a22381c5",
+    "RoundOBD/src/idf_i2c/i2c_private.h": "89534a28f2566308c04f8d97e21faa95bdd8f2e04a2c65023a154d73f27eef26",
+    "RoundOBD/sun_times.h": "ec32dbcb37756e2ddc1ca8d815b9436f36ddc1cbd62ef8c1521aae58e21e4749",
+    "RoundOBD/tools/gen_fonts.py": "5bfed61342f29d9f46e24e3d3924c0bcb1b8f6bf46e661e7e1828db7914b1529",
+    "RoundOBD/tools/host/Arduino.h": "2d1a20a4ce790c7ff4ae65745a63f928a5d732c3b2c38b3ac5cfc49a0b38f4a3",
+    "RoundOBD/tools/host/Arduino_GFX_Library.h": "f0c067c3d4d172b17196e60bc0d897868292b3d5feaaf4c5263d10296c5508e9",
+    "RoundOBD/tools/host/ble/BLEClient.h": "07bacba065b7d159549e4b54beba8fc3b1f0aa07fc18686404b730811f67c842",
+    "RoundOBD/tools/host/ble/BLEDevice.h": "07bacba065b7d159549e4b54beba8fc3b1f0aa07fc18686404b730811f67c842",
+    "RoundOBD/tools/host/ble/BLEScan.h": "07bacba065b7d159549e4b54beba8fc3b1f0aa07fc18686404b730811f67c842",
+    "RoundOBD/tools/host/ble/BLEUtils.h": "07bacba065b7d159549e4b54beba8fc3b1f0aa07fc18686404b730811f67c842",
+    "RoundOBD/tools/host/ble/fake_ble.h": "ced6eb12821e34d3e7ee96ea61775cd6892867741fca9ea5cad2f5aa4a06bd9f",
+    "RoundOBD/tools/host/ble_test.cpp": "34b7aa28534da096ae262e98cacbad13dbeb2b8a2541ad0557cdbfd4e7f60472",
+    "RoundOBD/tools/host/esp_heap_caps.h": "46d103cca26d173b89f722e6ead79cb918833cce6616b8562941cbb111aa70c0",
+    "RoundOBD/tools/host/preview.cpp": "20e1fe1d5b1ee4346f3a49fa0ae3ac15a1c8eb99d023f6306a3b96d885348707",
+    "RoundOBD/tools/render_preview.py": "73691d8cdd472661ef614da687ef7d0f660f344d925ea6edfb4c8827c8dabb60",
+    "RoundOBD/tools/serial_monitor.py": "7335d5bcdab6e06c90baae65bc3893a5630c8ed109627ef2a8795de0eeb1a167",
+    "RoundOBD/ui_swipe.h": "9408f967943fef089eb88ab7a6b2e2c9ccad2050b37419e25029f07650e36926"
+  },
+  "i2c_backport": {
+    "base": "ESP-IDF v5.5.4",
+    "source": "RoundOBD/src/idf_i2c",
+    "fixes": [
+      "reset read state and pending IRQs for transactions",
+      "reset read state and pending IRQs for probes",
+      "notify waiter after RX FIFO copy"
+    ]
+  },
+  "build_properties": {
+    "compiler.cpp.extra_flags": "-DESP32QSPI_MAX_PIXELS_AT_ONCE=8192"
+  },
+  "bluetooth_stack": "NimBLE (Arduino-ESP32 3.3.10)"
+}

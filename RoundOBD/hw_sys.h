@@ -32,6 +32,7 @@ struct SysConfig {
   float   pb100;
   char    obdMac[20];
   char    obdName[24];
+  uint8_t obdAddressType;
 };
 
 // Live telemetry from onboard sensors & power management
@@ -73,6 +74,7 @@ struct HwStatus {
   float  gpsSpeedKmh;
   float  gpsCourseDeg;
   bool   rtcSyncedFromGps;
+  uint32_t gpsFixMs;
 };
 
 struct BreadcrumbPt {
@@ -135,10 +137,10 @@ void cfgResetDefaults();
 // Hardware lifecycle
 void hwEarlyPowerInit();   // Call BEFORE gfx->begin() (enables BLDO1 3.3V AMOLED rail)
 void hwInitPeripherals();  // Call AFTER gfx->begin()
-void hwPoll(float dt);     // Call from main loop (~50 Hz)
+void hwPoll(float dt, bool uiBusy = false);     // Call from main loop (~50 Hz)
 
 // Power & Buttons
-bool hwPwrShortPressed();
+bool hwPwrShortPressed(bool uiBusy = false);
 void hwPowerOff();
 void hwRestart();
 uint8_t hwBrightnessValue();
@@ -148,7 +150,7 @@ void hwCalibrateImuZero();
 void hwResetPeakG();
 
 // RTC time helpers (local time with gCfg.tzOffset)
-void hwGetLocalTime(int &year, int &mon, int &day, int &wday, int &hour, int &min, int &sec);
+void hwGetLocalTime(int &year, int &mon, int &day, int &wday, int &hour, int &min, int &sec, int *millisecond = nullptr);
 void hwAdjustClockMinutes(int deltaMin);
 
 // Hiking breadcrumb & GPX logging
@@ -158,5 +160,9 @@ void hwClearTrack();
 // Audio (ES8311 + NS4150B PCM synth on Core 0)
 void audioBegin();
 void audioPlay(SfxId id);
-void audioSetIdle(bool idle);
 void audioApplyVolume();
+void audioStop();
+void audioPrintStatus();
+void gpsPrintStatus();
+void gpsSetTrace(bool enabled);
+void gpsRequestReset();

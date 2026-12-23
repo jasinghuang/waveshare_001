@@ -4,7 +4,7 @@
 // Cross-verified against waveshareteam/ESP32-S3-Touch-AMOLED-1.75 HARDWARE_REFERENCE_ZH.md
 
 #define XPOWERS_CHIP_AXP2101
-#define FW_VERSION "1.0.0"
+#define FW_VERSION "1.2.16-preview"
 #define BOARD_NAME "ESP32-S3-Touch-AMOLED-1.75-G"
 
 // AMOLED CO5300 (466x466 QSPI)

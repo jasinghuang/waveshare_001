@@ -1,0 +1,450 @@
+[REF] Waveshare09 transport core=3.3.10 sdk=v5.5.4 SDA15 SCL14 100kHz delay100ms no PMIC writes
+[POWER] read-only snapshot; configured voltage is not a pin measurement
+[POWER] addr=34 reg=00 ret=0 value=20
+[POWER] addr=34 reg=01 ret=0 value=15
+[POWER] addr=34 reg=3A ret=0 value=0E
+[POWER] addr=34 reg=3B ret=0 value=8F
+[POWER] addr=34 reg=80 ret=0 value=0F
+[POWER] addr=34 reg=81 ret=0 value=00
+[POWER] addr=34 reg=82 ret=0 value=12
+[POWER] DCDC1 configured=3300 mV
+[POWER] addr=34 reg=90 ret=0 value=FF
+[POWER] addr=34 reg=91 ret=0 value=01
+[POWER] addr=34 reg=92 ret=0 value=1C
+[POWER] addr=34 reg=93 ret=0 value=1C
+[POWER] addr=34 reg=94 ret=0 value=19
+[POWER] addr=34 reg=95 ret=0 value=0D
+[POWER] addr=34 reg=96 ret=0 value=1C
+[POWER] addr=20 reg=00 ret=0 value=EF
+[POWER] addr=20 reg=01 ret=0 value=00
+[POWER] addr=20 reg=02 ret=0 value=00
+[POWER] addr=20 reg=03 ret=0 value=FF
+[POWER] addr=51 reg=00 ret=0 value=00
+[POWER] addr=51 reg=04 ret=0 value=D9
+[POWER] addr=51 reg=05 ret=0 value=41
+[POWER] addr=51 reg=06 ret=0 value=00
+Failed to write data to device
+Failed to write data to device
+Failed to write data to device
+Failed to write data to device
+Failed to write data to device
+Failed to write data to device
+Failed to write data to device
+Failed to write data to device
+Failed to write data to device
+Failed to write data to device
+Failed to write data to device
+Failed to write data to device
+Failed to write data to device
+Failed to write data to device
+[HOST] r
+[POWER] addr=20 reg=01 ret=0 value=00
+[POWER] addr=20 reg=03 ret=0 value=FF
+[REF RESET] latch=0 asserted=0 released=0 low_ms=120
+[POWER] read-only snapshot; configured voltage is not a pin measurement
+[POWER] addr=34 reg=00 ret=0 value=20
+[POWER] addr=34 reg=01 ret=0 value=15
+[POWER] addr=34 reg=03 ret=0 value=4A
+[POWER] addr=34 reg=10 ret=0 value=34
+[POWER] addr=34 reg=26 ret=0 value=08
+[POWER] addr=34 reg=30 ret=0 value=1D
+[POWER] addr=34 reg=34 ret=0 value=00
+[POWER] addr=34 reg=35 ret=0 value=50
+[POWER] addr=34 reg=38 ret=0 value=14
+[POWER] addr=34 reg=39 ret=0 value=7D
+[POWER] addr=34 reg=3A ret=0 value=0E
+[POWER] addr=34 reg=3B ret=0 value=93
+[POWER] addr=34 reg=80 ret=0 value=0F
+[POWER] addr=34 reg=81 ret=0 value=00
+[POWER] addr=34 reg=82 ret=0 value=12
+[POWER] DCDC1 configured=3300 mV
+[POWER] addr=34 reg=90 ret=0 value=FF
+[POWER] addr=34 reg=91 ret=0 value=01
+[POWER] addr=34 reg=92 ret=0 value=1C
+[POWER] addr=34 reg=93 ret=0 value=1C
+[POWER] addr=34 reg=94 ret=0 value=19
+[POWER] addr=34 reg=95 ret=0 value=0D
+[POWER] addr=34 reg=96 ret=0 value=1C
+[POWER] addr=20 reg=00 ret=0 value=EF
+[POWER] addr=20 reg=01 ret=0 value=00
+[POWER] addr=20 reg=02 ret=0 value=00
+[POWER] addr=20 reg=03 ret=0 value=FF
+[POWER] addr=51 reg=00 ret=0 value=00
+[POWER] addr=51 reg=04 ret=0 value=88
+[POWER] addr=51 reg=05 ret=0 value=42
+[POWER] addr=51 reg=06 ret=0 value=00
+[REF] ms=27406 length_ret=-1 raw=00000000
+Failed to read data from device
+[REF] ms=28007 length_ret=0 raw=B8030000
+$PQTMVER,1,MODULE,LC76GABNR12A05S,2025/09/25,10:10:11*17
+$PAIR001,124,0*3C
+$PAIR011,001*27
+$PAIR010,1,-1*16
+$PAIR010,2,-1*15
+$GNGGA,235942.013,,,,,0,00,99.99,,M,,M,,*41
+$GNGLL,,,,,235942.013,V,N*6D
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,235942.013,V,,,,,,,050180,,,N,V*2C
+$GNVTG,,T,,M,,N,,K,N*32
+$GNGGA,235943.012,,,,,0,00,99.99,,M,,M,,*41
+$GNGLL,,,,,235943.012,V,N*6D
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,235943.012,V,,,,,,,050180,,,N,V*2C
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=28898 length_ret=0 raw=9B010000
+$GNGGA,235944.012,,,,,0,00,99.99,,M,,M,,*46
+$GNGLL,,,,,235944.012,V,N*6A
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,235944.012,V,,,,,,,050180,,,N,V*2B
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=29739 length_ret=0 raw=9B010000
+$GNGGA,235945.012,,,,,0,00,99.99,,M,,M,,*47
+$GNGLL,,,,,235945.012,V,N*6B
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,235945.012,V,,,,,,,050180,,,N,V*2A
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=30580 length_ret=0 raw=9B010000
+$GNGGA,235946.011,,,,,0,00,99.99,,M,,M,,*47
+$GNGLL,,,,,235946.011,V,N*6B
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,235946.011,V,,,,,,,050180,,,N,V*2A
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=31421 length_ret=0 raw=00000000
+[REF] ms=32023 length_ret=0 raw=9B010000
+$GNGGA,235947.012,,,,,0,00,99.99,,M,,M,,*45
+$GNGLL,,,,,235947.012,V,N*69
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,235947.012,V,,,,,,,050180,,,N,V*28
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=32864 length_ret=0 raw=9B010000
+$GNGGA,235948.012,,,,,0,00,99.99,,M,,M,,*4A
+$GNGLL,,,,,235948.012,V,N*66
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,235948.012,V,,,,,,,050180,,,N,V*27
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=33705 length_ret=0 raw=9B010000
+$GNGGA,235949.012,,,,,0,00,99.99,,M,,M,,*4B
+$GNGLL,,,,,235949.012,V,N*67
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,235949.012,V,,,,,,,050180,,,N,V*26
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=34546 length_ret=0 raw=9B010000
+$GNGGA,235950.012,,,,,0,00,99.99,,M,,M,,*43
+$GNGLL,,,,,235950.012,V,N*6F
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,235950.012,V,,,,,,,050180,,,N,V*2E
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=35387 length_ret=0 raw=00000000
+[REF] ms=35989 length_ret=0 raw=9B010000
+$GNGGA,235951.012,,,,,0,00,99.99,,M,,M,,*42
+$GNGLL,,,,,235951.012,V,N*6E
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,235951.012,V,,,,,,,050180,,,N,V*2F
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=36830 length_ret=0 raw=9B010000
+$GNGGA,235952.012,,,,,0,00,99.99,,M,,M,,*41
+$GNGLL,,,,,235952.012,V,N*6D
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,235952.012,V,,,,,,,050180,,,N,V*2C
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=37671 length_ret=0 raw=9B010000
+$GNGGA,235953.012,,,,,0,00,99.99,,M,,M,,*40
+$GNGLL,,,,,235953.012,V,N*6C
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,235953.012,V,,,,,,,050180,,,N,V*2D
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=38512 length_ret=0 raw=9B010000
+$GNGGA,235954.012,,,,,0,00,99.99,,M,,M,,*47
+$GNGLL,,,,,235954.012,V,N*6B
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,235954.012,V,,,,,,,050180,,,N,V*2A
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=39353 length_ret=0 raw=00000000
+[REF] ms=39955 length_ret=0 raw=9B010000
+$GNGGA,235955.012,,,,,0,00,99.99,,M,,M,,*46
+$GNGLL,,,,,235955.012,V,N*6A
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,235955.012,V,,,,,,,050180,,,N,V*2B
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=40796 length_ret=0 raw=9B010000
+$GNGGA,235956.012,,,,,0,00,99.99,,M,,M,,*45
+$GNGLL,,,,,235956.012,V,N*69
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,235956.012,V,,,,,,,050180,,,N,V*28
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=41637 length_ret=0 raw=9B010000
+$GNGGA,235957.012,,,,,0,00,99.99,,M,,M,,*44
+$GNGLL,,,,,235957.012,V,N*68
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,235957.012,V,,,,,,,050180,,,N,V*29
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=42478 length_ret=0 raw=00000000
+[REF] ms=43080 length_ret=0 raw=9B010000
+$GNGGA,235958.012,,,,,0,00,99.99,,M,,M,,*4B
+$GNGLL,,,,,235958.012,V,N*67
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,235958.012,V,,,,,,,050180,,,N,V*26
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=43921 length_ret=0 raw=9B010000
+$GNGGA,235959.012,,,,,0,00,99.99,,M,,M,,*4A
+$GNGLL,,,,,235959.012,V,N*66
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,235959.012,V,,,,,,,050180,,,N,V*27
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=44762 length_ret=0 raw=9B010000
+$GNGGA,000000.012,,,,,0,00,99.99,,M,,M,,*4B
+$GNGLL,,,,,000000.012,V,N*67
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,000000.012,V,,,,,,,060180,,,N,V*25
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=45603 length_ret=0 raw=9B010000
+$GNGGA,000001.012,,,,,0,00,99.99,,M,,M,,*4A
+$GNGLL,,,,,000001.012,V,N*66
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,000001.012,V,,,,,,,060180,,,N,V*24
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=46444 length_ret=0 raw=00000000
+[REF] ms=47046 length_ret=0 raw=9B010000
+$GNGGA,000002.012,,,,,0,00,99.99,,M,,M,,*49
+$GNGLL,,,,,000002.012,V,N*65
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,000002.012,V,,,,,,,060180,,,N,V*27
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=47887 length_ret=0 raw=9B010000
+$GNGGA,000003.012,,,,,0,00,99.99,,M,,M,,*48
+$GNGLL,,,,,000003.012,V,N*64
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,000003.012,V,,,,,,,060180,,,N,V*26
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=48728 length_ret=0 raw=2C000000
+$GNGGA,000004.012,,,,,0,00,99.99,,M,,M,,*4F
+[REF] ms=49535 length_ret=0 raw=0A030000
+
+$GNGLL,,,,,000004.012,V,N*63
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,000004.012,V,,,,,,,060180,,,N,V*21
+$GNVTG,,T,,M,,N,,K,N*32
+$GNGGA,000005.012,,,,,0,00,99.99,,M,,M,,*4E
+$GNGLL,,,,,000005.012,V,N*62
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,000005.012,V,,,,,,,060180,,,N,V*20
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=50410 length_ret=0 raw=00000000
+[REF] ms=51012 length_ret=0 raw=9B010000
+$GNGGA,000006.012,,,,,0,00,99.99,,M,,M,,*4D
+$GNGLL,,,,,000006.012,V,N*61
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,000006.012,V,,,,,,,060180,,,N,V*23
+$GNVTG,,T,,M,,N,,K,N*32
+
+[REF] ms=51853 length_ret=0 raw=9B010000
+$GNGGA,000007.012,,,,,0,00,99.99,,M,,M,,*4C
+$GNGLL,,,,,000007.012,V,N*60
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31
+$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36
+$GPGSV,1,1,00,1*64
+$GLGSV,1,1,00,1*78
+$GAGSV,1,1,00,7*73
+$GBGSV,1,1,00,1*76
+$GNRMC,000007.012,V,,,,,,,060180,,,N,V*22
+$GNVTG,,T,,M,,N,,K,N*32
+

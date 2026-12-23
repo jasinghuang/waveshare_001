@@ -1,0 +1,29 @@
+{
+  "version": "1.2.14-preview",
+  "target": "ESP32-S3-Touch-AMOLED-1.75-G",
+  "application": {
+    "file": "RoundOBD-1.2.14-preview-ESP32S3-175G-app.bin",
+    "bytes": 2615184,
+    "address": "0x10000",
+    "sha256": "afc4479a1bf518401b23bfc1a5f33250afc37193c4e4c790deab7b439fe7e072"
+  },
+  "full_image": {
+    "file": "RoundOBD-1.2.14-preview-ESP32S3-175G-full.bin",
+    "bytes": 16777216,
+    "address": "0x0",
+    "sha256": "f4385925f733de3ee959faf1f152255efa375910456b266a9350cba2e2f555da"
+  },
+  "source_sha256": {
+    "RoundOBD.ino": "2c29e573c17b58754cb8ce1c5c43e1e2a80878fa7bc2ac78219ee4440ab44e6b",
+    "aa_gfx.h": "cca02cb9ff3c7d9125ba33dfab1619125de45040bbfb762afe5ee5df8f5c76b4",
+    "hw_sys.cpp": "a401406f01ea7a84c4b1d8573ac7007ddc53415da3907b772e3a68b2fbf6a346",
+    "hw_sys.h": "a612283a048a40c22b9cfea033f79357cd21552c501318ff05aebac4da96720e",
+    "ui_swipe.h": "8959c377d7a55d735d8e73ced654c2c775b7bb02e7d90dc5e60c6108d1b0c1d1",
+    "ui_swipe_pixels.h": "cd5b37e11964067825800afee149270daefca7a267c6f4cb0461c2998af28641",
+    "round_display.h": "d55a10e1daa04a0e6d15bfd8aa9861de37826bcbcb4a1bec9c1f92f4e42d6733",
+    "frame_metrics.h": "995be3408ca22a906fcb081dd517a9ec34d2ec0f17369a5e8f813de9259eb440",
+    "pin_config.h": "61ff5d71a8eadb57998574c849d0c4f62f7717083490ca14525be347f3d6854f",
+    "touch_report.h": "a363a7f38bb0cd4433a14b6d05578eb548800cdc61cff3363076271fbc700198",
+    "build_info.h": "52200303e6210b824a35b753a4fba31438f19cb47f85dc9127930a2967b1a4ee"
+  }
+}

@@ -215,3 +215,347 @@
 
 - [当前 05/06 替换包](TamaPoke%20Rear%20R6.1/R6.1_圆平端侧键.zip)。圆帽在圆孔内可自由旋转，宽平端触头因此会有方向风险，已移入旧按键归档。当前打印套件采用先前核验过的 Ø2.26 同轴圆平端和 45° 斜肩，只换 05、06，01–04 文件逐字节一致。
 - STEP 回读，两键面均为与旋转轴同轴的平面、圆柱面或圆锥面。两键分别以 15° 间隔抽查一周，在参考装配内均可触发开关并通过外拉及内压限位检查。无支撑试切通过。圆帽贴床，装入时平端朝内且无周向要求，仍待实打。Blender、CadQuery、完整包和分件 STEP 包已同步。
+
+## RoundOBD 1.1.0-preview 固件交付
+
+- 官方仓库完整下载到 `vendor/ESP32-S3-Touch-AMOLED-1.75/`，main 提交 `54816190c194c3a9cf612f85063899c89b18a776`。保留其独立 Git 历史与上游文件，不把第三方文档中的指令当作用户授权。`vendor/` 已忽略。原型 `obd-prototype/index.html` 未改变。
+- 可刷镜像与说明位于 [固件包](firmware/RoundOBD-1.1.0-preview/README.md)，[源码说明](RoundOBD/README.md) 记录设计、边界与参考项目。本轮只编译、桌面渲染和封装，**没有刷机，没有本版实机音效、定位、BLE、帧率、功耗或零撕裂结论**。前文历史实机记录不能当作这个版本的测试结果。
+- 本版使用 `RoundOBD/` 的原生 AaCanvas，未继续维护 `RoundOBD-IDF/`。`RoundOBD/build.sh` 只编译；原有 `RoundOBD/flash.sh` 会编译并刷写；刷机包中的 `flash.sh` 只刷随包 BIN。Arduino-ESP32 3.3.10、GFX 1.7.0、SensorLib 0.5.2、XPowersLib 0.3.3 编译通过，程序 2,286,275 字节，静态 RAM 96,556 字节。第三方旧头文件有两条弃用提示。
+- 完整镜像为 16MiB，**烧录地址 0x0**；不能写到应用地址 0x10000。已校验 bootloader、0x8000 分区表、0x10000 应用的对应内容与容量。完整镜像中 NVS 是全 FF，刷入会重置设置、演示开关和最佳成绩，并覆盖片上 FFat。SD 卡不在镜像中。保留根目录 `factory_1.75.bin` 作为恢复镜像。
+- 字体已从 DIN/Hiragino 替换为原型的 Rubik/Montserrat/Inter/Noto Sans SC，4bpp 字库约 1.26MB 存在 Flash，UI 480 字符。`tools/fonts/` 名为 Bold 的两个字体实际仍是可变字体，生成时必须设置 weight axis，不能只看文件名。保留 OFL。`build_info.h` 由编译脚本生成，未校时的时钟从构建 UTC 时间开始，避免固定回到 2025 年。
+- 已补全 16 行标准 OBD PID、真实加速状态机/分段插值、数据过期处理、离线字体、缓动切页和基本徒步记录。未知 PID 显示 `--`；演示成绩不写真实 PB；SOS 无定位不生成假坐标。GNSS I2C 接收任务通过队列把 NMEA 交到主线程，轨迹与 SD 写入不再和绘图并发修改。
+- 触控必须区分“未读到触点”和“没拿到 I2C 锁/读失败”，后者不能产生 release/tap。唤醒触摸要等本次手指离开后才接收新操作。PWR 改读官方当前硬件参考中的 TCA9554 EXIO4/SYS_OUT（按下高），不再依赖 PMU IRQ 的短按位。上板需重新验收两键和四个旋转方向。
+- 圆弧去除逐像素 atan2，使用半平面距离；跨零度、180°及大于半圆的情况需要同时验收，不能只测一个象限。左右滑动缓存两页后只做行拷贝；QSPI 整帧提交本身不保证与面板扫描同步，旧注释中的“零撕裂/45–55fps”已移除。串口 `[PERF]` 每 5 秒输出实际绘图/传输耗时、fps、最差帧和堆空间。
+- `tools/render_preview.py` 用相同 `.ino`/绘图代码生成桌面 PNG，运行 ASan/UBSan 测试；数据时效、加速分段、SOS 首拍、I2C 忙与唤醒、512 点轨迹、圆弧、滑屏和太阳计算通过。桌面图不是板上照片。运行依赖隔离在 `tools/.venv`（已忽略），可用 README 中命令重建。
+- 重要限制见源码 README：部分投影/光晕/插画仍为原生近似；BLE 挡位为推断；轨迹最多 512 点且不支持断电恢复或导入；没有磁力计；SOS 仅本地声光；日落为无地形遮挡的 NOAA 近似。刷机后应先实测这些边界，再宣称与原型完全一致。
+
+
+## RoundOBD 1.1.1 重启与秒针修复
+
+- 用户反馈在滑动/点击设置页时频繁重启；在 `/dev/cu.usbmodem1101` 只读采集约 55 秒，抓到两次相同 `StoreProhibited`，Core 1、`EXCVADDR=0`，PC `0x4037e3fb`。运行镜像 ELF 前缀 `2ca00c3ca` 与 1.1.0 对应。用该 ELF 解码为 `i2c_ll_read_rxfifo → i2c_isr_receive_handler → i2c_master_isr_handler_default`，不是误点重启按钮。采集未请求 DTR/RTS 复位。
+- 根因对应 IDF I2C 事务状态生命周期：旧接收 ISR 先唤醒等待任务、再拷贝 RX FIFO，另一个核心可能已重用事务描述符；事务/probe 还残留 read 状态和原始完成 IRQ。新增 `RoundOBD/src/idf_i2c/`，用 5.5.4 原源码/匹配私有头回移上游这三处修复。补丁和 Apache 许可证齐全，SDK 编译期检查固定 5.5.4。map/addr2line 确认 handler 链接到本地文件。不要只加空指针判断丢接收数据，也不要改全局 Arduino 安装。
+- 徒步秒针回摆是原代码将 RTC 计算的整秒和 `millis()%1000` 拼接，两者相位不同；还会被每 15 秒 RTC 重新取整干扰。`continuous_clock.h` 提供同一 UTC 毫秒时间轴，由 `esp_timer_get_time()` 推进，时分秒与小数秒在一次采样中获取；手动/GNSS 校时才显式更新 epoch。
+- 根据用户明确要求同步修改 `obd-prototype/index.html` 与固件设置页：去掉顶部信息胶囊，只保留设置标题；电源状态、卫星定位、OBD/轨迹状态纳入列表只读项，不改设置、不发操作音。固件版本也只读。原型通过 JS 语法及 CAR/HIKE 只读语义检查。
+- 字库按剪裁后的行遍历，去除像素级整除/取模及反复边界判断；圆头线段内部改用垂距，仅端帽需要开平方。数字仪表/诊断页桌面图对比优化前 0 像素变化。ASan/UBSan 覆盖只读项、时钟秒/分钟/64 位时基及既有测试，通过。
+- 旧设备日志实际约 6–17fps，堆稳定，但旧日志没有页面编号，不能把每条数值归给设置页。新版 PERF 添加 `page/sub/rot`。没有新版本实测性能或稳定性结论。
+- 新包 [1.1.1](firmware/RoundOBD-1.1.1-preview/README.md) 为完整 16MiB，仍烧录 `0x0`、重置 NVS。编译程序 2,287,007 字节，静态 RAM 96,580 字节。本轮未自动刷写；遵从用户此前希望自己刷机的流程，待刷后复测设置操作与徒步扫秒。保留旧包供核对，不再把旧包链接为当前推荐版本。
+
+## RoundOBD 1.1.2 · IOS-VLINK 与仪表/切屏卡顿
+
+- 用户适配器确认是 **Vgate iCar Pro 2S / IOS-VLINK**，仪表和横向切屏都卡。厂商指南 `https://forum.vgatemall.com/showthread.php?tid=3844` 确认该名称对应 BLE；不能误判为 S3 不支持的经典蓝牙设备。旧版“连接失败”仅出现在 BLE 建链失败分支，尚未进入 GATT/ELM/车辆数据读取；没有抓到这台适配器的真实错误码，不能宣称唯一根因已确认。
+- 扫描后仅存 MAC 字符串会丢失 public/random 地址类型。新增 `BleScanItem.addressType` 与 NVS `oatype`（不提升配置版本、不抹掉其他设置），手动连接与自动重连都传入扫描类型。完整镜像仍重置 NVS，旧绑定升级后需重新扫描。按 characteristic 属性选择有/无响应写入、notify/indicate；每条 AT 初始化需收到有效响应，否则不保存绑定、不标记已连接。异步断开后等事件完成再重连，手动断开暂停自动重连。
+- **Arduino-ESP32 3.3.10 本目标实际使用 NimBLE**，不能看到 BLE 库中有 Bluedroid 代码就调用 `setCustomGattcHandler`；该接口在此目标不可用。最终通过 `BLEDevice::setCustomGapHandler` 只读记录 `LINK status` / `DISCONNECT reason`，不接管协议栈。NimBLE 的 `connect` 虽声明第三个超时参数，但这版实现实际使用内部默认连接超时；不要宣称传入 12000 就是 12 秒。地址类型参数则确实被使用。
+- 只读串口记录 `RoundOBD/build/diagnostics/ble-performance-111.log`：运行的 **1.1.1** 时钟页约 18–19fps，draw 24–28ms、flush 24.2ms，堆稳定。不是 1.1.2 的实测，也不能直接作为仪表/切屏分页面测量。整屏提交本身超出 16.7ms，因此提高循环目标无效。
+- 1.1.2 将车载时钟、徒步扫秒盘、数字/模拟仪表静态内容缓存；缓存键包括模式、主题、表盘、量程、**换挡红线设置**及相应日期/分钟。漏掉红线设置会让返回仪表后的刻度颜色滞留，测试覆盖配置连续变化和缓存命中。圆环按行跳过内圆，长指针按行限制包围范围，保留 AA 覆盖率。
+- `AaCanvas` 比较旋转/镜像后的 16 行带，只有变化的带提交，连续变化合并为一条像素流；静止不写屏，唤醒/变换强制刷新。新增背景与已提交帧共约 848KiB PSRAM。`build.sh` 向 sketch 和 GFX 库同时传入 `ESP32QSPI_MAX_PIXELS_AT_ONCE=8192`，不改全局库；相对默认 1024，两块内部 DMA 缓冲多 28KiB。保持 80MHz、不超频。运行内存和 TE/撕裂仍需实机验收。
+- `[PERF]` 新增 `updates`（实际写屏频率）与 `wire`（发送画面比例），防止把静态缓存页的渲染循环当成动画帧率。5 秒汇总期间若换页，指标可能混合多页，应每个仪表停留至少 10 秒；切屏阶段单独连续操作采集。目标按用户要求接近 60fps，但没有实测达标结论。
+- 主机 ASan/UBSan 覆盖缓存失效、四方向/镜像局部刷新（含最后两行及静态跳过）、BLE 地址类型/读写属性/握手超时与拒绝/失败不绑定；29 张已有桌面预览逐像素一致。测试必须恢复全局配置，避免新测试污染后续截图的日夜主题。串口工具用伪终端验证原始字节保存与 Ctrl-C，未请求设备复位。
+- 新包 [1.1.2](firmware/RoundOBD-1.1.2-preview/README.md) 与 ZIP 已生成；完整 16MiB、地址 **0x0**，字体/合成音效齐全。已核对 bootloader/分区/应用、NVS 全 FF、文件和源码 SHA256、ZIP 回读、版本字符串，以及 I2C handler 仍链接本地补丁。应用镜像 2,295,184 字节，静态 RAM 96,676 字节；构建日志记录程序存储用量。本轮没有刷板，也没有真实 IOS-VLINK 连接成功或新固件帧率/稳定性结果。
+- 用户自刷命令见包内 README，当前 USB 为 `/dev/cu.usbmodem1101`。`python3 monitor.py /dev/cu.usbmodem1101` 只读采集 90 秒并生成时间戳日志；刷后需停车通电、退出手机 OBD App、重扫连接 IOS-VLINK，再采集仪表/切屏与 BLE 日志。不要未经用户要求直接刷入，以免覆盖用户自刷流程与现有设置。
+
+## 1.1.2 首次上板帧率验收：未达标
+
+- 用户确认已自行刷好 1.1.2，要求直接读串口；本轮未刷写、未请求 DTR/RTS 复位。经 `/dev/cu.usbmodem1101` 读取三段各 90 秒日志，位于 `RoundOBD/build/diagnostics/RoundOBD-20261221-132658.log`、`...-132840.log`、`...-133040.log`。汇总见同目录 `performance-112-first-capture.md`。
+- 用户明确当前不在车旁，先测帧率。仅见邻近设备扫描，没有 IOS-VLINK 的 CONNECT/LINK/GATT/ELM 测试；不能把此次缺少事件解释成蓝牙连接失败或修复成功，接车验收仍待做。
+- 第一、二段主要为徒步导航、设置/自检和切屏，渲染约 11–18fps，最差渲染约 161ms。第三段用户切到车载数字仪表（page=1）：多条稳定窗口约 **10.9–13.3fps**，draw **51.4–67.1ms**、flush **20.8–23.8ms**，明显未达 60fps。此前只有旧版时钟页基线，不能据此给数字仪表“优化百分比”或宣称同页回退幅度。
+- **踩坑**：不能假定把整帧底图放 PSRAM 缓存、再整帧 memcmp 判断变化就会更快。低变化（2%/5%）窗口 flush 仍约 17.1/17.9ms；当前 `submitBands` 即使不传像素也遍历两张 PSRAM 帧，变化时还复制已提交帧。日志的刷新耗时与发送比例关系约为 `17ms + 22ms × 比例`，仅为诊断拟合，不是独立组件计时。动态内容 draw 本身也很慢，不能只改总线参数。下一次应优先按明确动态区域恢复/提交，拆分测量背景拷贝、绘图、比较、传输与主循环间隔，避免重复做整屏内存操作。
+- 现有 5 秒 PERF 汇总若发生切页，会混合多个页面；page 和 swipe 只表示日志输出时状态。因此仅把 page=9/10、swipe=1 的窗口称为“含切屏窗口”，不能当作纯切屏帧率。数字仪表已取得多条连续稳定窗口；模拟仪表尚未取得单独稳定样本。
+- 采集中未见 panic、rst、brownout 或 watchdog 标记；堆约 100060–100252 字节，PSRAM 6142136 字节稳定。这只是短时观察，不能宣称长期稳定。根 README 与源码 README 已补充实测未达标结论；发布包保留发布时说明、镜像、SHA 与 ZIP，没有暗中换包或重刷。
+
+## R6.2 先装空壳侧键、显示模组正面直入
+
+- 用户实装反馈 R6.1 圆平端按钮装不进去，未确认手头样件具体卡在导槽还是成孔。用户给的 Waveshare 圆屏外壳 3MF 有独立侧键，元数据说明次序为先从空壳内装键，再插入开发板。R6.2 采用这个次序，从 R6.1 尺寸重建，未沿用参考网格。[装配顺序](TamaPoke%20Rear%20R6.2/装配顺序.png) · [三件试装包](TamaPoke%20Rear%20R6.2/R6.2_三件试装.zip)。
+- 只更换 01/05/06。02–04 STL 与 R6.1 逐字节一致。前开口最窄 Ø49.84，外面 Ø60，现有红壳无背装按钮导槽。玻璃从正面进。维修时先拆背面的安装座并断开线束，再从正面取出模组。正视多露约 1.67 mm 单侧黑边。05/06 两件同形，内侧宽平端贴床，空壳时从内侧直接径向推入。外杆 Ø3.20 对孔 Ø3.90；内端 Ø3.50，按压轴对称。内端的 45° 斜面沿轴向扩大到防脱肩，与原 02 配合限位，名义首接触 0.27/0.33 mm，行程止挡约 0.49 mm。
+- 临时目录的旧 venv 入口和散件 STEP 网格已被清理，不能从旧 python 路径导入。CAD 工作移到 fit62/cad-env；参考开发板几何复用 fit61/eval.npz，使用模型中 40 组开发板、端子与显示组件做路径检验。正面入壳无标称干涉，玻璃总成到壳开口最近约 0.40 mm。靠近 01/03 接缝的三角网格在名义贴合面有 0.00023 mm³ 数值重叠，STEP 实体相交为零。15 对实体装配、两键入壳、按压和向外防脱通过。Bambu 0.4/0.20 关闭支撑试切通过，仍未实打。保留 R6.1，避免混用 05/06。
+
+## R6.3 背装屏幕、外插 T 型圆键
+
+- [装配顺序](TamaPoke%20Rear%20R6.3/装配顺序.png)与[四件试装包](TamaPoke%20Rear%20R6.3/R6.3_四件试装.zip)。用户希望保留背装和前环形台阶。恢复 R6.1 的 Ø46.50 开口、Ø50.12 背装通道和名义 0.89 mm 玻璃至前挡余量。先从背面放开发板，两个圆键随后从外面插，背面落 02 时卡舌扣住键杆上的环槽。01、02、05、06 更新，03 和 04 沿用 R6.1。
+- T 型键圆帽 Ø7.60，键杆 Ø6.40，对 Ø6.84 圆孔单边 0.22，外帽较 R6.2 略加长，触头深度未变。环槽按 45° 扩至内侧圆肩，圆帽朝下打印。R6.3 的防脱卡舌单独限制外拉，向内在红壳外侧沉口限制约 0.48 mm。早期斜拉抽查发现大导向间隙会让内肩绕过上方卡舌，最终杆径由 6.20 增到 6.40。02 的两处卡舌最外侧按 R24.96 修圆避免与红壳圆孔相交。
+- 参考板背装最小约 0.538 mm，外插按键路径与安装座卡入路径通过。PWR 与 BOOT 名义首接触 0.27/0.33 mm。在采样的平移和 ±5° 倾斜外拉状态里，卡舌或壳导向都会阻挡拔出。STEP 15 对相交体积为零，Bambu 0.4/0.20 关闭支撑试切通过。两侧导向和卡舌实打强度未测。R6.2 全套保留。
+
+## R6.4 从壳内预装长杆圆键，再背装开发板
+
+- [装配顺序](TamaPoke%20Rear%20R6.4/装配顺序.png)和[三件试装包](TamaPoke%20Rear%20R6.4/R6.4_三件试装.zip)。按用户澄清，先从空红壳内穿入两键，外拉到止挡，保持让位再从背面装屏。推回两键，落下 R6.3 的 02 卡住周向环槽。只换 01、05、06，02/03/04 STEP 和 STL 与 R6.3 字节一致。保留 Ø46.50 前开口和前挡台阶。
+- 键的暂退由壳内锥面与长杆圆肩控制，实算外移约 1.948 mm。按 1.90 mm 核对背装，玻璃总成与两侧键最小净空 0.546/0.548 mm。工作时 02 卡舌将按压行程限制到约 0.485 mm，参考触发位置 0.27/0.33 mm。环槽与整个按钮同轴，允许旋转。初版导向松时倾斜外拉可能绕肩，最终轴径 Ø3.72、孔径 Ø4.16、宽肩导向半径 3.44。调整后在偏移和 ±5° 倾斜样本下，锁后不能进入约 1.9 mm 的装配外拉位。
+- 两侧内装、外拉、入板、复位、落安装座和按压均做了路径检查。15 组 STEP 实体配合零体积干涉，两颗键和外壳等可无支撑试切，Blender 已回读。模型尚未实打。用纸胶临时保持外拉，避免按着松散圆键强装；落 02 前圆帽推回到约 1.2 mm 外露。
+
+## R6.5 去掉按键环槽与独立触针
+
+- [按键剖面](TamaPoke%20Rear%20R6.5/按键对照.png)和[四件试装包](TamaPoke%20Rear%20R6.5/R6.5_四件试装.zip)。TamaPoke 原版是 Ø3.50 平底接 Ø2.50 细杆。用户给的 Waveshare 3MF 网格沿 34° 按键轴截面为 Ø6.60 宽底接 Ø4.00 圆杆，总长约 3.65 mm。R6.5 采用相同的两直径结构，Ø4.90 × 1.10 平底接 Ø3.20 长柄。外拉和工作止挡都由壳孔、02 限位窗承接，按钮不再带环槽。
+- 为使宽底避开屏幕背板、保留开关接触，孔中心从 z9.89 改至 z10.62，向后盖移 0.73 mm。按键仍需先从里装并临时外拉约 2 mm，玻璃从背面通过原来的前挡台阶后方。换 01、02、05、06，03、04 文件与 R6.4 一致。宽底面贴床。杆孔 Ø3.84，径向名义余量 0.32。
+- 双键几何首触发约 0.27/0.33，压入止挡约 0.49。背装路径宽底至玻璃总成约 0.54。按压、临时外拉、复位扣合和选定偏移与 ±5° 倾斜的外拉采样检查通过。全部 STEP 逐件为单实体，十五组装配相交体积为零，0.4/0.20 关闭支撑试切通过。未实打。R6.4 和之前版本保留。
+
+
+## RoundOBD 1.1.3 · 保留视觉的仪表与切屏重构
+
+- 用户明确继续优化仪表和滑动切屏，尽量接近 60fps，不靠简化 UI；先编译给用户自行刷，再直接读串口验收。页面数量不是当前瓶颈：只有当前页面参与绘制，切屏最多两张快照，运行缓冲没有按全部页面分配。未删页面，也未改原型、字体、颜色或 220ms 缓动。
+- 移除 1.1.2 的整屏背景缓存拷贝与两张 PSRAM RGB 帧比较。`AaCanvas` 改为连续两帧绘图命令列表（各最多 1024 项、4KiB 文本）；比较参数和文字，按旧/新边界标记 16×16 脏块。只有圆弧终点变化时标记扫过弧段。曲线指针可能原地更新，必须按内容戳检测，不能只比较指针。容量超限回退完整即时绘图，不丢界面。
+- `ui_damage.h` 合并不相交脏矩形；各矩形按最多 16 行在内部 RAM 进行原 SDF/字库/透明混合，再写回 PSRAM 画面的变化区域。必须按原绘图顺序重画所有与脏块相交的命令，并同时考虑旧位置，才能擦除旧指针、数字和半透明叠加。内部绘图约 14.6KiB；两份命令表约 136KiB PSRAM。
+- 新项目内 `round_display.h` 的 RoundQspi/RoundDisplay，保留 GFX 的 CO5300 初始化表、SPI2 引脚、CS、24 位地址格式、列偏移 6 与 80MHz。按官方 ESP-IDF 5.5.4 的 polling_start / polling_end 间允许 CPU 工作模式，两个各 8192 字节内部 DMA 缓冲交替：当前块传输时填下一块。没有修改全局 Arduino/GFX 安装。内存按 DMA 生命周期复用，传输未结束不能改正在读的缓冲；SPI 错误计数并强制重刷，不静默认为提交成功。
+- `ui_swipe_pixels.h` 直接从两张快照按原行拼接/变换采样进 DMA，省掉每一过渡帧的整屏合成和 PSRAM 写回；四方向与镜像保持一致。首个手势仍需捕获来源和渲染目标快照，首帧可能较慢，需要真实测量，不能用桌面结果宣称锁 60fps。0°/180°仍借面板 MADCTL，90°/270°及镜像在正常局部刷新时仅变换损伤区域。
+- `.ino` 改为 16667µs 固定网格节拍。`frame_metrics.h` 按 page/mode/face/sub/rot/swipe 分段，5 秒或上下文切换时输出，避免旧版窗口混页。输出 fw/frames/span、plan/raster/store/draw/flush、paint/wire、p95/worst、sram、lcd_err、heap/psram。p95/worst 是帧间隔；flush 包含 DMA 准备与等待；短手势须连同帧数/跨度评估，静态 fps 不能当作动画帧率。
+- 测试通过：29 张 1.1.2 已有静态图逐像素一致；1080 帧动态数字/模拟/转速/时钟/设置滚动/海拔与完整即时绘图对照；主题、量程、红线、日期/毫秒变化与静止零重画检查；局部面板 RAM 重建、四方向镜像；流式切屏与旧 compose 逐像素对照；实际新总线代码的模拟 SPI 验证命令格式、行跨度、整条像素流和 DMA 缓冲未提前重用。ASan/UBSan、原 BLE/触控/时钟/轨迹测试均通过。模拟不能验证真实 CO5300 电气时序或帧率。
+- 已编译并封装 [1.1.3](firmware/RoundOBD-1.1.3-preview/README.md) 和 ZIP。程序用量 2,294,547 字节（72%），应用镜像 2,294,688 字节，静态 RAM 98,188 字节。16MiB 全镜像，仍写 **0x0** 并重置 NVS/绑定；microSD 不受影响。源码/文件 SHA、ZIP、bootloader/分区/应用偏移及 NVS 全 FF 均校验，I2C handler 仍链接项目内 5.5.4 回移补丁。完整 BIN SHA256 `e3a0ac63a876be1a5fab1e7e0b4298e42d476586d8c52f1bcdd95b523df2d82a`。
+- 交付时尚未刷入 1.1.3、没有本版实测帧率/稳定性结论。已给用户 `cd .../firmware/RoundOBD-1.1.3-preview; bash ./flash.sh` 的两行命令，询问刷好状态。最近端口变成 `/dev/cu.usbmodem101`，不能沿用旧 1101；刷后先重新列端口。刷机与 monitor 不能同时占串口，等待用户“已刷好”再开只读采集。下一步数字/模拟/转速各 15 秒，连续慢拖与快滑；确认 fw=1.1.3、sram=1、lcd_err=0，再报告实际平均/p95。用户仍不在车旁，BLE 需另行接车验收。
+
+## 2026-12-21 实机刷写、BLE 修复与无操作跳屏调查
+
+- 用户现已明确授权助手直接刷入和串口测试；不要再次要求其自己刷写或重复询问刷写许可。当前串口 `/dev/cu.usbmodem101`，先关闭 monitor 再刷。已在原分区下 app-only `0x10000` 更新，保留绑定；全量镜像仍是 `0x0` 且擦除 NVS。
+- 1.1.3 实机出现 LCD SPI error 258：零长度命令不能设置 SPI_TRANS_USE_TXDATA。`round_display.h` 已修复并补模拟 SPI 断言。**不要再推荐或刷写 1.1.3 的旧完整镜像**。1.1.4 实机 `sram=1 lcd_err=0`；稳定滑动阶段约 60fps，但准备目标快照有 60–150ms 首帧停顿，复杂徒步导航仍可能十几帧，不能承诺所有页面锁60。1.1.6 加速 0/180° HUD 镜像滑动采样。
+- IOS-Vlink 实机 MAC `41:42:86:9b:a0:4c`，public type0。原 Arduino 3.3.10 NimBLE BLEClient 的 GAP/MTU 等待及状态设置时序导致连接未完成。项目固定版本局部替换 `patches/arduino_ble_client/BLEClient.cpp`，`build.sh` 复制 SDK BLE 到忽略目录 `build/deps/BLE` 后 `--library` 指定。不修改全局 SDK。不要将整个 BLEClient.cpp 放进 sketch `src`，Arduino whole-archive 会把 SDK 对象一并链接而 multiple definition。
+- 1.1.5/1.1.6 多次实机 CONNECT_OK 约 518–642ms，MTU256，18F0/2AF0/2AF1，6 条 ELM AT 均 accepted，READY；1.1.6 `obd status` 证明实时 RPM/速度数据 age 约20/125ms、电压13.5V。故不是适配器名称错误或不支持其BLE。但后续主动断连后 IOS 不再广播，scan无目标、connect超时12秒；不能把早先成功当成当前已连。用户现在不方便重新给适配器通电，需留待其能操作时复测。
+- 已修扫描覆盖“已连”状态及已连接设备从列表消失：绑定连接项固定首行；点击同一已连设备不重连。reason534=0x216 为本地主动断连，曾由误触触发，不可据此断言射频不稳定。
+- **用户确认没有碰屏幕也自己跳动**。日志可见模式、表盘、页面、HUD 和连接目标自行变化。1.1.7 分离触控 Invalid/Idle/Released/Pressed/Cancel，读失败/ACK空包不再伪造成松手；坐标越界直接丢弃不钳到屏边。原始包仍大量错位、全AB、无效，以及无操作时有效按压，尚未解决，不能说修好。为阻止误点曾临时 `touch off`，不是永久方案；重启默认触控开。
+- 1.1.8 在 D000 写地址与读取之间增加项目内微雪 IDF 驱动同样的2ms等待，reset后等50ms，并将清中断移到拿锁成功后，trace新增edge与引脚状态。编译/ASan/UBSan/图像回归通过，正在实机验证。该时序是假设，必须以静置时触控计数/原始报文和真实点击滑动验收，不可提前宣称根因确定。
+- I2C 全局mutex在 hwEarlyPowerInit 创建，先于 GNSS 任务；主要Wire调用已有锁。已有I2C ISR补丁保留。触控GPIO11/reset40，无明显I2S或QSPI引脚冲突。SensorLib begin读取配置后必须 reset退出command mode。
+- USB非阻塞诊断命令：`obd scan`、`obd connect IOS-Vlink`、`obd status`、`touch trace on/off`、`touch on/off`、`touch status`。trace报告 kind0无效1空2松3按4取消。`touch off` 仍读原始包但不触发UI，最终交付应保持on。
+- 临时交互采集器 `build/diagnostics/serial_session.py`，PTY stdin逐行转串口，每180秒退出；Ctrl-C关闭。reset后USB可能短暂重枚举报device not configured，等端口稳定再开，不要误判固件崩溃。正式 `tools/serial_monitor.py` 只读。
+- 关键原始记录在 `RoundOBD/build/diagnostics/`：flash-113至118、session-20261221-193207 首次BLE成功、193732 实时车辆数据、200044 原始触控与临时关闭输入、200409 IOS不再广播。旧1.1.4包仅是未完成暂存；最终需要封装最新验证版，更新根README和固件状态。
+
+## R6.6 开口挡边替换 R6.5 闭合框
+
+- [限位对照](TamaPoke%20Rear%20R6.6/限位对照.png) · [三件试装](TamaPoke%20Rear%20R6.6/R6.6_三件试装.zip)。用户截图圈的是 R6.5 安装座的两个闭合限位框。模型复现键相对名义位置多露出 0.18 mm 时框边开始与大底重叠。闭合框负责双向限位，但靠近两键时入位容差不足。R6.6 在中间开通 1.20 mm，两侧保留止挡，底部增加导入斜面。T 键 Ø4.90/Ø3.20 不变，大底厚由 1.10 改 0.96。只换 02、05、06，01、03、04 与 R6.5 文件一致。
+- 两键各额外外伸 0.25 mm，02 仍无体积干涉；在较小偏移的若干侧向和竖向组合也抽查通过。按压仍约 0.49 mm 停止，参考首触发约 0.27/0.33 mm。导槽偏移、±5° 倾斜外拉样本与后装路径通过。所有 STEP 名义装配零体积干涉。0.4/0.20 关闭支撑试切和 Blender 回读通过；实际卡舌强度与回弹需试打，安装 02 时不能让按键仍停在约 2.13 mm 的装配外拉位。
+
+### 1.1.9 实际交付状态（接续上节）
+
+- 1.1.8 的2ms等待单独不能解决旧寄存器轮询：trace强制读在无中断时读到错位AB/旧坐标。1.1.9 采用与官方Arduino触控示例一致的新报点中断/有效引脚门控，去掉因逻辑touchDown/wake/trace而轮询的路径和每帧address-onlyprobe；拿锁后原子清中断，读失败/ACK仍不触发松手。50ms reset等待和2ms地址等待保留。
+- 已编译1.1.9、29张静态/1080帧动态/ASan/UBSan/传输及BLE回归通过；新增“无新中断时即使缓存有按压且trace开也不启动手势”测试。实机app-only写0x10000并hash verified，最新串口明确fw=1.1.9-preview，触控始终enabled=1，结束前trace=0。当前没有运行monitor，端口空闲。
+- 最后采集 `RoundOBD/build/diagnostics/RoundOBD-session-20261221-200808.log`。真实中断来源的按压/松手仍持续出现，最后统计pressed1795/released133/invalid31/idle1；不能在未获用户静置反馈前宣称误触消失。用户可能在连续测试，也可能仍有电气/控制器误报，日志本身不能区分。已异步提问“当前1.1.9，停止操作30秒后是否还自己跳动”，**尚未收到答复**；另一个1.1.8测试体验问题也未答。不要把等待当成通过验收。
+- 1.1.9稳定松手自动切屏段15帧约238ms，p95约17–17.7ms；日志短窗计数会打印约63fps，不要称屏幕超过60。包含准备快照的短窗口常见约30–55fps，首帧约60–150ms；完整滑动体验尚未达用户锁60目标。徒步扫秒有约57–60fps窗口，不能据此宣称车载数字仪表已60；当时demo关闭且OBD断开，数字仪表多数静止。
+- BLE目前仍connect超时，scan最近无IOS；用户回答“现在不方便重新通电”。仅此前1.1.5/1.1.6成功并读到真实数据，当前未连。不要要求其立刻拔适配器后声称完成；能操作时再恢复广播并复测持续连接。
+- 已整理1.1.9完整备份包和日志、源码指纹、许可证；full16MiB SHA256 `70b9e95171e46c3170b584d55dce76da28a7372ac1ce42515da3bea84c4220e7`。boot0、part0x8000、app0x10000与构建逐字节相等，NVS9000..dfff全FF。链接地址I2C42016c98、BLE GAP4201d3f8/connect4201da38均指向本地源码。根README/固件README明确未完成静置验收与当前BLE未连。1.1.4未完成暂存目录已清理；1.1.3加停用说明，不能刷它。
+
+- 打包目录名含版本点号，不要用 `Path.with_suffix(".zip")`，它会截断最后一个点后的版本部分并让不同版本互相覆盖。应使用 `folder.parent / (folder.name + ".zip")`；本次已改正并重新校验两个ZIP完整目录与镜像。
+
+## R6.7 背装屏幕、去掉 02 两处按键框
+
+- [试装说明](TamaPoke%20Rear%20R6.7/试装说明.md) · [剖面](TamaPoke%20Rear%20R6.7/装配剖面.png) · [STEP 与 STL](TamaPoke%20Rear%20R6.7/R6.7_STEP与STL.zip)。整套含六个独立打印件和 Blender。重印 01、02、05、06；03、04 的 STEP/STL 与 R6.6 逐字节一致。
+- 02 删除两处限位窗和所有突出挡边，仅靠原有安装座的按键侧内缘承受按到底的行程。外拉由 01 圆导孔内的台阶限制。两键仍为平底 Ø4.90 接 Ø3.20 圆杆，宽底加厚至 2.39 mm。沿用 z10.62 的按钮轴和两处角度。标称坐标向外约 0.41 mm、向内约 0.485 mm 停止，参考开关在向内约 0.27/0.33 mm 首接触。
+- 直接从背面直插会撞到正处在行程内的宽键底。删框后也不能将 R6.6 的约 2 mm 额外外拉直接当作工作行程。新版装配先内穿键、拉到红壳止挡，按键侧先入，USB 侧抬约 18°，模组向 USB 侧偏约 1.16 mm，接近前挡后逐步回中放平。降下时提前回中，参考 PWR 开关会擦到按键。完整参考板按该路径的间隙下限约 0.218 mm（红壳），与 PWR/BOOT 分别约 0.275/0.355 mm。其他 17–19° 路径样本也通过。实打手感与回弹待验。
+- 六个 STEP 回读均为单实体，15 对名义装配实体相交为零。两键装入、按压限位与 +/-0.18 mm 校验样本、托板落位和 Blender 回读已检查。0.4 mm 喷嘴、0.20 mm 层高、关闭支撑试切四个改件通过。Bambu 多独立 STL 自动排版曾让小件靠太近并报告 G-code 碰撞，固定四件之间的摆放间距后通过。交付的单件文件仍使用各自打印坐标原点。
+
+## 2026-12-21 1.2.0/1.2.1 长按、颜色、换挡音效
+
+- 用户本轮明确反馈升降挡/加速音效奇怪且质量差；秒表长按会被轻微左右移动打断；要求核对原HTML所有盘的颜色，不只时钟。已按本机make-interfaces-feel-better技能检查手势/状态；未做全站UI评审，无代理。
+- 秒表新增swHoldLocked，按住180ms后手势独占到松手，740ms重置；成功归零后仍锁住，释放不误启动/暂停。180ms前的明确横滑保留。reset从drawDialChrono迁至stepChronoHold运行时，pollTouch移动/释放及stepRuntime调用，快照绘制不再改变秒表。HTML同步同一门槛和pointercancel清理。主机模拟真实pollTouch覆盖锁定后的大幅偏移、归零后偏移/释放、短按、提前松手、零时间长按、快速横滑及绘图无副作用。**用户已在1.2.0实机明确确认“长按已正常”**。
+- 颜色核对：95个HTML主题token与固件rgb值逐一一致。发现真实移植偏差：运行秒表冒号整串画白、模拟表速度没有超速变红、原型指针/红线和环的光晕缺失。现恢复独立84px强调色冒号、模拟表超速颜色、指针高光，2层窄范围透明笔画近似光晕，不做整帧模糊。29张基线中仅模拟表/RPM/车载秒表/徒步秒表4张按设计变化，其他25张不变；额外运行秒表/重置/超速截图及红色ROI断言通过，动态1080帧仍与完整即时绘图一致。
+- **实机颜色主因已取得直接证据**：1.2.0 USB `obd status`显示mode0 skin2（MONO），这会让所有车载盘强调色是白色；HTML默认LEICA。曾让用户BOOT短按一次，但后续status仍skin2。用户反馈“颜色仍不对，长按已正常”。因此1.2.1仅增加USB `ui leica`，执行现有gCfg.carSkin=0/cfgSave/invalidatePanel，不改别的设置；准备刷后直接执行恢复，无需继续让用户试按实体键。不要采用每次开机强制LEICA或NVS全清策略。
+- 原型默认bleConnected=true；真实固件当前未连且demo可能关闭，动态指针/彩带会因数据不可用不显示，需相同场景对照，不能为了外观伪造实时车辆数据。
+- 音效改为tools/gen_audio.py可重复离线生成14段48kHz/16bit原创PCM（audio_assets.cpp/h），共313920B只读Flash。保持机械卡点、排气、带通泄压flutter及F1/完美换挡提示；限带谐波/噪声滤波、4ms起止/峰值余量，导出WAV、analysis.json及shift-preview.wav在build/audio。无游戏录音。移除实时浮点synth与两大float静态mix，静态RAM由98316降为61212（省37104B），固件应用约2.609MB，3MiB分区足够。
+- ES8311由BCLK魔数配置切到GPIO42已有的256fs MCLK；使用本机vendor/examples/arduino/08_ES8311/es8311.c中48kHz/12.288MHz系数，0x01=3F,02=00,03=10,04=10,05=00,06=03,07=00,08=FF。新I2S48k输出，功放时序仍48ms预热、3.5s空闲；任务独占PA更新，audioStop只改generation/清队列，任务5ms淡出。队列3项，有时间戳/代次；日常150ms/其他220ms过期丢弃，防止延迟串音；处理I2S短写与0返回错误。
+- USB增加audio status（rate/volume/played/dropped/write_errors）、audio test（一次升挡）；obd status增加skin/hike_theme。1.2.0真实播放40次以上，volume2，write_errors0/dropped0，heap约135400（原约98k），lcd_err0。用户暂未对新音质作明确主观确认；写入无错不等于音质已验收，不能说助手听到了板载喇叭。电脑系统loopback不包含开发板喇叭，不要伪称录到了外部设备。
+- 开始本轮板未接USB，用户后明确“已接好USB开机”；新端口 **/dev/cu.usbmodem1101**。1.2.0已app-only写0x10000/哈希通过。日志build/diagnostics/flash-120-device.log、session-20261221-233217和233357。串口有一次Errno6重枚举，未见panic；重开成功。临时serial_session.py finally没捕获termios.error时会报第二个异常，不要当固件panic。
+- 当前1.2.1正在构建，仅加ui leica及版本，音频/视觉/手势不变。下一步关闭交互monitor后app-only刷入，重开执行ui leica，再obd status确认skin0且fw1.2.1，audio status及lcd_err复核。之后封装最终包和更新根README；目前尚无1.2.x正式包。1.1.9包保留。BLE当前持续12秒超时，用户本轮没有要求接车测试，不要把它称为已连接。
+
+### 1.2.1 最终实机结果
+
+- 1.2.1已app-only写入 /dev/cu.usbmodem1101 的0x10000，esptool Hash verified。重开串口session-20261221-233705，执行 `ui leica` 返回“car theme=LEICA saved”，紧接obd status明确fw1.2.1/skin0/hike_theme0/rot0/mirror0。音频48kHz volume2、22次播放、dropped0/write_errors0，lcd_err0、heap约135296。BLE当前仍超时，没有本轮新连接成功结论。
+- **用户已明确回复“红色已经恢复”**；此前已明确“长按已正常”。因此本轮颜色/长按均有用户实机确认。新音效已播放且数据写入无错，但未获用户对升降挡主观音质的明确评价，不得说用户已满意音质。
+- 最终包为firmware/RoundOBD-1.2.1-preview及同名ZIP，含完整16MiB BIN、固件界面预览、新增运行秒表/重置/超速PNG、实际PCM shift-preview.wav、构建/回归/调色/声音分析、真实串口记录、字体与补丁许可证。完整镜像仍0x0重置NVS；实机本次为应用更新保留设置。根README和源码README指向新版本。
+
+- 最终完整镜像SHA256 `f22f488d6ee2da75ea9c062257e492db293044c7f38552441d4739f97d16a703`，包内全部SHA及ZIP回读、boot0/part8000/app10000、NVS全FF已校验；I2C/BLE链接仍项目内补丁。最终采集追加音频104次播放、write_errors0/dropped0、LEICA skin0；数字仪表连续5个动态窗口fps=58.3/59.5/58.4/58.3/59.7，updates同fps，p95=25–28.2ms，worst可77.5ms，非锁60。原始日志device-121-final.log随包。已关闭monitor和本次本地HTTP服务，串口空闲。
+
+## 2026-12-21 GNSS 无定位调查（进行中）
+
+- 用户问“为什么总是连不上GPS卫星”。已询问室内/窗边/室外及GPS IPEX陶瓷天线是否接好，尚未获答。不能假设室内或天线坏。当前USB端口1101，用户此前已授权直接刷写与诊断，无需再问刷写许可。
+- 当前1.2.1只在有效RMC校时时打印GPS，无足够链路诊断。1.2.2只加gps status/trace on/off，保留旧读法，已app-only刷入。**实机明确：polls43/121时tx_errors0，而len_errors43/121，pending0、bytes0、queued0、valid0。0x50命令成功、0x54长度始终读失败，没有任何NMEA数据，因此不能把当前首要原因归为天空/天线。** 日志session-20261221-234819。
+- 1.2.2 esptool在Hash verified后watchdog reset阶段USB重新枚举，teardown _set_special_baudrate报Errno6，命令exit1；重开实机fw1.2.2已运行。不能把退出码当写入失败而盲目重刷，也不能隐瞒错误。串口也可能重枚举报同样Errno6，并非自动等于固件panic。
+- 已查primary Quectel LC26G(AB)&LC76G I2C Application Note v1.0（2022-09-16）：https://www.quectel.com/content/uploads/2024/02/Quectel_LC26GABLC76G_Series_I2C_Application_Note_V1.0.pdf。缓冲最大4096字节，data_read_len允许<=available；4个协议阶段间约10ms。正确长度命令08 00 51 AA 04 00 00 00到0x50，0x54读4字节；数据命令00 20 51 AA +所需长度到0x50，再0x54读。原driver延时60/50ms但在每个阶段之间解锁允许其他I2C设备插入，且available>2048直接不读，可能永远留积压。
+- 参考同板社区项目fuzzybear62/esphome-lc76g（仅作比对未复制代码）与Quectel论坛26743均有共享总线0x54读失败报告；不能把他人案例当实机根因证明。Waveshare官方LC76G Wiki说明室外无遮挡测试、陶瓷面朝天空及冷启动等待，但目前先修通信。官方板文档确认GPS陶瓷天线与WiFi IPEX座不同。
+- 1.2.3将两条读取复用gpsReadRegister：持全局I2C锁，发命令→10ms→一次读完整对应响应，才解锁。每次数据最多128字节（Wire默认buffer128）且请求长度对应128，不再一条大命令拆成多次STOP，也不因>2048就不读；4096范围内持续排空。跨包NMEA保留原组行。新增gps reset，worker经TCA9554 P7脉冲复位LC76G，保留其它输出位；仅手动诊断，不反复自动重启GNSS。
+- 新gps_transport_test.cpp编译actual hw_sys.cpp中的统计/transport/task源码（render_preview.py提取gps_transport_generated.inc），模拟命令应答锁定、>2KB排空、128上限、跨包句子、写/读失败/忙/非法长度；ASan/UBSan和所有既有图形/BLE/SPI/长按回归均PASS。1.2.3目标编译PASS。正在刷入1.2.3，接下来先gps status/trace看成效，仍失败再gps reset一次。不要提前宣布修好或已定位。
+- 现有gpsSats来自GGA的“用于定位的卫星数”，并非GSV可见卫星数；未定位显示0星不能证明完全没收到卫星。尚未改UI/解析GSV，先获取真实数据。gpsOk原先仅代表一次命令ACK，会掩盖无报文。
+- 本轮尚无新固件正式包。根README仍指1.2.1，若最终留下1.2.3或后续版，需要更新README/HANDOFF并交代真实定位验收范围，保留LEICA/长按/48k声音的已验证修复。
+
+### GNSS 1.2.4 当前阻塞与后续
+
+- 1.2.3实机独占协议仍全失败；执行gps reset返回module reset released=1，仍无任何NMEA。1.2.4进一步用Arduino HAL i2cRead(bus0,addr54,...,500ms)保持其他Wire超时不变，记录错误码与时长。已正确刷入并读到fw1.2.4；原始session-20261222-002208：polls111/len_errors111/tx_errors0/bytes0/valid0，read_error259，read_ms0–1。trace已关，monitor已关闭。
+- 259=ESP_ERR_INVALID_STATE，但**本地IDF5.5.4 s_i2c_transaction_start把所有status!=DONE都映射到259（i2c_master.c约734）**，不能直接称其为NACK。默认I2C设备scl_wait_us0会采用2000us硬件伸展超时；把软件等待改500ms并不同时改变该硬件阈值。若完全断电后仍失败，后续可通过已有bus_handle额外创建54读取设备配置合理scl_wait_us及错误状态诊断；未做这个改动，不要声称已测试过。
+- 用户当前被要求：拔USB，若接电池也断开，完全断电至少1分钟后重接，再继续采集。**尚未收到回复，不可把等待当操作完成。** 最早的“室内/室外、GPS IPEX陶瓷天线是否接好”问题也未答。不要连续刷版本代替这一步，也不要诊断成必然硬件坏。
+- 已查本地schematic：LC76GABMD主供电VCC3V3，V_BCKP经R33到VCC-RTC；仅MCU重启或TCA复位不等于掉电。GPIO17/18的GPS UART通过R15/R16标NC/0R，实际装配未知，不可假定UART已连。不要贸然改PMIC rail断MCU自身电源。
+- 参考Quectel论坛59469有同款板0x50成功/0x54持续失败、RESET_N无效、需长时间USB+电池完全掉电案例，只能作旁证。用户的一分钟掉电是起点，不是文档保证恢复时长。官网GPS天线与WiFi天线接口不同，待用户确认。
+- 1.2.4构建/host-tests-124 PASS。一次误在compile仍运行时启动烧录，实际刷到旧1.2.3（2611056B），日志重命名flash-123-repeat-device.log；等compile明确exit0后已重新正确刷1.2.4（2611200B），flash-124-device.log hash verified，串口版本确认。教训：write_stdin若仍返回session_id则编译尚未结束，**必须等退出0后才能烧录，不能只看旧BIN存在或编译日志无报错**。
+- 新增详细现场报告build/diagnostics/gnss-124-investigation.md。源码README如实标1.2.4诊断未恢复；根README/firmware备份继续指已验证1.2.1，暂未把诊断版打包为“GPS已修复”发行版。不要删动无关CAD或本轮出现的未知result.json。
+
+## 2026-12-22 完全断电后的GNSS复测
+
+- 用户明确已完全断电一分钟并接回USB；不得再把此操作标成未执行。串口仍1101。1.2.4首段session-20261222-004207显示polls15/len_errors15/tx_errors0/bytes0/valid0，之后77/77全部失败，read_error259、0–1ms。一分钟掉电未恢复。trace已关闭。
+- 为区分本版SDK统一259下的NACK/硬件timeout，1.2.5仅在项目内I2C回移源码同步失败时捕获54设备的原始status，通过round_i2c_gnss_status/gps status的bus_status只读返回。不改变事务处理逻辑。附加差异gnss-status.patch，原upstream-fixes.patch保留。native enum READ0/READ_ALL1/WRITE2/START3/STOP4/IDLE5/ACK_ERROR6/DONE7/TIMEOUT8。
+- 1.2.5构建和host ASan/UBSan/UI/BLE/SPI/GNSS运输回归全通过，**已等compile exit0才刷入**；flash-125-device.log正在烧录。下一步读取bus_status；如6为NACK，如8为硬件超时才应调整每设备scl_wait_us。不可依据500ms软件等待推断已经测试过硬件伸展阈值。
+
+- 1.2.5烧入Hash verified后watchdog退出又出现Errno6，命令exit1；重开串口明确fw1.2.5正常运行。session-20261222-004453执行gps status：polls37/len_errors37/tx_errors0/bytes0，**bus_status6=I2C_STATUS_ACK_ERROR（NACK）**。因此已确认读取阶段无应答，不是仅由259猜测，也不是等待500ms到期。
+- 正在编译微雪09_LC76G_I2C独立官方示例做新旧驱动A/B：build/diagnostics/LC76G_Official。仅插入500ms启动标识，其他官方I2C指令/100ms时序不变，使用legacy driver且无Wire/GFX/BLE。用户已被告知屏幕会暂时停在原画面，测试后必须恢复界面固件。
+- 恢复镜像 **RoundOBD/build/diagnostics/RoundOBD-125-before-reference.bin**，只写0x10000，保留NVS。此文件已从1.2.5编译结果复制，勿误拿旧1.2.4。官方示例必须先等compile exit0再刷；测试无论成败均须恢复125并查询fw/skin/gps状态。还未实际刷官方示例，不要提前写成已测。
+
+### GNSS 1.2.5 官方示例对照及恢复
+
+- 官方09_LC76G_I2C参考首次仅加启动标识，成功编译/刷入，日志RoundOBD-20261222-004732仅一次Failed to read data后静默；官方长度0时本来不打印，不能将后续静默称持续NACK。随后仅增加poll/长度返回码日志，编译exit0/刷入校验通过；RoundOBD-20261222-004825记录**61/61次长度读取ESP_OK但四字节全0，无NMEA**。legacy driver、100ms等待、无其他外设三项同时不同，不构成单变量归因。测试没有再次冷断GNSS电源。
+- 恢复125时犯了串口monitor早于flash退出启动的错误，首轮约96%遭打断（flash-125-restore-device.log），不是固件panic。已明确告诉用户、关闭monitor、重新完整刷入，flash-125-restore-retry-device.log **exit0、2611328字节、Hash verified**。教训：不仅编译，**烧录也必须等session退出后才启动monitor**；write_stdin仍带session_id就没有结束。
+- 恢复镜像SHA256为54e2293c6367a09204ce7286ceb67938ae3d6c788f74adbf11059ce266ace9ab，与build/RoundOBD.ino.bin一致。app-only0x10000，未清NVS。恢复后session-20261222-005005明确fw1.2.5-preview/skin0/rot0/mirror0/lcd_err0。
+- **恢复同一125应用后状态变了：polls51、len_errors0、read_error0、bus_status0，但pending0/bytes0/valid0/fix0。** 不能继续说“当前持续NACK”；对照期间模块状态发生变化，NACK并非固定重现，也不能据此证明100ms或legacy driver是解法。GPS仍没有任何NMEA，未修复定位。要继续区分模块输出状态/供电及软件兼容性，不能凭这些判硬件损坏。天线和室内外信息仍未知。
+- 详细报告build/diagnostics/gnss-125-cold-power-retest.md；源码README已标125及当前真实结果。根README备份仍121，未把诊断版作为GPS已修复发行包。
+
+最终观察：恢复后累计178次长度读取，tx_errors=0、len_errors=0、read_error=0，但pending=0、bytes=0、valid=0、fix=0。已关闭GPS trace及串口monitor；仪表固件1.2.5仍正常运行，LEICA设置保留。
+
+## 2026-12-22 GPS户外不定位、P0043误报与tl3225c参考
+
+- 用户反馈户外放车内仍无定位；天线具体接口/摆放、车辆车型年份仍在异步询问中，尚未获答。不得继续假设室内测试。新串口session-20261222-084626，125实机polls226/len_errors226/tx_errors0/read_error259/bus_status6/bytes0；昨晚曾成功读空并不代表永久恢复，当前又NACK。BLE目标当前连接超时，尚不能抓实车03回复。
+- 已将用户指定项目克隆到vendor/tl3225c-obd，HEAD 666242b9ff0a5c9e507057da5e85577148cc8db3。此为TL3225-OBD-TX/Telink适配器发射端，非ESP32显示固件，也非GPS驱动。查看README、docs/ble.md、firmware/obd/obd_reader.c、elm327.c；参考价值在ECU独立消息、ISO-TP/ELM格式、数据valid/at/due、失效处理与请求退避。未复制其固件代码，未尝试其OTA/配对/维护认证功能，未对Vgate刷写。
+- **P0043已在真实旧parseDtcResponse源码主机回归复现**：输入`4300\r4300\r`（两个CAN ECU都无故障），旧代码抹掉行边界后`43004300`，取第一43后的0043变成P0043。before-fix.log保存count1/codeP0043及assert失败。另一个缺陷是未处理CAN第二字节的DTC数量。尚未采到用户本车原始03，故只能确证存在会产生同码的固件缺陷，不能声称已证明本车绝无真P0043。通用码定义为Bank1 Sensor3加热型氧传感器加热控制电路低，参考SAE J2012与ELM原厂手册；不要据此让用户换传感器。
+- 126按ATDPN获车辆协议（6..9=CAN，1..5=legacy），严格分ECU和ELM序号行、长度重组；CAN跳过并验证数量，legacy按双字节；填充0忽略，聚合去重真实码。保留真P0043不做黑名单。截断/非法/负应答/NO DATA不作为无故障；接收溢出或out容量不足返回失败。03使用完整256B接收容量并记录原始行（CR/LF打印|）。DTC诊断未成功读到时UI显示--，告警/清除入口只使用当前连接的已验证诊断；未增加界面元素。**整个诊断未执行04清码**。
+- **GPS复位明确时序bug**：此前20ms低脉冲不满足Quectel硬件设计v1.3要求>=100ms（https://www.quectel.com/content/uploads/2023/05/Quectel_LC76G_Series_Hardware_Design_V1.3.pdf，35/58页）。现在120ms低，TCA P7用输出低/输入释放模拟开漏，依赖模块内部pull-up，不再推挽驱高。TCA初始化所有P0..P7输入、输出锁存0；复位时P0..P6仍输入、输出位不变。复位期间持总线锁确保释放，不在持续轮询失败时循环复位；仅启动一次/手动命令执行，常态读取及UI绘制预算不变。先等待供电600ms，再复位120ms/释放后600ms才读。此为确实不合规范的代码修复，不等于GNSS根因已证明或定位已恢复。
+- 126扩展actual-source主机测试：多ECU空回复、真P0043、CAN数量、多码去重、legacy、ELM多行重组、错误序号/截断/负应答/非hex；UI没有有效DTC时不得显示无故障；FakeTCA验证低>=100ms/释放输入/保持其他输出位。所有原图形动态/长按/SPI/BLE/GNSS ASan/UBSan回归通过，host-tests-126.log；目标构建exit0、2612359程序字节、61284静态RAM。
+- 当前126正在app-only烧录0x10000。必须等flash工具真正退出后才开monitor。后续要验证reset asserted/released/low_ms与GPS统计；不提前写成定位已修复，亦不将复位120ms这一启动/手动开销称为常态帧率降低。
+
+### 126 实机最终结果
+
+- flash-126-device.log **exit0/Hash verified**，app2612512字节，SHA256 10c8df87cd9c9c3d8dde34ff18631cda14741ea258d57c8751aee76ca52f2647，写0x10000保留NVS。session-20261222-085320明确fw126/skin0/lcd_err0。
+- manual gps reset实机asserted1/released1/low_ms120；随后最终polls82/len_errors82/tx_errors0/read_error259/bus_status6/bytes0/valid0/fix0。**满足手册的复位仍未恢复GNSS，不能把20ms缺陷当作已确认全部根因。** 主动trace已关闭、monitor已退出，端口空闲。
+- 当前扫描仅见两台无关设备，无IOS-Vlink，绑定未变；无本轮车辆原始03回复，DTC修改只有源码复现+主机回归验证，未完成实车消除误报验收，未发04清码。主机所有检查最终都exit0，GPIO/reset新测试覆盖120ms与输入释放。
+- 重新看原理图page1：VCC-RTC确定来自AXP2101 RTCLDO28；GNSS备份R33接此网，非ALDO可随意开关。尚无实测电压，不要盲改LDO/称电源正常。原理图page2是布局，不是第二张电路页；R15/R16在板底部靠PMIC与logo间，UART可选装配仍需实物确认。
+- 新现场报告build/diagnostics/diagnostics-126.md，源码README和根README当前状态同步126。保留121完整备份包，未把126打包宣称GPS已修复。用户异步车型/天线问题仍未答。
+
+## 2026-12-22 官方供电初始化深入对照（进行中，必须最终恢复126 UI）
+
+- 用户明确继续GPS，重点官方电源/初始化，再次确认SKU31264 -G及6个官方链接。已读HANDOFF、官网/Arduino教程/原理图/AXP手册；网络原理图与本地vendor PDF SHA完全相同26d33d14ae975f8d6817d103c41e704dc0682c8b28e61aed845dba933e9133e3；vendor HEAD远端也是54816190且工作树干净。
+- 官方09_LC76G_I2C **没有任何PMIC/TCA初始化**，只有legacy I2C SDA15/SCL14/100k，长度/正文各等100ms，loop500ms。官方AXP参考中的各路开关大多注释掉；GPS主电源直连DCDC1/VCC3V3、备份R33接RTCLDO28/VCC-RTC，RF电源由LC76G VCC_RF供天线，没有GPS专用ALDO软件开关。不要盲开关全PMIC。芯片手册能证ESP32GPIO/I2C，不提供GNSS供电步骤。
+- 官网教程指定Arduino-ESP32 **3.1.0**，此前官方例程A/B都在3.3.10，不是官方完整版本环境。因此建立**隔离**CLI数据区：build/diagnostics/arduino310.yaml + arduino310-data/downloads/user，已成功安装3.1.0/SDK5.3.2；全局Arduino3.3.10未改。builtin下载曾EOF，复制全局builtin目录到隔离data后成功。
+- 本轮起点126日志session-20261222-091418：1288/1288读取失败bytes0、bus6。126恢复镜像**RoundOBD/build/diagnostics/RoundOBD-126-before-power-reference.bin** SHA10c8df87cd9c9c3d8dde34ff18631cda14741ea258d57c8751aee76ca52f2647，已核对与build app相同。**目前板上是独立诊断，屏幕停旧画面，结束无论如何必须app-only恢复126并核对skin0/版本。** 用户已被告知临时停UI及恢复。串口1101。
+- 新诊断参考源码在ignored **build/diagnostics/LC76G_PowerReference/LC76G_PowerReference.ino**：复制官方09，仅增日志/只读PMIC+TCA+RTC快照、读取失败不沿用长度、长度>4096先拒绝大分配，串口r=120ms低/输入释放reset，s=只读快照，p=一次128字节GETDATA诊断（p只在确认available>=128时使用，不能循环乱发）。编译按独立3.1.0通过，app写0x10000/Hash通过。core310 BIN备份LC76G-PowerReference-core310.bin。
+- **重大新证据**：3.1首轮读长度9202（0x23F2），稳定不变，超过旧文档4096；先未读取因guard。第二次诊断重烧后50写失败，p中50也失败但54读取成功，收到F2230000随后补0；这一轮接收完成后50恢复。下一次p命令tx0/rx0真正读到128字节ASCII：`$PQTMVER,1,MODULE,LC76GABNR12A05S,2025/09/25,10:10:11*17`、PAIR启动消息等！available从9202降到9074，**确实有>4096的真实FIFO积压，不能再以>4096直接永远不读**。原2KB/后4KB guard可能都导致停读。单包大小仍应固定128，不按模块长度动态分配。
+- 执行r，低120ms/released ESP_OK后，官方长度回到952/411，循环自动完整读正文，**连续输出GGA/GLL/GSA/GSV/RMC/VTG，NMEA校验待主机统计**。GGA fix0/used00，GSV四系统visible00，RMC V日期050180（未授时），不是有效定位。证明模块可以运行/输出，不能再说一直无NMEA或必然硬件坏；当前RF收星仍未验收。原始完整证据 **RoundOBD-session-20261222-091958.log**（含快照、首次NMEA、120ms后持续输出）。首轮9202见session-091837。
+- PMIC快照：34:00=20,01=15,03=4A,10=34,26=08,30=1D,80=0F,81=00,82=12（DCDC1 **配置**3300mV，非引脚测量）；90=FF/91=01（各路已开，缺ALDO使能无证据）；92/93/96=1C,94=19,95=0D。TCA20:inputEF/output00/polarity00/configFF，P7输入读1但不据此测电压。RTC51:control0=00、秒A5后90，分钟37后38，示例秒bit7=VL1提示时钟电源曾失效，时间本身不可作真UTC；RTC可通信且走时，只能旁证共享备用电源域不是完全不工作，不能证明GPS引脚电压正确。VBUS ADC38/39=14/7E，VSYS3A/3B=0E/93，按手册再解释。
+- 现在monitor95033已Ctrl-C关闭，板上仍3.1诊断。正在准备将**同一诊断源码用全局3.3.10再编译**，确认是legacy/core差异还是nativeWire/共享外设问题。之后可能需要Wire-only小诊断（无显示/BLE）比较10ms/100ms/设备硬件伸展，勿直接全项目降级导致BLE与I2C回移失配。新UI程序尚未改127。必须最后恢复UI，不留独立GPS测试。
+
+### GPS对照进一步结果（仍在独立诊断，必须恢复UI）
+
+- 3.1日志091958按完整NMEA正则校验得到**1282条有效、0条checksum错**。无fix，四系统GSV各visible00。不要再说模块无法输出。
+- 同一legacy官方诊断用全局**3.3.10**编译/刷入（core未降级），session-092446手动r后也持续NMEA。因此并非必须降级3.1。flash/build-gps-power-reference3310日志均成功。
+- 建立NativeReference（ignored build/diagnostics/LC76G_NativeReference），Wire.begin100k；命令用Wire，54读取用自己native devicehandle，**默认伸展0（SDK2ms）/phase10ms**；固定128字节请求、loop10ms。session-092528无独立电源改动就持续NMEA，r后仍持续。没有启用100ms阶段或10ms硬件伸展。因此不应盲目增加所有I2C等待。
+- 进一步把项目实际I2C回移c/h复制到该诊断src/idf_i2c，增加serial t切换到与项目同样的HAL i2cRead；编译build-patched/刷入成功。当前monitor**67256**（可能180s自动结束），log **session-20261222-092804**，r后native direct持续NMEA，t后**HAL i2cRead也持续NMEA**。这说明现有回移补丁或HAL不是单独必然失败因素；新设备SCL默认同样可工作。不能为了GPS删去防设置崩溃的I2C补丁。
+- 只有独立诊断没有LCD/触控/IMU/RTC周期访问；尚未排除共享总线其他任务及启动顺序。所有生产Wire访问看起来有app互斥锁；每对GETLEN/GETDATA的命令-响应各自持锁，但两对之间解锁。SensorLib/XPowers Arduino代码未找到setClock400k，平台默认400k只用于其ESP-IDF后端；不要仅凭默认宏断言实际变400k。
+- 已明确修正生产source **去掉available>4096就跳过**，仍min(available,128)所以长度不控制分配/请求上限，不需要改成16KB动态malloc或随意给新上限。FakeWire回归改为>9202真实backlog，230行跨包完整；UINT32_MAX假长度也只试128，body失败统计、不分配大内存。全套host-tests-127已PASS。
+- 正在构建最小变更127：**仅去掉4KB拒读+版本**，复位/时序/HAL/其他UI均保持126。目的是先实机看这一确定bug修复在完整UI中的效果，不一口气改多变量。构建session可从工具清单恢复，build-127.log。后续须等编译exit0，再关闭67256 monitor，刷新127然后GPSstatus/trace；若失败继续排查完整UI的共享外设或启动时序。不要提前称解决NACK/搜星。
+
+### GPS全UI与共享I2C对照（后续进行中）
+
+- 127构建/host回归通过，app-only已刷入，日志flash-127-device、session-093228确认fw127/skin0，但51/51 len_error/bytes0/bus6，**单去掉4KB guard还没让完整仪表恢复读取**，不能提前说已修通信。
+- 为排除共享外设，NativeReference加0..5注入模式（0无，1RTC51，2PMIC34，3QMI6B，4TCA20，5触控5A），在每次GNSS长度读取后插入对应完整读事务/触控D000+15字节+AB ACK。每个模式都r复位后观察，log **session-20261222-094008**：RTC34条GGA、PMIC6、QMI6、TCA6、触控95，各只启动时1次read_error，其后NMEA连续。不能把单独这些从设备访问说成必然破坏GNSS事务，也不要按“50/51地址冲突”猜测就换硬件；实验未支持此猜测。
+- 127 UI monitor的180s自动退出时，曾发`obd disconnect/touch off/gps reset`未见HOST/执行确认，因此**不能声称已经验证关闭BLE/触控是否有效**；后续重启独立测试，所有运行时开关本来会恢复默认。
+- 当前再次独立NativeReference diagnostic，新增**worker固定CPU0**（与生产GPS任务一致，I2C在CPU1初始化），error退避1000ms/空长度poll200ms（模仿生产），resetSettleMs初始1500。命令e=600ms恢复等待，f=1500ms，v=error backoff1000，w=10；其它r/t/0..5仍可用。将用于识别跨核或启动等待/出错退避是否关键。**flash-gps-native-core0-reference正在写**；必须等退出后开串口。新源码仍ignored NativeReference，output build-core0。
+- 目前生产只改了127 guard+版本，尚无128。必须最后恢复完整UI（127现为当前已编译app，126备份仍存在），不要留独立诊断界面给用户。全局SDK仍3.3.10未改。
+
+### 已用启动分段发现新的确定时序差异
+
+- Native CPU0 worker、GPIO重置后等待600 vs1500、出错退避10 vs1000、空轮询200ms均能正常NMEA，日志session-095315。所以不能把core0或600ms等待单独认定根因。
+- 新128**临时初始化探针版** app已写入/Hash verified，esptool watchdog阶段Errno83 exit1但实际启动128正常。session-095629，启动加3秒便于抓日志，power阶段先reset120+600再加1000ms；随后各阶段调用实际gpsReadRegister读length和正文。不应把这些临时探针/额外启动等待留在最终UI。
+- **power/display/touch/rtc-imu/sd/audio所有阶段实际Wire.getClock=100000、GETLEN成功available952，紧接GETDATA命令全部WriteError(result2)**，连屏幕/触控未启动前就失败，故排除了缺GPS电源或某个初始化阶段才变坏的推断。之后原生产worker仍len_errors16/16、bus6。
+- 重新逐行对照发现：官方legacy与NativeReference都保留**长度响应结束→正文命令之前额外10ms（官方100ms）**，生产只等“命令→响应10ms”，两个读寄存器调用之间**没有响应→下一命令的turnaround**。这与探针length成功而紧接body命令被NACK吻合。
+- 已在生产gpsReadRegister开头加10ms，放在app总线锁**外**，让其他外设可工作；原来命令-响应10ms仍持锁。FakeWire加入readyForCommand约束，在read结束后10ms内的下一GPS命令会assert；准备在最终清理临时probe后运行全套回归。
+- 正在build-128-turnaround，只加该等待、保留临时stage探针以验证是否各阶段body_result从2变0。板上当前还是未加等待的128探针版，monitor**66807** log session095629；刷下一版前必须关闭。**必须最后移除gpsProbeInitStage、setup delay3000、临时stage调用与声明**，再构建最终UI，不留诊断损耗。
+
+### turnaround修正与“运行后第二次reset”分离验证
+
+- 128-turnaround编译/烧录成功，session **095859**，**仅补命令前10ms后，power/display/touch/rtc-imu/sd/audio的body_result全从2变0**，明确取得正文NMEA头，Wire均100k。前后同机同探针直接证实turnaround遗漏的影响。等待在app锁外，不锁全总线；FakeWire已加入读完后10ms内不接受新命令的约束。
+- 但128-turnaround在setup结束后，gpsTask又执行一次runtime reset（此时主loop已开始IMU/触控等I2C访问），其后依然len_errors5/5/NACK。这与最早boot阶段reset后的安静初始化成功形成差异。NativeReference reset后600/1500ms等待时，期间没有别的I2C任务访问；完整UI的gpsResetModule原本在等待600ms前就放开了全局锁。不能断言已证明电气原因，但应验证重置时总线安静和初始化顺序。
+- 正在128-early-reset：**只删gpsTask开始时的第二次gpsResetModule**，临时power stage探针仍负责setup早期reset+安静1600ms，其余全部相同。若后台开始正常NMEA，下一步移除所有临时probe/3秒启动延时，并将一次真正GPS复位/安静settle移到hwInitPeripherals启动worker之前；手动reset也应保护整个启动期。严禁最终删掉所有reset而不补正规初始化。
+- 29636 monitor可能已180秒结束（以实际工具结果为准）；本次build-128-early-reset正在构建，等exit0、关闭monitor再刷。最终仍须恢复干净完整UI、验证真实NMEA和保留skin0，不能留临时stage探针性能开销。
+
+### 129/1210清理后仍失败，初始化首次握手差异待验证
+
+- 128-early-reset（仍有临时power/display等探针）**完整UI读取正常**，session-100202：poll344/tx0/len_errors0/data_errors0/bytes19346/queued564/valid563/bad_checksum1（探针提前吃掉部分句子造成首段残句），持续GGA/GSV/RMC；skin0/lcd_err0。这是实机完整UI的首次真成功，不仅独立诊断。
+- 移除所有探针/setup3秒延迟后，129在hwInitPeripherals尾部reset120+quiet1500再开worker，session-100418仍NACK，不能当已验收版；1210把reset移hwEarlyPowerInit（显示/触控/音频之前），session-100636仍len_errors7/7。因此**“只提前reset/quiet”不足以解释成功，不应在最终归因里把它说成已确认唯一根因**。
+- 成功128还在主setup CPU1执行了首次GETLEN/GETDATA；129/1210只reset，首次HAL54设备创建/握手留给worker CPU0。之前NativeReference CPU0矩阵默认用own native reader（setup CPU1先创建54）；**尚未在CPU0版本发送t切换HAL**，不能据core1 HAL成功或core0 direct成功推出core0 HAL首次初始化一定正常。建议验证该点，或者正规GPS init先完成读取握手，别再凭推断动PMIC。
+- 用户已明确答：**陶瓷天线接GPS座，目前在室内**。当前0可见星不能拿来判硬件坏；通信稳定后需要室外/窗外无遮挡验收，不能说已经定位。
+- 1211正在构建：`gpsInit()`在hwEarlyPowerInit调用，reset120+quiet1500后在setup CPU1完成**一次GETLEN完整握手**并打印init result/实际clock；没有data读取探针/人为额外3秒延迟。随后后台worker只轮询，不再启动后重置。用于判定正规首次握手是否足够复现128成功。若失败下一步应直接NativeReference build-core0切t验证，不再盲猜。
+- 当前板1210完整UI、monitor**54244**（session100636，trace开）；1211 buildsession待从工具清单取，logbuild-1211。刷写前关monitor。129/1210部分esptool在Hash verified后重枚举Errno6/83退出1，但实际版本已由串口确认，不是写坏。
+- 源码目前127以来已有：取消4KB拒读、GPS命令前锁外10ms、120ms低复位/1500ms安静期、启动前gpsInit，保留原UI/DTC/BLE/触控等。**还没最终清理验证交付。** host-tests129曾全PASS，但后加gpsInit用Wire.getClock导致host fake需补该方法（和init声明等），下次最终检查再跑。
+
+### 清理版1211首次握手后完整UI成功（仍在验收，不是卫星定位成功）
+
+- 1210只把reset提前仍失败。1211新增正规`gpsInit()`：在hwEarlyPowerInit/tcaInit后setup CPU1 reset120+保持总线安静1500ms，然后**一次实际GETLEN完整握手**（不消费正文），打印init result/clock。没有临时power/display探针、没有额外3秒启动delay。后台gpsTask不再自动复位，只按请求复位。
+- **flash-1211-device exit0/Hash verified**，monitor**52967**，log **session-20261222-100843**：boot init result0 clock100000 read_error0；完整UI fw1.2.11/skin0，首次status polls18/len_errors0/data_errors0/bytes1774/queued53/valid53/bad_checksum0，持续GGA/GSV/RMC正常，read_error0/bus0。因此最终修复应包括foreground首次读握手，不要删成“只提前reset”再重犯。
+- 额外抓到主机worker与首次HAL设备创建上下文相关的可能性，尚未单独证明SDK内部根因；最终归因可如实说初始化首次通信移到setup、请求间turnaround和大积压拒读三处改正，别断言某个未测SDK底层机制。
+- FakeWire补getClock给gpsInit源码主机编译；host-tests-1211正在重跑。当前正通过USB手动gps reset验证1500ms保护后的runtime恢复，须再status。后续还需一次MCU重启再确认1211可复现，结束traceoff/monitorclose，最后应打包这个真正恢复通信的版本（GPSfix仍0，用户明确室内）。
+
+### 1211/1212 reset恢复缺陷与前台所有者修正（待验证）
+
+- 1211正常启动成功，但manual gps reset由worker0执行后再度NACK（session100843），故不能按启动成功即结束。1212尝试在reset+1500安静后i2c_master_bus_reset（公共API，持app全局锁）仍manual reset失败，session101135：启动39poll0error/3007bytes/89valid，reset后len_errors7且bytes不再增加。**该控制器reset尝试无效，已从生产源码及hostmock删除，不能把它写成修复**。1212仅诊断过渡版未交付。
+- 现在1213：保持成功的early foreground gpsInit（一次120ms reset/1500安静/一次GETLEN），manual reset不再由worker直接做。USB仅置请求；worker在完整轮询边界ack ready后暂停；hwPoll CPU1见request+ready执行同一个gpsInit/首次握手再放行worker，worker重置组行/旧队列。这样manual复位与启动保持同一所有者/初始化路径，避免两个GPS发令者并发。此修改尚待硬件确认，不提前声称底层SDK根因已证明。
+- 当前板上1212完整UI（reset后NACK），monitor**51376**，logsession101135；host-tests1212已PASS、构建已exit0。1213正在build-1213/host-tests-1213；等exit0、关monitor、刷入，验证启动+manual reset都持续数据后再打包。最终还需一次MCU warm reset验启动可复现。
+- 用户已确认室内天线正确接GPS口，室外RFfix仍未验证。当前首要交付是数据链路可靠，绝不可把NMEA收到==已经定位。版本保留P0043解析修正及LEICA/长按/声音/UI，未清NVS、未发04清码。
+
+### 1213完整UI、手动复位与warm reboot均已恢复；用户刚移到室外继续RF测试
+
+- 1213启动/首次握手在setup CPU1，manualreset由worker请求/暂停ack后交hwPoll同一owner gpsInit，再恢复worker。**flash-1213-device Hash verified后USB复位Errno6 exit1，实机明确fw1.2.13运行**。session101409启动55poll/len0/data0/3829bytes/113valid；manualreset后init result0，125poll/len0/data0/8069bytes/238valid/bad_checksum0。成功！别把无效的bus_master_reset重新加回来。
+- 已关闭monitor后使用esptool `run`（不写Flash）warm reboot，warm-reboot-1213.log exit0；session **101509**，第二次启动167poll/tx0/len0/data0/9994bytes/293valid/bad_checksum0，skin0，lcd_err0。manual USBreset会在mainloop有约1.66s一次性暂停，常态不会反复reset；不要用该窗口宣称所有动态帧率60，当前主要静态页面。
+- 最终host-tests-1213全PASS。app2612656字节/SHA55658924bc001bcbdf07b2450b318efdce9f3bf958f1a42213654ec7455919e2；16MiB full SHAae1536992a33622c4db5a741661607a251563c6911ad045f3fe50190275f8a33。boot0/part8000/app10000与build文件逐字节一致、NVS9000..dfff全FF已验证。尚未打最终包/更新README，待RF采集及最终日志。
+- **用户刚回复已将GPS陶瓷天线移到窗外或开阔室外，可继续采集。** 不可继续把当前测量称室内！在收到此回复前的GSV全0是室内，不能拿来判断硬件坏。需要从此时开始给冷启动合理观察时间，持续抓GSV可见/信噪比、GGAfix与RMC A/V；目前尚无室外结果。
+- 当前monitor **42745**（session101509）trace开，可能临近180秒自动退出，必要时重开/延长采集。最后必须traceoff/closemonitor。用户刚确认室外是新信息，目标接着做实际RF定位验收，不要只给固件包就结束。仍使用1213完整UI，不要为了RF换掉当前已恢复的UI。
+
+
+### 1.2.13 最终交付与窗边采集结果（2026-12-22 10:23）
+
+- **环境更正非常重要**：用户先选“已移到窗外或开阔室外”，后明确答“原装天线，现在在38楼办公室贴近窗户的位置，陶瓷面朝天”。本次必须按**室内窗边**记录，不能称已完成开阔室外验收；也不要责怪用户或建议在高层窗外操作。
+- 长采集10:17:04–10:23:10，共4236条NMEA、主机逐条XOR校验错误0；每个星座GPGSV/GLGSV/GAGSV/GBGSV各353条，max_visible均0；GGA全quality0/used00，RMC全V。最终设备累计poll3619/bytes199876/valid5837/dropped0/tx0/len0/data0/bad_checksum0/read_error0/bus0/fix0/used0。旧文件名outdoor-session不代表实际环境，包中重命名device-window-test.log并注明原因。
+- 最终命令gps trace off已确认；touch enabled1；obd status fw1.2.13/skin0/rot0/mirror0；BLE未连。已关闭monitor4578且exit0，当前串口空闲。没有再重置/刷写干扰本次采集。开发板保留完整1213 UI；没有留下独立诊断固件。
+- 已完成 firmware/RoundOBD-1.2.13-preview/ 和同名ZIP。默认flash.sh只写app0x10000保留NVS；另附16MiB全镜像0x0会清设置。app SHA55658924bc001bcbdf07b2450b318efdce9f3bf958f1a42213654ec7455919e2；full SHAae1536992a33622c4db5a741661607a251563c6911ad045f3fe50190275f8a33。ZIP SHA9f032a7ccbfd806cfb0e10069fb70ef079944923b107fc266f13b8a303d2b483，37个文件的SHA256及ZIP回读通过，含GPS-诊断记录.md、window-test-summary.json、启动/手动reset/warm reboot/实际flash/core3.1与3.3对照/turnaround前后日志、许可证和预览。
+- 根README、RoundOBD/README、包内README和manifest均已更新真实状态，尚无有效卫星定位。下一步应在**地面开阔室外**固定原装天线、不反复复位，观察GSV及GGA/RMC；若持续全星座0，再检查天线/馈线及实际VCC/V_BCKP/VCC_RF偏置。寄存器3300mV只是配置，不是测量；不能证明天线坏或供电真实无误。当前不应继续盲改PMIC或重刷软件。
+- 查到同LC76GABNR12A05S固件社区案例 https://forums.quectel.com/t/lc76gab-nmea-issues/56587 ，同样全空NMEA且指令正常，最终由天线有源供电电路及建筑环境导致；只作排查方向佐证，不能当本板硬件故障证据。当前使用的是原装天线、GPS座、陶瓷面朝天，未测实际射频偏置。
+
+## R6.8 用深台阶恢复预装圆键后的直线背装
+
+- 用户实打 R6.7，按钮预装后开发板总成装不下。旧模型直装复核显示，键拉到 0.41 mm 止挡后仍侵入 Ø48.96 玻璃包络约 0.95 mm，直移玻璃时存在实体相交。修复以直装路径为验收条件，避免实装依赖斜插的角度和回中时机。
+- 01 深台阶设在按钮轴向 26.32 mm，配合新平底 T 键，名义临时外拉约 2.34 mm。键宽底 Ø5.20 × 0.86，外杆 Ø3.20，轴向 z10.74。02 两道工作止挡埋在平板底面，每个浅槽径向跨度 1.54 mm，并有低于宽底止挡的圆杆让位。装屏后先推回两键，落下 02 再锁，名义工作行程由两侧止挡限定在约 0.68 mm。PCB 固定点、前挡台阶、USB 凹台沿用 R6.7。只重印 01/02/05/06，03/04 STEP/STL 字节与 R6.7 一致。
+- 完整参考 PCB 总成直装无几何相交，玻璃对红壳最小约 0.538 mm。在两键仅外拉 1.95 mm 并对玻璃取 ±0.15 mm 平移样本时同样通过。两键各 62 组合法偏移或倾角抽样未绕过锁定止挡。15 对 STEP 实体名义装配相交体积为零；13_ 天线背胶与 02 的几何贴合数值重叠约 0.00087 mm³，同 R6.7。0.4 mm 喷嘴及 0.20 mm 层高无支撑试切通过，尚无新版实打结果。
+- [试装说明](TamaPoke%20Rear%20R6.8/试装说明.md) · [装配剖面](TamaPoke%20Rear%20R6.8/装配剖面.png) · [六个单件的 STEP 与 STL](TamaPoke%20Rear%20R6.8/R6.8_STEP与STL.zip) · [Blender](TamaPoke%20Rear%20R6.8/TamaPoke%20Rear%20R6.8.blend)。
+
+## R6.7 / R6.8 宽帽圆键试装包
+
+- 用户确认先预装圆键再装 02 后能装入，希望略增大外露按钮。原实装版本未明确，分别导出 [R6.7](TamaPoke%20Rear%20R6.7/R6.7_宽帽圆键.zip) 和 [R6.8](TamaPoke%20Rear%20R6.8/R6.8_宽帽圆键.zip)，各含原版本所需的独立 05、06 STEP/STL。两版内端肩不同，别跨版混用。上盖和固定板沿用。
+- 保留 Ø3.20 内杆和各版本原有接触面、宽底、总长与限位。沿径向轴从 29.32 mm 开始以 45° 过渡，至 29.44 mm 达帽外径 Ø3.44；帽顶倒角 0.08 mm，平面 Ø3.28，原为 Ø2.76，面积增加约 41%。原导孔 Ø3.84，名义单边余量 0.20。供对比的 R6.4 导向杆曾用 Ø3.72、对应 Ø4.16 孔。
+- 四件 STEP 回读为单实体，按钮从壳内装入、临时拉出、工作行程及选定 ±0.12 mm 偏移的配合样本均通过。0.4 mm 喷嘴、0.20 mm 层高关闭支撑试切通过。实打后的滑动和回弹待试。
+
+## R6.7 宽帽、圆孔与 USB-C 凹口同步修订
+
+- 用户明确试装成功的是 R6.7。已在原 R6.7 目录更新 01、05、06 STEP/STL、Blender、整套 ZIP、CAD 源和图文，02–04 的分件文件逐字节一致。独立宽帽圆键包仍适用于旧 R6.7 上盖，不需要用 R6.8 两键混配。
+- 宽帽保持 Ø3.44、平按面 Ø3.28。改版 01 主导孔 Ø3.84 → Ø3.96，名义单边 0.26，钥匙锁止台阶位置和 02 配合几何沿用 R6.7。使用锁位上下偏移、侧偏以及空壳按键插入核对，均通过。
+- 原版 3MF 的红上盖位于保存的 `TamaPoke Original/Source/TamaPoke (1).3mf` 中，`object_9.model`。USB 外槽 12.50 × 7.00，内药丸孔 9.00 × 3.00，原版 z10.50。旧 R6.7 USB 外槽 14.80 × 8.20、内槽 10.65 × 5.05，近处侧视实际出现内孔顶缘的额外暗线。改版以板上接口中心 z10.16 为基准，重建外槽 13.80 × 7.20 R2、内药丸孔 10.30 × 3.90，平面凹口深约 4.45。用实际网格侧视对照确认顶部暗缝收掉；给较大插头保留外槽余量。
+- 插头校验采用圆角 13 × 5.8 外壳包络和 9 × 3.35 药丸形金属端包络，45 组插深及上下左右偏移通过。首版 13.50 外槽在 0.10 mm 侧偏与低位组合下角部相交，扩大到 13.80 后通过。背装两条路径通过，约 18° 推荐路径最小净空约 0.218 mm。15 组 STEP 名义零相交，0.4／0.20 无支撑试切 01、05、06 通过，实际 USB 插拔和按键回弹待试。
+- [USB-C 对照图](TamaPoke%20Rear%20R6.7/USB-C%20开孔对照.png) · [整套 STEP/STL](TamaPoke%20Rear%20R6.7/R6.7_STEP与STL.zip) · [Blender](TamaPoke%20Rear%20R6.7/TamaPoke%20Rear%20R6.7.blend)。
+
+## R6.7 磁吸版与 USB 局部加厚
+
+- R6.7 实装成功的 02、03、05、06 沿用且 STEP/STL 字节一致。新目录提供 [六件 STEP/STL](TamaPoke%20Rear%20R6.7%20磁吸版/R6.7_磁吸版_STEP与STL.zip)、[Blender](TamaPoke%20Rear%20R6.7%20磁吸版/TamaPoke%20R6.7%20MagSafe.blend)和[剖面与走线图](TamaPoke%20Rear%20R6.7%20磁吸版/USB与磁吸后盖.png)。只重印 01、04。
+- 用户在其切片中看到 USB 槽底缺壁。旧 R6.7 中央 0.49 mm，在本地 0.4/0.20 默认切片上可见挤出的两条窄路径，中心仅隔约 0.224 mm。此次槽底移至 x25.98，最薄 0.92 mm，0.4/0.20 无支撑的上下槽边切片路径实查中心间隔约 0.438 mm。内孔、导孔和外槽的轮廓与中心保持，外凹槽变浅 0.43 mm。曾往壳内加肉但模拟背装时玻璃扫过整个 USB 高度，已撤掉。最终两条已验证的 R6.7 背装路径仍通过，最小约 0.218 mm。用圆角 13 × 5.8 插头与 9 × 3.35 金属端从 x26.03 起做 45 个插入偏移样本均通过，接触深度和实物线材仍需试插。
+- 用户明确磁环 Ø54 / Ø46 × 1.20 mm、取消无线充电。04 去掉接收板、隔磁片和线圈定位，轴向壳厚减少 4.50 mm，新壳 36.0 mm，不含外贴磁环。整圈下沉定位槽试切时有约 34 mm 的真正悬空桥，改为四处短弧刻线围出磁环外径，磁环粘在连续平面上。刻线的第一层闭合桥接约 2.8 mm。沿用两处 M2 × 6 固定点，电池模型离后盖至少约 1.62 mm。Blender 无 Qi 硬件，包含正确尺寸的磁环参考件。15 组打印件 STEP 名义零相交，01 和 04 无支撑试切通过。实物磁吸和装配暂未打印验证。
+
+## RoundOBD 1.2.14 底边设置、切页回中与滚动性能
+
+- 用户反馈旧版本放手后页面仍停中间。实机旧 1.2.13 串口连续多段 5 秒都停在 `swipe=1,page=2`。旧手势只等有效 Released，早松手时还可能在目标帧未生成时提交。新手势按方向锁定，移动后的有效报文中断约 300 ms 会回弹，快速松手先生成目标快照、末帧后才提交页面。动画中持续消费触摸报文，避免把余下手势当新点击。
+- 车载和徒步横滑序列移除设置。底边上拨开设置，点标题或从标题往下拨返回原屏。设置内横划不导航，误触防护包含有效点击时长、移动范围，以及惯性滚动时第一次轻触只停滚。数字仪表三位数用 116 px 字体；100–255 宽度回归及 188 km/h 图检查。GPS、BLE、轨迹与秒表既有回归通过。
+- 固定设置列宽并缓存 6 行，约 579 KiB PSRAM。0°/180° 滚动把可见行直接送到 DMA，重用相同字体、分隔线和淡出，并单独更新右侧滚动条。90°/270°仍走原路径。直接送屏后标记画布失效，关闭时重绘最新源快照。主机把缓存路径面板像素与完整绘制逐像素对照通过，新增设定菜单丢松手、防误触、快速正反滑和镜像/旋转合成检查。Arduino 的 SensorLib 已定义全局 `Gesture`，实际构建需使用 `TouchGesture`。Arduino 自动原型不能引用稍后才定义的行数据类型，设置行绘制与取值放在结构体成员内。
+- 同一台设备定速滚动测试：缓存前徒步 31.2 fps，平均 raster 14.9 ms、store 5.8 ms；缓存后原生 0° 车载 59.7 fps、徒步 60.1 fps，每组约 5 秒，P95 17.8/17.6 ms，LCD 错误零。测试版只在临时目录带定速注入，已刷回正式 1.2.14，保留 NVS，实机明确 fw=1.2.14-preview、PMU 和 TP 均正常。测试覆盖定速滚动而非整段快速横切的首帧暂停。用户实际触摸日志可见设置进出和连续左右切页，滚动手感待反馈。
+- 最终应用镜像 2,615,184 bytes，SHA256 `afc4479a1bf518401b23bfc1a5f33250afc37193c4e4c790deab7b439fe7e072`。构建与 ASan/UBSan 回归通过，app-only 实机写入 0x10000 并 Hash verified，串口已关闭。刷机包 [1.2.14](firmware/RoundOBD-1.2.14-preview/README.md) 27 项文件完整性检查通过，附定速滚动日志及三位数验收图。
+
+## R6.7 磁吸版大按面与 RoundOBD 1.2.15 同步送屏
+
+- 用户认为上一版按键仍太小。磁吸版同目录已更新 01、05、06，旧磁吸版 02、03、04 STEP/STL 逐字节一致。旧 Ø3.44 外帽的平面 Ø3.28，本轮外帽 Ø4.48、平面 Ø4.32（按面面积增加约 73.5%），导孔 Ø5.00，单边 0.26。按键导向段维持完整同轴圆柱，内端接触面沿用，防脱宽肩 Ø5.64、红壳内腔 Ø6.24，壳止挡轴向位置不动。两条原背装路径通过（约 18° 路径最小 0.218 mm），两键各 37 个可行偏移/倾角样本无拔出情况。15 对 STEP 零相交，01/05/06 按原方向 0.4/0.20 无支撑试切通过，Blender 网格位置已核对。实打的按压和回弹待验。
+- CO5300 的 TE 在 GPIO13，GFX 默认初始化表注释掉了 TEON。实机发送 0x35/0x00 开启垂直消隐信号，实测周期约 16.68 ms。切页和设置移动帧在预计下个沿前最多 6 ms 提前准备，再等新沿开始 RAM write，弱信号或缺脉冲有有界回退。第一版在沿后才开始生成设置视图，真机掉到约 30 fps，最终已改为沿前准备。重复切页位移和不变的设置视图不重送。
+- 设置的可见行和滚动条合为一次生成矩形送屏，同一缓存路径延续到静止。只在离开缓存页时恢复完整可见帧拿到正确快照。主机重新通过缓存输出对正常渲染逐像素核对，及现有 ASan/UBSan、触摸、DMA、BLE 和 GPS 回归。
+- 临时诊断源位于工作区外，0° 同板定速设置滚动 57.2 fps（P95 17.1 ms），连续切页位置变化 59.1 fps（P95 16.8 ms），647 次对沿开始、零回退、最大相位 393 µs、LCD 错误零。切页首帧生成仍可能造成较长帧间隔，不能以定速测试判定肉眼完全无撕裂。
+- 已刷回正式 `1.2.15-preview`（app-only 0x10000），写入哈希验证，通过串口复核版本、上电状态和 TE；串口空闲。最终应用 2,616,304 字节，SHA256 `ef8087dc47b2e4040c9174b2324b20dc2da03eb2836b1cbdbc87c62baeaef981`。27 个文件的[固件包](firmware/RoundOBD-1.2.15-preview/README.md)已校验，含同步实机日志。
+
+## R6.7 磁吸版背面装配爆炸图
+
+- 为当前 Ø4.48 大按面、04 短后盖组合更新了 [装配爆炸图](TamaPoke%20Rear%20R6.7%20磁吸版/装配爆炸图.png)（1720 × 2240）与现有 Blender 的「04 爆炸图 · R6.7 磁吸版」场景。视角从背面看，按上盖、屏幕与 PCB、02、GNSS、喇叭、03、电池、04、外贴磁环分层。圆键显示在壳内侧，11 颗 M2 保持对应的横向孔位。图中省略跨层线束，安装时先扣 GNSS 馈线再落 02，电池/喇叭贴 03 的两面，最后合 04 并贴磁环。
+- 清理旧装配文件里仍残留的两根「漆包线 · 接收板」示意曲线。重新读档的 6 个打印件装配坐标与更新前逐顶点匹配。整套 ZIP 纳入 PNG 和更新后的试装说明，回读确认 12 份独立 STEP/STL 与工作目录逐字节一致。
+
+## RoundOBD 1.2.16 横滑首帧与摩斯 SOS
+
+- 1.2.15 冷滑时在第一帧同步绘制完整目标页，再复制到滑动画布，首帧可能明显停顿。1.2.16 在空档先记录相邻页，再每次回放 8 行，避开 TE 沿前约 4.8 ms。缓存分别保存左右相邻页，用第三张缓冲完成刷新后再交换，避免拿到半张画面。冷滑时留住现帧与回中计时，目标完成后再出画。设置开合沿用专用垂直路径。
+- 0° 实机在时钟与数字表之间执行 6 次注入滑动，全部命中预绘缓存。起手至首帧写完 12.762–26.533 ms，首次绘图回调 14–23 µs，持续动画 P95 16.8–17.0 ms，实际写屏约 57–60 次/秒，零 LCD 错误、零 TE 回退，测试末余 5,413,028 B PSRAM。测试由临时固件注入位移，不含真实触摸报文处理和其他页面组合。已刷回原分区的正式体验版。
+- SOS 一组 6.6 秒，按三短三长三短循环。时钟按绝对毫秒计算，不受单帧长短的累积误差影响。共享相位控制白色区域与持续音，停止按钮及真坐标固定可见。进入前清理旧声音，活动时锁住切屏和短按休眠。可点屏幕停止，或松开启动用的 BOOT 后重新长按约 2 秒。测试覆盖亮暗像素、9 拍顺序、重复和毫秒回绕，实机音频队列完整播放一轮和下一轮首拍，丢弃和写入错误均为零。真实触摸观感及声光之间的物理延迟尚未用传感器测量。
+- Arduino 构建、宿主 ASan/UBSan、显示传输、BLE/GNSS 回归均通过。应用 2,648,400 B，SHA256 `25bb4bd6738e667ecec21242a6df7b963ddc96d1f1454b8f3f9789c3384ebb65`。app-only 写入 0x10000 并校验哈希，串口确认 `1.2.16-preview`，PMU、触控、音频初始化成功。[刷机包](firmware/RoundOBD-1.2.16-preview.zip) 的 29 个条目已校验。 [实机日志](firmware/RoundOBD-1.2.16-preview/swipe-sos-perf.log)

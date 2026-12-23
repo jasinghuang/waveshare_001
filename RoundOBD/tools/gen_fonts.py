@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Generate standalone 4bpp anti-aliased C fonts (zero LVGL dependency) for RoundOBD.
-
-Renders DIN Alternate Bold (numeric/instrument display) and Hiragino Sans GB W6
-(bold CJK UI) using Pillow/FreeType 8-bit grayscale -> packed 4bpp (16 alpha levels).
-"""
+"""Bake the prototype's Google Fonts into standalone 4bpp flash-resident fonts."""
 import os
+import re
+from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
+from fontTools.ttLib import TTFont
 
 OUT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
-DIN_BOLD = "/System/Library/Fonts/Supplemental/DIN Alternate Bold.ttf"
-HIRAGINO_W6 = "/System/Library/Fonts/Hiragino Sans GB.ttc"  # index 2 = W6 Bold
+FONT_DIR = Path(__file__).resolve().parent / "fonts"
+MONT = FONT_DIR / "Montserrat-Bold.ttf"
+RUBIK = FONT_DIR / "Rubik-Bold.ttf"
+INTER = FONT_DIR / "Inter-Var.ttf"
+NOTO = FONT_DIR / "NotoSansSC-Var.ttf"
 
 ASCII_PRINT = "".join(chr(c) for c in range(0x20, 0x7F))
 EXTRA_SYM = "°·—–✓✕›‹•±℃×λ"
@@ -44,14 +46,33 @@ def unique_sorted(s: str):
     return sorted({ord(ch) for ch in s})
 
 
-def build_font(name: str, font_path: str, face_idx: int, px_size: int, chars: str,
+def load_font(path, size, weight):
+    font = ImageFont.truetype(str(path), size)
+    try:
+        axes = font.get_variation_axes()
+    except OSError:
+        axes = []
+    if axes:
+        font.set_variation_by_axes([
+            max(a["minimum"], min(a["maximum"], weight))
+            if b"Weight" in a["name"] else a["default"] for a in axes
+        ])
+    return font
+
+
+def build_font(name: str, font_path, weight: int, px_size: int, chars: str,
                tabular_digits: bool = False, tight_metrics: bool = False):
-    font = ImageFont.truetype(font_path, px_size, index=face_idx)
+    latin = load_font(font_path, px_size, weight)
+    cjk = load_font(NOTO, px_size, 700)
+    latin_cmap = TTFont(str(font_path)).getBestCmap()
+    cjk_cmap = TTFont(str(NOTO)).getBestCmap()
+    # Unsupported decorative symbols are omitted; all strings used by firmware are checked below.
+    cps = [cp for cp in unique_sorted(chars) if cp in latin_cmap or cp in cjk_cmap]
+    font = latin
     ascent, descent = font.getmetrics()
     line_height = ascent + descent
     base_line = descent
 
-    cps = unique_sorted(chars)
     tab_adv = max(int(round(font.getlength(d))) for d in "0123456789") if tabular_digits else None
 
     bitmaps = bytearray()
@@ -63,6 +84,7 @@ def build_font(name: str, font_path: str, face_idx: int, px_size: int, chars: st
     orig_y = px_size
 
     for cp in cps:
+        font = latin if cp in latin_cmap else cjk
         ch = chr(cp)
         adv_use = float(tab_adv) if (tabular_digits and '0' <= ch <= '9') else font.getlength(ch)
         adv_i = max(1, int(round(adv_use)))
@@ -80,7 +102,7 @@ def build_font(name: str, font_path: str, face_idx: int, px_size: int, chars: st
         bw = x1 - x0
         bh = y1 - y0
         crop = img.crop(bbox)
-        pixels = list(crop.getdata())
+        pixels = list(crop.get_flattened_data())
 
         ofs_x = int(round((adv_use - bw) / 2.0)) if (tabular_digits and '0' <= ch <= '9') else (x0 - orig_x)
         # ofs_y: signed Y offset from baseline to TOP of glyph bitmap (negative = above baseline)
@@ -139,14 +161,28 @@ def main():
     c_parts = ['#include "aa_fonts.h"\n']
     total_bm = 0
 
+    firmware = "".join(p.read_text() for p in Path(OUT_DIR).glob("*.*")
+                       if p.suffix in (".ino", ".cpp", ".h") and not p.name.startswith("aa_fonts"))
+    used_cjk = "".join(re.findall(r"[\u3400-\u9fff]", firmware))
+    ui_chars = ASCII_PRINT + EXTRA_SYM + CJK_CHARS + used_cjk
+    nums = "0123456789:.-+s "
     specs = [
-        ("font_num_144", DIN_BOLD, 0, 144, "0123456789:.- ", True, True),
-        ("font_num_116", DIN_BOLD, 0, 116, "0123456789:.- ", True, True),
-        ("font_num_84",  DIN_BOLD, 0,  84, "0123456789:.-+s ", True, True),
-        ("font_num_52",  DIN_BOLD, 0,  52, "0123456789:.-+%/°ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ", True, True),
-        ("font_zh_34",   HIRAGINO_W6, 2, 34, ASCII_PRINT + EXTRA_SYM + CJK_CHARS, False, False),
-        ("font_zh_26",   HIRAGINO_W6, 2, 26, ASCII_PRINT + EXTRA_SYM + CJK_CHARS, False, False),
-        ("font_zh_20",   HIRAGINO_W6, 2, 20, ASCII_PRINT + EXTRA_SYM + CJK_CHARS, False, False),
+        ("font_num_144", MONT, 800, 144, nums, True, True),
+        ("font_num_116", MONT, 900, 106, nums, True, True),
+        ("font_num_84", MONT, 800, 84, nums, True, True),
+        ("font_num_52", MONT, 800, 54, ASCII_PRINT + "°", True, True),
+        ("font_rubik_152", RUBIK, 900, 152, nums, True, True),
+        ("font_rubik_132", RUBIK, 800, 132, nums, True, True),
+        ("font_rubik_124", RUBIK, 800, 124, nums, True, True),
+        ("font_rubik_104", RUBIK, 800, 104, nums, True, True),
+        ("font_inter_138_b", INTER, 900, 138, nums, True, True),
+        ("font_inter_138_l", INTER, 300, 138, nums, True, True),
+        ("font_hike_34", RUBIK, 700, 34, ui_chars, False, False),
+        ("font_hike_26", RUBIK, 700, 26, ui_chars, False, False),
+        ("font_hike_20", RUBIK, 700, 20, ui_chars, False, False),
+        ("font_zh_34", MONT, 800, 34, ui_chars, False, False),
+        ("font_zh_26", MONT, 700, 26, ui_chars, False, False),
+        ("font_zh_20", MONT, 700, 20, ui_chars, False, False),
     ]
 
     for sp in specs:
@@ -184,6 +220,15 @@ extern const AaFont font_num_144;
 extern const AaFont font_num_116;
 extern const AaFont font_num_84;
 extern const AaFont font_num_52;
+extern const AaFont font_rubik_152;
+extern const AaFont font_rubik_132;
+extern const AaFont font_rubik_124;
+extern const AaFont font_rubik_104;
+extern const AaFont font_inter_138_b;
+extern const AaFont font_inter_138_l;
+extern const AaFont font_hike_34;
+extern const AaFont font_hike_26;
+extern const AaFont font_hike_20;
 extern const AaFont font_zh_34;
 extern const AaFont font_zh_26;
 extern const AaFont font_zh_20;

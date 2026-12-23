@@ -1,0 +1,25 @@
+--- backport/i2c_master.c
++++ diagnostic/i2c_master.c
+@@ -41,6 +41,12 @@
+ #include "freertos/idf_additions.h"
+ 
+ static const char *TAG = "i2c.master";
++static atomic_int s_gnss_failure_status;
++
++int round_i2c_gnss_status(void)
++{
++    return atomic_load(&s_gnss_failure_status);
++}
+ 
+ #define DIM(array)                (sizeof(array)/sizeof(*array))
+ #define I2C_ADDRESS_TRANS_WRITE(device_address)    (((device_address) << 1) | 0)
+@@ -731,6 +737,9 @@
+         s_i2c_send_commands(i2c_master, ticks_to_wait);
+         // Wait event bits
+         if (atomic_load(&i2c_master->status) != I2C_STATUS_DONE) {
++            if (i2c_dev->device_address == 0x54) {
++                atomic_store(&s_gnss_failure_status, atomic_load(&i2c_master->status));
++            }
+             ret = ESP_ERR_INVALID_STATE;
+         }
+         // Interrupt can be disabled when on transaction finishes.

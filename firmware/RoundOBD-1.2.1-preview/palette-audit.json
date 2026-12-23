@@ -1,0 +1,572 @@
+[
+  {
+    "theme": "LEICA",
+    "token": "bg",
+    "html": "000000",
+    "firmware": "000000"
+  },
+  {
+    "theme": "LEICA",
+    "token": "surface",
+    "html": "111111",
+    "firmware": "111111"
+  },
+  {
+    "theme": "LEICA",
+    "token": "surfaceHi",
+    "html": "1c1c1c",
+    "firmware": "1c1c1c"
+  },
+  {
+    "theme": "LEICA",
+    "token": "rim",
+    "html": "1f1f1f",
+    "firmware": "1f1f1f"
+  },
+  {
+    "theme": "LEICA",
+    "token": "hairline",
+    "html": "282828",
+    "firmware": "282828"
+  },
+  {
+    "theme": "LEICA",
+    "token": "tickDim",
+    "html": "3c3b39",
+    "firmware": "3c3b39"
+  },
+  {
+    "theme": "LEICA",
+    "token": "tickMid",
+    "html": "7c7a74",
+    "firmware": "7c7a74"
+  },
+  {
+    "theme": "LEICA",
+    "token": "tickMajor",
+    "html": "f7f5f0",
+    "firmware": "f7f5f0"
+  },
+  {
+    "theme": "LEICA",
+    "token": "muted",
+    "html": "8c8982",
+    "firmware": "8c8982"
+  },
+  {
+    "theme": "LEICA",
+    "token": "subText",
+    "html": "cfccc5",
+    "firmware": "cfccc5"
+  },
+  {
+    "theme": "LEICA",
+    "token": "bone",
+    "html": "f7f5f0",
+    "firmware": "f7f5f0"
+  },
+  {
+    "theme": "LEICA",
+    "token": "signal",
+    "html": "ff2424",
+    "firmware": "ff2424"
+  },
+  {
+    "theme": "LEICA",
+    "token": "signalDim",
+    "html": "4c0d0d",
+    "firmware": "4c0d0d"
+  },
+  {
+    "theme": "LEICA",
+    "token": "danger",
+    "html": "ff2424",
+    "firmware": "ff2424"
+  },
+  {
+    "theme": "LEICA",
+    "token": "dangerDim",
+    "html": "4c0d0d",
+    "firmware": "4c0d0d"
+  },
+  {
+    "theme": "LEICA",
+    "token": "amber",
+    "html": "ffb800",
+    "firmware": "ffb800"
+  },
+  {
+    "theme": "LEICA",
+    "token": "go",
+    "html": "12e865",
+    "firmware": "12e865"
+  },
+  {
+    "theme": "BRAUN",
+    "token": "bg",
+    "html": "000000",
+    "firmware": "000000"
+  },
+  {
+    "theme": "BRAUN",
+    "token": "surface",
+    "html": "131210",
+    "firmware": "131210"
+  },
+  {
+    "theme": "BRAUN",
+    "token": "surfaceHi",
+    "html": "201e1a",
+    "firmware": "201e1a"
+  },
+  {
+    "theme": "BRAUN",
+    "token": "rim",
+    "html": "23211d",
+    "firmware": "23211d"
+  },
+  {
+    "theme": "BRAUN",
+    "token": "hairline",
+    "html": "2d2a25",
+    "firmware": "2d2a25"
+  },
+  {
+    "theme": "BRAUN",
+    "token": "tickDim",
+    "html": "423e37",
+    "firmware": "423e37"
+  },
+  {
+    "theme": "BRAUN",
+    "token": "tickMid",
+    "html": "827d73",
+    "firmware": "827d73"
+  },
+  {
+    "theme": "BRAUN",
+    "token": "tickMajor",
+    "html": "faf6ee",
+    "firmware": "faf6ee"
+  },
+  {
+    "theme": "BRAUN",
+    "token": "muted",
+    "html": "918c82",
+    "firmware": "918c82"
+  },
+  {
+    "theme": "BRAUN",
+    "token": "subText",
+    "html": "d4cfc5",
+    "firmware": "d4cfc5"
+  },
+  {
+    "theme": "BRAUN",
+    "token": "bone",
+    "html": "faf6ee",
+    "firmware": "faf6ee"
+  },
+  {
+    "theme": "BRAUN",
+    "token": "signal",
+    "html": "ffb800",
+    "firmware": "ffb800"
+  },
+  {
+    "theme": "BRAUN",
+    "token": "signalDim",
+    "html": "4a3300",
+    "firmware": "4a3300"
+  },
+  {
+    "theme": "BRAUN",
+    "token": "danger",
+    "html": "ff2820",
+    "firmware": "ff2820"
+  },
+  {
+    "theme": "BRAUN",
+    "token": "dangerDim",
+    "html": "4c100c",
+    "firmware": "4c100c"
+  },
+  {
+    "theme": "BRAUN",
+    "token": "amber",
+    "html": "ff7a00",
+    "firmware": "ff7a00"
+  },
+  {
+    "theme": "BRAUN",
+    "token": "go",
+    "html": "14eb6a",
+    "firmware": "14eb6a"
+  },
+  {
+    "theme": "MONO",
+    "token": "bg",
+    "html": "000000",
+    "firmware": "000000"
+  },
+  {
+    "theme": "MONO",
+    "token": "surface",
+    "html": "101010",
+    "firmware": "101010"
+  },
+  {
+    "theme": "MONO",
+    "token": "surfaceHi",
+    "html": "1c1c1c",
+    "firmware": "1c1c1c"
+  },
+  {
+    "theme": "MONO",
+    "token": "rim",
+    "html": "1d1d1d",
+    "firmware": "1d1d1d"
+  },
+  {
+    "theme": "MONO",
+    "token": "hairline",
+    "html": "262626",
+    "firmware": "262626"
+  },
+  {
+    "theme": "MONO",
+    "token": "tickDim",
+    "html": "383838",
+    "firmware": "383838"
+  },
+  {
+    "theme": "MONO",
+    "token": "tickMid",
+    "html": "767676",
+    "firmware": "767676"
+  },
+  {
+    "theme": "MONO",
+    "token": "tickMajor",
+    "html": "ffffff",
+    "firmware": "ffffff"
+  },
+  {
+    "theme": "MONO",
+    "token": "muted",
+    "html": "888888",
+    "firmware": "888888"
+  },
+  {
+    "theme": "MONO",
+    "token": "subText",
+    "html": "d4d4d4",
+    "firmware": "d4d4d4"
+  },
+  {
+    "theme": "MONO",
+    "token": "bone",
+    "html": "ffffff",
+    "firmware": "ffffff"
+  },
+  {
+    "theme": "MONO",
+    "token": "signal",
+    "html": "ffffff",
+    "firmware": "ffffff"
+  },
+  {
+    "theme": "MONO",
+    "token": "signalDim",
+    "html": "303030",
+    "firmware": "303030"
+  },
+  {
+    "theme": "MONO",
+    "token": "danger",
+    "html": "ff2424",
+    "firmware": "ff2424"
+  },
+  {
+    "theme": "MONO",
+    "token": "dangerDim",
+    "html": "4a0d0d",
+    "firmware": "4a0d0d"
+  },
+  {
+    "theme": "MONO",
+    "token": "amber",
+    "html": "e0e0e0",
+    "firmware": "e0e0e0"
+  },
+  {
+    "theme": "MONO",
+    "token": "go",
+    "html": "14eb6a",
+    "firmware": "14eb6a"
+  },
+  {
+    "theme": "PAPER",
+    "token": "bg",
+    "html": "f4efe6",
+    "firmware": "f4efe6"
+  },
+  {
+    "theme": "PAPER",
+    "token": "surface",
+    "html": "fbf8f2",
+    "firmware": "fbf8f2"
+  },
+  {
+    "theme": "PAPER",
+    "token": "surfaceHi",
+    "html": "eae1d2",
+    "firmware": "eae1d2"
+  },
+  {
+    "theme": "PAPER",
+    "token": "rim",
+    "html": "dfd6c7",
+    "firmware": "dfd6c7"
+  },
+  {
+    "theme": "PAPER",
+    "token": "hairline",
+    "html": "d2c6b4",
+    "firmware": "d2c6b4"
+  },
+  {
+    "theme": "PAPER",
+    "token": "tickDim",
+    "html": "c2b6a3",
+    "firmware": "c2b6a3"
+  },
+  {
+    "theme": "PAPER",
+    "token": "tickMid",
+    "html": "8a7e6e",
+    "firmware": "8a7e6e"
+  },
+  {
+    "theme": "PAPER",
+    "token": "tickMajor",
+    "html": "2b251f",
+    "firmware": "2b251f"
+  },
+  {
+    "theme": "PAPER",
+    "token": "muted",
+    "html": "7a6f61",
+    "firmware": "7a6f61"
+  },
+  {
+    "theme": "PAPER",
+    "token": "subText",
+    "html": "4c4339",
+    "firmware": "4c4339"
+  },
+  {
+    "theme": "PAPER",
+    "token": "bone",
+    "html": "2b251f",
+    "firmware": "2b251f"
+  },
+  {
+    "theme": "PAPER",
+    "token": "signal",
+    "html": "c85b32",
+    "firmware": "c85b32"
+  },
+  {
+    "theme": "PAPER",
+    "token": "signalDim",
+    "html": "f2ded5",
+    "firmware": "f2ded5"
+  },
+  {
+    "theme": "PAPER",
+    "token": "danger",
+    "html": "c63d30",
+    "firmware": "c63d30"
+  },
+  {
+    "theme": "PAPER",
+    "token": "dangerDim",
+    "html": "f5dcd8",
+    "firmware": "f5dcd8"
+  },
+  {
+    "theme": "PAPER",
+    "token": "amber",
+    "html": "d48d1f",
+    "firmware": "d48d1f"
+  },
+  {
+    "theme": "PAPER",
+    "token": "go",
+    "html": "46734e",
+    "firmware": "46734e"
+  },
+  {
+    "theme": "PAPER",
+    "token": "contour",
+    "html": "e3d9c7",
+    "firmware": "e3d9c7"
+  },
+  {
+    "theme": "PAPER",
+    "token": "hillFar",
+    "html": "dce3da",
+    "firmware": "dce3da"
+  },
+  {
+    "theme": "PAPER",
+    "token": "hillMid",
+    "html": "e6dccb",
+    "firmware": "e6dccb"
+  },
+  {
+    "theme": "PAPER",
+    "token": "earthBand",
+    "html": "eae1d2",
+    "firmware": "eae1d2"
+  },
+  {
+    "theme": "PAPER",
+    "token": "btnText",
+    "html": "fbf8f2",
+    "firmware": "fbf8f2"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "bg",
+    "html": "161310",
+    "firmware": "161310"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "surface",
+    "html": "221d18",
+    "firmware": "221d18"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "surfaceHi",
+    "html": "2f2821",
+    "firmware": "2f2821"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "rim",
+    "html": "302922",
+    "firmware": "302922"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "hairline",
+    "html": "41382e",
+    "firmware": "41382e"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "tickDim",
+    "html": "504539",
+    "firmware": "504539"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "tickMid",
+    "html": "948776",
+    "firmware": "948776"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "tickMajor",
+    "html": "f3ece0",
+    "firmware": "f3ece0"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "muted",
+    "html": "a69a88",
+    "firmware": "a69a88"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "subText",
+    "html": "dfd6c6",
+    "firmware": "dfd6c6"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "bone",
+    "html": "f3ece0",
+    "firmware": "f3ece0"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "signal",
+    "html": "e06d3b",
+    "firmware": "e06d3b"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "signalDim",
+    "html": "4a2312",
+    "firmware": "4a2312"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "danger",
+    "html": "df5549",
+    "firmware": "df5549"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "dangerDim",
+    "html": "4c1a15",
+    "firmware": "4c1a15"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "amber",
+    "html": "e8b44c",
+    "firmware": "e8b44c"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "go",
+    "html": "78b872",
+    "firmware": "78b872"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "contour",
+    "html": "26201a",
+    "firmware": "26201a"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "hillFar",
+    "html": "212720",
+    "firmware": "212720"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "hillMid",
+    "html": "29231d",
+    "firmware": "29231d"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "earthBand",
+    "html": "211c17",
+    "firmware": "211c17"
+  },
+  {
+    "theme": "NIGHT",
+    "token": "btnText",
+    "html": "fbf8f2",
+    "firmware": "fbf8f2"
+  }
+]

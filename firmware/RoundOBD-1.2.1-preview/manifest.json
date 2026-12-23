@@ -1,0 +1,182 @@
+{
+  "version": "1.2.1-preview",
+  "target": "ESP32-S3-Touch-AMOLED-1.75-G",
+  "sku": 31264,
+  "flash_bytes": 16777216,
+  "psram_bytes": 8388608,
+  "flash_offset": "0x0",
+  "firmware": "RoundOBD-1.2.1-preview-ESP32S3-175G-full.bin",
+  "sha256": "f22f488d6ee2da75ea9c062257e492db293044c7f38552441d4739f97d16a703",
+  "application_image_bytes": 2609296,
+  "build_utc": "2026-12-21T15:34:50+00:00",
+  "fqbn": "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB",
+  "arduino_esp32": "3.3.10",
+  "esp_idf": "5.5.4",
+  "libraries": {
+    "GFX Library for Arduino": "1.7.0",
+    "SensorLib": "0.5.2",
+    "XPowersLib": "0.3.3"
+  },
+  "prototype": "obd-prototype/index.html",
+  "prototype_sha256": "d9cd8509258a01ed8c125ebe3d30bf5fc7c2f5fc7e785d473d85228f42d2b622",
+  "upstream": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.75",
+  "upstream_commit": "54816190c194c3a9cf612f85063899c89b18a776",
+  "validation": {
+    "target_build": "passed",
+    "host_asan_ubsan": "passed: retained/immediate pixels, moving scenes, damaged regions, streamed swipe and DMA ownership, existing BLE/state tests",
+    "graphics_regression": "25/29 baseline unchanged; intentional analog/RPM/chrono4 changed; 1080 dynamic frames equivalent to immediate raster; red-colon/overspeed ROI assertions",
+    "merged_image_offsets": "passed",
+    "nvs_region": "erased in full image",
+    "on_device": "1.2.1 app hash-verified and running; LEICA restored and persisted, skin0; user confirmed colors restored and long-press reset normal; audio104 plays/no I2S write errors; LCD errors0",
+    "measured_fps": {
+      "car_digital_dynamic_windows": [
+        58.3,
+        59.5,
+        58.4,
+        58.3,
+        59.7
+      ],
+      "p95_ms": [
+        26.0,
+        28.2,
+        25.0,
+        25.9,
+        28.2
+      ],
+      "worst_ms": [
+        77.5,
+        29.2,
+        74.8,
+        76.5,
+        29.1
+      ],
+      "scope": "five consecutive ~5s windows, page1 mode0 swipe0, updates=fps, no active OBD link; not a locked60fps claim"
+    },
+    "i2c_handler": "/Users/jasing/Documents/Work/waveshare_001/RoundOBD/src/idf_i2c/i2c_master.c:790",
+    "current_full_image_offsets": "bootloader0x0, partitions0x8000, app0x10000 verified; NVS0x9000..0xdfff erased",
+    "measured_scope": "dynamic digital ~58–60fps; stable swipe settling~60fps, snapshot-entry stalls persist",
+    "touch": "user confirmed exclusive chrono long press works; previous phantom-touch long-term stability not fully assessed",
+    "palette_audit": "95 theme tokens identical to HTML, before RGB565 quantization; board had persisted MONO and now LEICA0",
+    "audio": "14 effects+preview: 48kHz16bit, bounded peaks/DC, zero endpoints; 104 device plays/write_errors0; subjective speaker quality not confirmed"
+  },
+  "partitions": [
+    {
+      "label": "nvs",
+      "type": 1,
+      "subtype": 2,
+      "offset": "0x9000",
+      "size": 20480
+    },
+    {
+      "label": "otadata",
+      "type": 1,
+      "subtype": 0,
+      "offset": "0xe000",
+      "size": 8192
+    },
+    {
+      "label": "app0",
+      "type": 0,
+      "subtype": 16,
+      "offset": "0x10000",
+      "size": 3145728
+    },
+    {
+      "label": "app1",
+      "type": 0,
+      "subtype": 17,
+      "offset": "0x310000",
+      "size": 3145728
+    },
+    {
+      "label": "ffat",
+      "type": 1,
+      "subtype": 129,
+      "offset": "0x610000",
+      "size": 10354688
+    },
+    {
+      "label": "coredump",
+      "type": 1,
+      "subtype": 3,
+      "offset": "0xff0000",
+      "size": 65536
+    }
+  ],
+  "source_sha256": {
+    "RoundOBD/README.md": "5d4affa76450390cc31e59269a484ff12ee236f75a97afa1291f3e3a897a7aff",
+    "RoundOBD/RoundOBD.ino": "dc00290900f3d4d59f8d552a0682a09706ee5c00b212ad035deeaec7b784925e",
+    "RoundOBD/aa_fonts.c": "396b5fa8408b056ef6280a7fbd3f9fe84d6f0009d043b3b09a16f6ebda5b7ea1",
+    "RoundOBD/aa_fonts.h": "f8bc07f71545e0f6dcdf2ff2ba3f4b01d9133d400b84295b1a360dbbd995ad2a",
+    "RoundOBD/aa_gfx.h": "c9716f62b5a91e6223ebb21fa0b2121efb170d2f6012f062324ca47193028ae6",
+    "RoundOBD/audio_assets.cpp": "6c63f369e1c85ceb0277a90962a56d3c1f458660f7e062e1206a8ead2ec137e6",
+    "RoundOBD/audio_assets.h": "33bb7fed553f9f9800ae16d868e9981d8d39cd67f4ea22d809db47ffbbaa8859",
+    "RoundOBD/ble_obd.cpp": "7c4777f52263dec5b89a9acc29abf0dde757f24ab8891de5818f4abc983b8fe6",
+    "RoundOBD/ble_obd.h": "f4345f3340e47545f902e6eeabb7c8e18333a44301c9935c816b8b3455b154c9",
+    "RoundOBD/build.sh": "0a4e2f369bb77df7b0ab5961e55c8585257af1b97b845c9e4411df6518082ab1",
+    "RoundOBD/build_info.h": "c35064407e15e5e3a89b2a100cefa2f9e36418f382fed2db8757098b7cf56e6e",
+    "RoundOBD/continuous_clock.h": "fbce45b96825fa5032c0633f48866b9301ae9fdb544393ba2ebb5ce30bbe8948",
+    "RoundOBD/flash.sh": "86c7835427c76f0224f05e424f8958c4e9d523fe6f86eaee9ecfd69551cfaf27",
+    "RoundOBD/frame_metrics.h": "b5189d3985dbbcbddfe53cbda9da15d4d9e35cb62513f2db72b53b3d043199cc",
+    "RoundOBD/hw_sys.cpp": "5c40cb27df89a80fb909b53477a8fedbdc3c7ca3e1872c468a2a64ae0621f483",
+    "RoundOBD/hw_sys.h": "3c75d2e995dab743b0e809ed9d1303b77689c73472e54a1934f501b2e7a0f0f9",
+    "RoundOBD/patches/arduino_ble_client/BLEClient.cpp": "d31bb9c7b8a31c511ce4c58f0c286db4810f8118a1758f68d12a5ab7163353ff",
+    "RoundOBD/patches/arduino_ble_client/LICENSE": "2788e2454e3bd6d6af9f9b781bde8b5108e6d166f74977a1e51ce4631df03461",
+    "RoundOBD/patches/arduino_ble_client/README.md": "353386f1d293157b13202b03bd98e8a513edf85d81d53a7b8380bb82a39c6df5",
+    "RoundOBD/patches/arduino_ble_client/lifecycle.patch": "0eca176b71c64e13c23e424b9a22b4f770bcfb306ca0d706bf21145b8359bff5",
+    "RoundOBD/pin_config.h": "b55da9e39e1e8eb09af4bbdd13293a6f13435e23b7c1cf04f020eb99994e1665",
+    "RoundOBD/round_display.h": "c5a5a65df9b0410ccac8055706acb7fd46c313fbed74c2ad17830b541fed7946",
+    "RoundOBD/src/idf_i2c/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "RoundOBD/src/idf_i2c/README.md": "6e0189413dc3b2e32940a468390dc3f9a4b7f2ae1bf99c68b4698d1cfc01ace3",
+    "RoundOBD/src/idf_i2c/i2c_master.c": "cabdcb310a87fbab521102e68aea3bb3ccbef554f837b04fa7ecee51a22381c5",
+    "RoundOBD/src/idf_i2c/i2c_private.h": "89534a28f2566308c04f8d97e21faa95bdd8f2e04a2c65023a154d73f27eef26",
+    "RoundOBD/src/idf_i2c/upstream-fixes.patch": "0e5685a5517d2ed74820f407ec831f54a9cb351ee5a2fb052ceb601b57ad2de8",
+    "RoundOBD/sun_times.h": "ec32dbcb37756e2ddc1ca8d815b9436f36ddc1cbd62ef8c1521aae58e21e4749",
+    "RoundOBD/tools/gen_audio.py": "4aeb681db8588c33c56fea5c917f317a63892f3c9ef2618c7c2c7f04dd36258b",
+    "RoundOBD/tools/gen_fonts.py": "5bfed61342f29d9f46e24e3d3924c0bcb1b8f6bf46e661e7e1828db7914b1529",
+    "RoundOBD/tools/host/Arduino.h": "e19c8747316a72384ab2fddfffaaa7239153e30be4aaa15a7ade111c6d713126",
+    "RoundOBD/tools/host/Arduino_GFX_Library.h": "9161b58ad639cfc086f0e89ec166a88aa5cc6699ee416165b9feb4c31bb48ace",
+    "RoundOBD/tools/host/ble/BLEClient.h": "07bacba065b7d159549e4b54beba8fc3b1f0aa07fc18686404b730811f67c842",
+    "RoundOBD/tools/host/ble/BLEDevice.h": "07bacba065b7d159549e4b54beba8fc3b1f0aa07fc18686404b730811f67c842",
+    "RoundOBD/tools/host/ble/BLEScan.h": "07bacba065b7d159549e4b54beba8fc3b1f0aa07fc18686404b730811f67c842",
+    "RoundOBD/tools/host/ble/BLEUtils.h": "07bacba065b7d159549e4b54beba8fc3b1f0aa07fc18686404b730811f67c842",
+    "RoundOBD/tools/host/ble/fake_ble.h": "dfe3e654689fe947ce598243d034e3b5d29e441b7ae417e00340157a4b7f5b49",
+    "RoundOBD/tools/host/ble_test.cpp": "754549e9f661006e82ce3bdafb2d10479cb50f9053e812dac9e69d44b6c63369",
+    "RoundOBD/tools/host/esp_heap_caps.h": "5dce59d9fe0dffb5aa50f4e1871c6fbae51451f3e4c424149760b2921b967e73",
+    "RoundOBD/tools/host/preview.cpp": "59f7e4d250b77651d4883c4661edeced37334d6ee7ba2913e783bb2579078ec1",
+    "RoundOBD/tools/host/transport/Arduino_GFX_Library.h": "adf9d65dae021998cba4bda1be1ea08c6406e747db5fe3c0ce5216112193d016",
+    "RoundOBD/tools/host/transport/driver/spi_master.h": "53ba5dc8ab50ecebd237b82d8a932b93bee094645cccc3056479de31ae58d598",
+    "RoundOBD/tools/host/transport_test.cpp": "cc0de5da8a9dbccdb24b638941d683a977905b29a4e6bf0aa64d146422d001d8",
+    "RoundOBD/tools/render_preview.py": "5910636f8cb780d807a2723b34ebb11e0ab12d681e7bab2973ad75a23e1d772d",
+    "RoundOBD/tools/serial_monitor.py": "7335d5bcdab6e06c90baae65bc3893a5630c8ed109627ef2a8795de0eeb1a167",
+    "RoundOBD/touch_report.h": "a363a7f38bb0cd4433a14b6d05578eb548800cdc61cff3363076271fbc700198",
+    "RoundOBD/ui_damage.h": "6ff1e2a5fde9397703d5a3f70c883a718a619cefcfcbe19ad624be412874c4d2",
+    "RoundOBD/ui_swipe.h": "36b32ad01b3f6bbd9c321ad72bdaa3bbedc3fcfac359997da067a5dd269a117a",
+    "RoundOBD/ui_swipe_pixels.h": "123dda846d15fa869c42185bc57ab38b102be4dadb37716a366063bfb19aa1e7"
+  },
+  "i2c_backport": {
+    "base": "ESP-IDF v5.5.4",
+    "source": "RoundOBD/src/idf_i2c",
+    "fixes": [
+      "reset read state and pending IRQs for transactions",
+      "reset read state and pending IRQs for probes",
+      "notify waiter after RX FIFO copy"
+    ]
+  },
+  "build_properties": {},
+  "bluetooth_stack": "NimBLE (Arduino-ESP32 3.3.10)",
+  "display_transport": "project-local RoundQspi, 80MHz QSPI, 2x8192-byte internal DMA pipeline",
+  "ble_client_patch": {
+    "base": "Arduino-ESP32 3.3.10 NimBLE",
+    "source": "RoundOBD/patches/arduino_ble_client",
+    "scope": "local build/deps/BLE override; no global SDK mutation"
+  },
+  "audio": {
+    "format": "48000Hz PCM16 mono duplicated to stereo",
+    "flash_pcm_bytes": 313920,
+    "source": "RoundOBD/tools/gen_audio.py",
+    "static_ram_bytes": 61212,
+    "previous_static_ram_bytes": 98316,
+    "codec_clock": "12.288MHz MCLK GPIO42; vendor48k coefficient table"
+  }
+}

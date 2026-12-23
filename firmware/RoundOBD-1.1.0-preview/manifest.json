@@ -1,0 +1,92 @@
+{
+  "version": "1.1.0-preview",
+  "target": "ESP32-S3-Touch-AMOLED-1.75-G",
+  "sku": 31264,
+  "flash_bytes": 16777216,
+  "psram_bytes": 8388608,
+  "flash_offset": "0x0",
+  "firmware": "RoundOBD-1.1.0-preview-ESP32S3-175G-full.bin",
+  "sha256": "39a12d34e59868841657d5ea73bb92ac4c49b28317e8323b2cb22d912068e68b",
+  "application_image_bytes": 2286416,
+  "build_utc": "2026-12-20T09:41:38+00:00",
+  "fqbn": "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB",
+  "arduino_esp32": "3.3.10",
+  "esp_idf": "5.5.4",
+  "libraries": {
+    "GFX Library for Arduino": "1.7.0",
+    "SensorLib": "0.5.2",
+    "XPowersLib": "0.3.3"
+  },
+  "prototype": "obd-prototype/index.html",
+  "prototype_sha256": "953118ae1e561301292348ef24ee0867b911052ceb50579239f1988122f66ccb",
+  "upstream": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.75",
+  "upstream_commit": "54816190c194c3a9cf612f85063899c89b18a776",
+  "validation": {
+    "target_build": "passed",
+    "host_asan_ubsan": "passed",
+    "merged_image_offsets": "passed",
+    "nvs_region": "erased in full image",
+    "on_device": "not performed",
+    "measured_fps": null
+  },
+  "partitions": [
+    {
+      "label": "nvs",
+      "type": 1,
+      "subtype": 2,
+      "offset": "0x9000",
+      "size": 20480
+    },
+    {
+      "label": "otadata",
+      "type": 1,
+      "subtype": 0,
+      "offset": "0xe000",
+      "size": 8192
+    },
+    {
+      "label": "app0",
+      "type": 0,
+      "subtype": 16,
+      "offset": "0x10000",
+      "size": 3145728
+    },
+    {
+      "label": "app1",
+      "type": 0,
+      "subtype": 17,
+      "offset": "0x310000",
+      "size": 3145728
+    },
+    {
+      "label": "ffat",
+      "type": 1,
+      "subtype": 129,
+      "offset": "0x610000",
+      "size": 10354688
+    },
+    {
+      "label": "coredump",
+      "type": 1,
+      "subtype": 3,
+      "offset": "0xff0000",
+      "size": 65536
+    }
+  ],
+  "source_sha256": {
+    "RoundOBD/RoundOBD.ino": "9536dd49cc7e30450d4edf17a781add12cd1ea9313d74c3e2a2d85442000275b",
+    "RoundOBD/aa_fonts.c": "7d2cb1c14b104d52e0dffc185add4ee9d087760b21278358eac400884392c59d",
+    "RoundOBD/aa_fonts.h": "f8bc07f71545e0f6dcdf2ff2ba3f4b01d9133d400b84295b1a360dbbd995ad2a",
+    "RoundOBD/aa_gfx.h": "fb15ab776bf9e9c7360839c9c9f701f288b379168fa3b09b487981a7c1c2a0ee",
+    "RoundOBD/ble_obd.cpp": "b6f453f65b900d2fd9f38548deeae5aeff2322af238a1ba416c10ba33078165d",
+    "RoundOBD/ble_obd.h": "d740bfffa0d88ab3582aed710d935068fc18bbe8e18065294d4d7fc0791b52dc",
+    "RoundOBD/build.sh": "649a0928fb354a507cf12951d9a96405a12c9407451c606e22201d697a426e7e",
+    "RoundOBD/build_info.h": "8223a58a77e7a40f981872060c9edbcc61cd2b340a8f182bdc7fef5156981c18",
+    "RoundOBD/flash.sh": "86c7835427c76f0224f05e424f8958c4e9d523fe6f86eaee9ecfd69551cfaf27",
+    "RoundOBD/hw_sys.cpp": "561b2209966e35ec5250df1a57506685b675df5f39516dd8baf3f420671b2684",
+    "RoundOBD/hw_sys.h": "cceb067cdbae2c3518601418d6644ef8f801131dcd4450b7964735179a23dead",
+    "RoundOBD/pin_config.h": "a5631ab51e0d4afcd1e982ce436706142ebe1c81d04ba34072696c1dd2984c28",
+    "RoundOBD/sun_times.h": "ec32dbcb37756e2ddc1ca8d815b9436f36ddc1cbd62ef8c1521aae58e21e4749",
+    "RoundOBD/ui_swipe.h": "9408f967943fef089eb88ab7a6b2e2c9ccad2050b37419e25029f07650e36926"
+  }
+}

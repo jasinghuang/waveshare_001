@@ -1,0 +1,3 @@
+PASS: 29 baseline desktop frames are pixel-identical to 1.1.2.
+PASS: 1080 moving-scene frames compared against immediate full drawing; plus theme/config/time transitions.
+PASS: complete streamed swipe bytes, four rotations and mirrors, partial panel reconstruction.

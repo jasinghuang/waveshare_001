@@ -11,7 +11,7 @@ if [[ -z "$PORT" ]]; then
 fi
 
 echo "==> Compiling RoundOBD..."
-arduino-cli compile --fqbn "$FQBN" --output-dir "$DIR/build" "$DIR"
+"$DIR/build.sh"
 
 echo "==> Uploading to $PORT..."
 arduino-cli upload -p "$PORT" --fqbn "$FQBN" --input-dir "$DIR/build" "$DIR"

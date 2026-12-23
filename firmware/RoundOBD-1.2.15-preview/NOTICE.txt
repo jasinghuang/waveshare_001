@@ -1,0 +1,20 @@
+RoundOBD 1.2.15-preview
+Target: Waveshare ESP32-S3-Touch-AMOLED-1.75-G (SKU 31264).
+UI reference: the user's obd-prototype/index.html.
+Original upstream checkout: waveshareteam/ESP32-S3-Touch-AMOLED-1.75,
+commit 54816190c194c3a9cf612f85063899c89b18a776 (unmodified).
+
+Font bitmap data is derived from Rubik, Montserrat, Inter and Noto Sans SC.
+These fonts are distributed under the SIL Open Font License, Version 1.1.
+The original font names remain the property of their respective owners.
+Font license and copyright notices accompany this package in font-licenses/.
+
+Audio is original synthesized PCM generated offline by tools/gen_audio.py;
+no commercial game audio recording is included.
+
+Third-party platform components are Arduino-ESP32 3.3.10,
+GFX Library for Arduino 1.7.0, SensorLib 0.5.2, XPowersLib 0.3.3,
+and the Espressif SDK/libraries distributed with Arduino-ESP32.
+Their respective copyright and license terms apply.
+
+The project-local Arduino-ESP32 BLEClient source patch is distributed under Apache-2.0. Source, patch, LICENSE and provenance are in ble-client-patch/.

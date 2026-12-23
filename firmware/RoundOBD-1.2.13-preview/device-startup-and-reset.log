@@ -1,0 +1,27 @@
+t=0 clock=100000 read_error=0
+[LCD] QSPI=80000kHz DMA=2x8192 bytes
+[SD] Mounted: 0 / 29806 MB
+[AUDIO] PCM 48000Hz 16bit clips=14 flash=313920B MCLK=12288000Hz
+[SYS] RoundOBD AA ready | PMU=1 bat=0mV(100%) chg=0 usb=1 | TP=1 RTC=1 IMU=1 SD=1(29806MB) AUD=1
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.2.13-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=298 span=5003ms fps=59.6 updates=0.4 wire=0% paint=0% plan=0.3ms raster=0.1ms store=0.0ms draw=0.4ms flush=0.1ms p95=22.0ms worst=46.3ms ops=5 sram=1 lcd_err=0 heap=135680 psram=7768256
+[HOST] gps status
+[HOST] obd status
+[HOST] gps reset
+[GPS] polls=55 tx_errors=0 len_errors=0 data_errors=0 pending=0 bytes=3829 queued=113 dropped=0 valid=113 bad_checksum=0 rx_age=307 valid_age=305 fix=0 used=0 rtc_sync=0 read_error=0 read_ms=1 bus_status=0
+[DIAG] fw=1.2.13-preview mode=0 skin=0 hike_theme=0 page=0 rot=0 mirror=0 connected=0 connecting=1 scanning=0 listed=0 rpm=0 rpm_age=-1 speed=0 speed_age=-1 voltage=14.1 voltage_age=-1 status=连接 IOS-Vlink...
+[DIAG] GPS reset queued
+[GPS] module reset asserted=1 released=1 low_ms=120 settle_ms=1500
+[GPS] init result=0 clock=100000 read_error=0
+[PERF] fw=1.2.13-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=202 span=5014ms fps=40.3 updates=0.0 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=20.6ms worst=1659.9ms ops=5 sram=1 lcd_err=0 heap=135416 psram=7768256
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12000ms handle=65535 connected=0
+[PERF] fw=1.2.13-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=301 span=5000ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=20.0ms worst=27.0ms ops=5 sram=1 lcd_err=0 heap=135416 psram=7768256
+[HOST] gps status
+[GPS] polls=125 tx_errors=0 len_errors=0 data_errors=0 pending=0 bytes=8069 queued=238 dropped=0 valid=238 bad_checksum=0 rx_age=567 valid_age=566 fix=0 used=0 rtc_sync=0 read_error=0 read_ms=1 bus_status=0
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.2.13-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=301 span=5004ms fps=60.1 updates=0.0 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=19.6ms worst=26.0ms ops=5 sram=1 lcd_err=0 heap=135416 psram=7768256
+[PERF] fw=1.2.13-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=301 span=5000ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=20.5ms worst=28.9ms ops=5 sram=1 lcd_err=0 heap=135416 psram=7768256
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0

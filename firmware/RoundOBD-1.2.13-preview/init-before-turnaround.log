@@ -1,0 +1,41 @@
+[GPS] module reset asserted=1 released=1 low_ms=120
+[GPS STAGE] power core=1 clock=100000 length_result=0 available=952 read_error=0
+[GPS STAGE] power body_result=2 head=0000000000000000000000000000000000000000000000000000000000000000
+[LCD] QSPI=80000kHz DMA=2x8192 bytes
+[GPS STAGE] display core=1 clock=100000 length_result=0 available=952 read_error=0
+[GPS STAGE] display body_result=2 head=0000000000000000000000000000000000000000000000000000000000000000
+[GPS STAGE] touch core=1 clock=100000 length_result=0 available=952 read_error=0
+[GPS STAGE] touch body_result=2 head=0000000000000000000000000000000000000000000000000000000000000000
+[GPS STAGE] rtc-imu core=1 clock=100000 length_result=0 available=952 read_error=0
+[GPS STAGE] rtc-imu body_result=2 head=0000000000000000000000000000000000000000000000000000000000000000
+[SD] Mounted: 0 / 29806 MB
+[GPS STAGE] sd core=1 clock=100000 length_result=0 available=952 read_error=0
+[GPS STAGE] sd body_result=2 head=0000000000000000000000000000000000000000000000000000000000000000
+[AUDIO] PCM 48000Hz 16bit clips=14 flash=313920B MCLK=12288000Hz
+[GPS STAGE] audio core=1 clock=100000 length_result=0 available=952 read_error=0
+[GPS STAGE] audio body_result=2 head=0000000000000000000000000000000000000000000000000000000000000000
+[SYS] RoundOBD AA ready | PMU=1 bat=0mV(100%) chg=0 usb=1 | TP=1 RTC=1 IMU=1 SD=1(29806MB) AUD=1
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[GPS] module reset asserted=1 released=1 low_ms=120
+[PERF] fw=1.2.8-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=298 span=5003ms fps=59.6 updates=0.2 wire=0% paint=0% plan=0.3ms raster=0.1ms store=0.0ms draw=0.4ms flush=0.1ms p95=17.6ms worst=47.4ms ops=5 sram=1 lcd_err=0 heap=135680 psram=7768256
+[PERF] fw=1.2.8-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=301 span=5000ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=17.0ms worst=19.7ms ops=5 sram=1 lcd_err=0 heap=135416 psram=7768256
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[PERF] fw=1.2.8-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=301 span=5000ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=17.6ms worst=20.8ms ops=5 sram=1 lcd_err=0 heap=135416 psram=7768256
+[HOST] gps status
+[GPS] polls=16 tx_errors=0 len_errors=16 data_errors=0 pending=0 bytes=0 queued=0 dropped=0 valid=0 bad_checksum=0 rx_age=-1 valid_age=-1 fix=0 used=0 rtc_sync=0 read_error=259 read_ms=1 bus_status=6
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.2.8-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=301 span=5000ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=17.6ms worst=19.7ms ops=5 sram=1 lcd_err=0 heap=135328 psram=7768256
+[PERF] fw=1.2.8-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=301 span=5000ms fps=60.2 updates=0.2 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=17.1ms worst=26.5ms ops=5 sram=1 lcd_err=0 heap=135328 psram=7768256
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0

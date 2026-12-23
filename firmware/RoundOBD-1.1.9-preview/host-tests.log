@@ -1,0 +1,4 @@
+PASS: retained/immediate pixel equivalence, moving scenes, partial panel writes/rotations, streamed swipe chunks, read-only settings, continuous clock boundaries, telemetry expiry, live drag splits, SOS, navigation, touch bus contention/wake, maximum trail, arc geometry, solar times
+PASS: BLE scan address type, write/notify properties, ELM handshake, failure stages and binding persistence
+PASS: QSPI command framing, rectangle stride, DMA buffer ownership and complete swipe wire bytes
+/Users/jasing/Documents/Work/waveshare_001/RoundOBD/build/host/contact-sheet.png

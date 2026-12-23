@@ -1,0 +1,22 @@
+803-0f2 mac=18:c2:3c:9b:11:c8 type=0 rssi=-88
+[BLE] SCAN name=AqaraRecorder mac=18:c2:3c:9b:11:ee type=0 rssi=-87
+[BLE] SCAN name=NGMAlaejF/yC0La8olnxaLN8o mac=5f:cd:45:f0:bb:48 type=1 rssi=-88
+[BLE] SCAN name=SMI-M14 mac=7c:c2:94:52:bf:61 type=0 rssi=-77
+[PERF] page=11 sub=0 rot=0 swipe=0 fps=17.9 updates=0.4 wire=2% draw=35.9ms flush=17.1ms worst=91.6ms heap=100252 psram=6142136
+[PERF] page=11 sub=0 rot=0 swipe=0 fps=11.7 updates=6.9 wire=36% draw=56.3ms flush=25.6ms worst=91.7ms heap=100252 psram=6142136
+[PERF] page=11 sub=0 rot=0 swipe=0 fps=11.2 updates=9.4 wire=51% draw=56.4ms flush=29.2ms worst=92.8ms heap=100252 psram=6142136
+[PERF] page=11 sub=0 rot=0 swipe=0 fps=12.3 updates=4.8 wire=25% draw=53.7ms flush=22.8ms worst=133.2ms heap=100252 psram=6142136
+[PERF] page=11 sub=0 rot=0 swipe=0 fps=11.7 updates=6.9 wire=37% draw=55.9ms flush=25.8ms worst=91.4ms heap=100252 psram=6142136
+[PERF] page=0 sub=0 rot=0 swipe=0 fps=12.4 updates=10.6 wire=63% draw=45.7ms flush=31.1ms worst=118.4ms heap=100060 psram=6142136
+[PERF] page=8 sub=0 rot=0 swipe=0 fps=11.0 updates=10.8 wire=77% draw=52.8ms flush=34.3ms worst=132.7ms heap=100060 psram=6142136
+[PERF] page=9 sub=0 rot=0 swipe=1 fps=11.0 updates=9.4 wire=52% draw=59.4ms flush=28.6ms worst=158.8ms heap=100060 psram=6142136
+[PERF] page=10 sub=0 rot=0 swipe=1 fps=17.2 updates=7.2 wire=19% draw=33.6ms flush=21.1ms worst=130.9ms heap=100060 psram=6142136
+[PERF] page=11 sub=0 rot=0 swipe=0 fps=13.4 updates=1.0 wire=5% draw=52.8ms flush=17.9ms worst=73.4ms heap=100060 psram=6142136
+[PERF] page=11 sub=0 rot=0 swipe=0 fps=12.0 updates=5.3 wire=25% draw=56.5ms flush=22.7ms worst=91.5ms heap=100060 psram=6142136
+[PERF] page=11 sub=2 rot=0 swipe=0 fps=11.5 updates=8.1 wire=40% draw=55.9ms flush=26.5ms worst=91.0ms heap=100060 psram=6142136
+[PERF] page=11 sub=2 rot=0 swipe=0 fps=12.2 updates=4.0 wire=21% draw=55.9ms flush=21.7ms worst=90.5ms heap=100060 psram=6142136
+[PERF] page=11 sub=0 rot=0 swipe=0 fps=11.8 updates=6.4 wire=35% draw=56.1ms flush=25.2ms worst=91.4ms heap=100060 psram=6142136
+[PERF] page=11 sub=0 rot=0 swipe=0 fps=12.5 updates=4.6 wire=24% draw=52.9ms flush=22.5ms worst=112.0ms heap=100060 psram=6142136
+[PERF] page=8 sub=0 rot=0 swipe=1 fps=13.8 updates=10.6 wire=53% draw=39.2ms flush=28.7ms worst=161.1ms heap=100060 psram=6142136
+[PERF] page=8 sub=0 rot=0 swipe=0 fps=12.4 updates=12.2 wire=78% draw=43.1ms flush=34.7ms worst=79.5ms heap=100060 psram=6142136
+[PERF] page=8 sub=0 rot=0 swipe=0 fps=11.9 updates=11.9 wire=79% draw=46.1ms flush=34.8ms worst=82.7ms heap=100060 psram=6142136

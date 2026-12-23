@@ -1,0 +1,3 @@
+PASS: UI rendering, background caches, partial panel writes/rotations, read-only settings, continuous clock boundaries, telemetry expiry, live drag splits, SOS, navigation, touch bus contention/wake, maximum trail, arc geometry, swipe, solar times
+PASS: BLE scan address type, write/notify properties, ELM handshake, failure stages and binding persistence
+/Users/jasing/Documents/Work/waveshare_001/RoundOBD/build/host/contact-sheet.png

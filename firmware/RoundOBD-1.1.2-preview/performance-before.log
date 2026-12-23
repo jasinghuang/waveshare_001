@@ -1,0 +1,11 @@
+1.7ms flush=24.2ms worst=92.1ms heap=129344 psram=7026880
+[PERF] page=0 sub=0 rot=0 fps=18.3 draw=27.5ms flush=24.2ms worst=52.1ms heap=129344 psram=7026880
+[PERF] page=0 sub=0 rot=0 fps=19.3 draw=24.7ms flush=24.2ms worst=50.8ms heap=129344 psram=7026880
+[PERF] page=0 sub=0 rot=0 fps=18.9 draw=25.8ms flush=24.2ms worst=51.5ms heap=129344 psram=7026880
+[PERF] page=0 sub=0 rot=0 fps=18.5 draw=27.3ms flush=24.2ms worst=51.8ms heap=129344 psram=7026880
+[PERF] page=0 sub=0 rot=0 fps=19.4 draw=24.5ms flush=24.2ms worst=50.6ms heap=129344 psram=7026880
+[PERF] page=0 sub=0 rot=0 fps=18.9 draw=25.8ms flush=24.2ms worst=51.4ms heap=129344 psram=7026880
+[PERF] page=0 sub=0 rot=0 fps=18.5 draw=27.2ms flush=24.2ms worst=51.8ms heap=129344 psram=7026880
+[PERF] page=0 sub=0 rot=0 fps=19.5 draw=24.3ms flush=24.2ms worst=50.5ms heap=129344 psram=7026880
+[PERF] page=0 sub=0 rot=0 fps=19.0 draw=25.6ms flush=24.2ms worst=51.3ms heap=129344 psram=7026880
+[PERF] page=0 sub=0 rot=0 fps=18.5 draw=27.0ms flush=24.2ms worst=51.5ms heap=129344 psram=7026880

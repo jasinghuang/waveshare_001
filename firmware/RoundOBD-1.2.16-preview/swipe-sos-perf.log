@@ -1,0 +1,40 @@
+[SWIPEBENCH] gesture=0 first_present_us=21120 draw_us=18
+[PERF] fw=1.2.16-bench page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 scroll=0 frames=37 span=607ms fps=61.0 updates=57.7 wire=95% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=14.6ms p95=16.9ms worst=32.0ms ops=61 sram=1 lcd_err=0 heap=119952 psram=5855400
+[PERF] fw=1.2.16-bench page=0 mode=0 face=2 sub=0 rot=0 swipe=1 scroll=0 frames=1 span=18ms fps=55.7 updates=55.7 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=17.9ms p95=18.0ms worst=18.0ms ops=61 sram=1 lcd_err=0 heap=119952 psram=5855400
+[SWIPEBENCH] gesture=1 first_present_us=22746 draw_us=20
+[PERF] fw=1.2.16-bench page=0 mode=0 face=2 sub=0 rot=0 swipe=1 scroll=0 frames=37 span=608ms fps=60.9 updates=57.6 wire=95% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=14.7ms p95=17.0ms worst=31.8ms ops=4 sram=1 lcd_err=0 heap=119196 psram=5413028
+[PERF] fw=1.2.16-bench page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 scroll=0 frames=1 span=18ms fps=56.4 updates=56.4 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=17.7ms p95=17.7ms worst=17.7ms ops=4 sram=1 lcd_err=0 heap=119196 psram=5413028
+[SWIPEBENCH] gesture=2 first_present_us=26533 draw_us=20
+[PERF] fw=1.2.16-bench page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 scroll=0 frames=37 span=612ms fps=60.5 updates=57.2 wire=95% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=14.7ms p95=16.9ms worst=31.5ms ops=61 sram=1 lcd_err=0 heap=119196 psram=5413028
+[PERF] fw=1.2.16-bench page=0 mode=0 face=2 sub=0 rot=0 swipe=1 scroll=0 frames=1 span=17ms fps=57.3 updates=57.3 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=17.4ms p95=17.5ms worst=17.5ms ops=61 sram=1 lcd_err=0 heap=119196 psram=5413028
+[SWIPEBENCH] gesture=3 first_present_us=12762 draw_us=19
+[PERF] fw=1.2.16-bench page=0 mode=0 face=2 sub=0 rot=0 swipe=1 scroll=0 frames=37 span=598ms fps=61.8 updates=60.2 wire=97% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=14.8ms p95=16.8ms worst=16.9ms ops=4 sram=1 lcd_err=0 heap=119196 psram=5413028
+[PERF] fw=1.2.16-bench page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 scroll=0 frames=1 span=18ms fps=55.6 updates=55.6 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=17.9ms p95=18.0ms worst=18.0ms ops=4 sram=1 lcd_err=0 heap=119196 psram=5413028
+[SWIPEBENCH] gesture=4 first_present_us=13717 draw_us=14
+[PERF] fw=1.2.16-bench page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 scroll=0 frames=37 span=599ms fps=61.7 updates=60.1 wire=97% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=14.9ms p95=16.8ms worst=16.8ms ops=61 sram=1 lcd_err=0 heap=119196 psram=5413028
+[PERF] fw=1.2.16-bench page=0 mode=0 face=2 sub=0 rot=0 swipe=1 scroll=0 frames=1 span=18ms fps=56.7 updates=56.7 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=17.6ms p95=17.6ms worst=17.6ms ops=61 sram=1 lcd_err=0 heap=119196 psram=5413028
+[SWIPEBENCH] gesture=5 first_present_us=17288 draw_us=23
+[PERF] fw=1.2.16-bench page=0 mode=0 face=2 sub=0 rot=0 swipe=1 scroll=0 frames=37 span=604ms fps=61.3 updates=59.6 wire=97% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=15.0ms p95=16.8ms worst=17.5ms ops=4 sram=1 lcd_err=0 heap=119196 psram=5413028
+[PERF] fw=1.2.16-bench page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 scroll=0 frames=1 span=17ms fps=58.5 updates=58.5 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=17.1ms p95=17.1ms worst=17.1ms ops=4 sram=1 lcd_err=0 heap=119196 psram=5413028
+[AUDIO] rate=48000 volume=3 played=7 dropped=0 write_errors=0
+[SWIPEBENCH] sos ms=0 phase=0
+[SWIPEBENCH] sos ms=221 phase=1
+[SWIPEBENCH] sos ms=441 phase=2
+[SWIPEBENCH] sos ms=661 phase=3
+[SWIPEBENCH] sos ms=907 phase=4
+[SWIPEBENCH] sos ms=1101 phase=5
+[SWIPEBENCH] sos ms=1321 phase=6
+[SWIPEBENCH] sos ms=1981 phase=7
+[SWIPEBENCH] sos ms=2227 phase=8
+[SWIPEBENCH] sos ms=2861 phase=9
+[SWIPEBENCH] sos ms=3082 phase=10
+[SWIPEBENCH] sos ms=3741 phase=11
+[SWIPEBENCH] sos ms=3961 phase=12
+[SWIPEBENCH] sos ms=4181 phase=13
+[SWIPEBENCH] sos ms=4401 phase=14
+[SWIPEBENCH] sos ms=4632 phase=15
+[SWIPEBENCH] sos ms=4841 phase=16
+[SWIPEBENCH] sos ms=5061 phase=17
+[SWIPEBENCH] sos ms=6601 phase=0
+[AUDIO] rate=48000 volume=3 played=17 dropped=0 write_errors=0
+[SWIPEBENCH] done hits=6 waits=0 errors=0 te_fallback=0 free_psram=5413028

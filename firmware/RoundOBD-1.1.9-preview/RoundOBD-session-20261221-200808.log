@@ -1,0 +1,507 @@
+3.1 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.6ms worst=17.7ms ops=25 sram=1 lcd_err=0 heap=98336 psram=688[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[PERF] fw=1.1.9-preview page=7 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=153 span=3425ms fps=44.7 updates=11.4 wire=14% paint=14% plan=0.5ms raster=4.9ms store=1.7ms draw=7.2ms flush=2.2ms p95=49.5ms worst=64.5ms ops=25 sram=1 lcd_err=0 heap=98336 psram=6883512
+[PERF] fw=1.1.9-preview page=7 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=6 span=155ms fps=38.8 updates=38.8 wire=100% paint=17% plan=3.4ms raster=3.2ms store=2.0ms draw=8.6ms flush=12.1ms p95=19.0ms worst=63.9ms ops=38 sram=1 lcd_err=0 heap=98336 psram=6883512
+[PERF] fw=1.1.9-preview page=6 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=15 span=238ms fps=62.9 updates=62.9 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.5ms worst=17.5ms ops=38 sram=1 lcd_err=0 heap=98336 psram=6883512
+[PERF] fw=1.1.9-preview page=6 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=72 span=1183ms fps=60.9 updates=32.1 wire=3% paint=1% plan=0.7ms raster=1.6ms store=0.1ms draw=2.4ms flush=0.6ms p95=21.6ms worst=22.6ms ops=38 sram=1 lcd_err=0 heap=98336 psram=6883512
+[PERF] fw=1.1.9-preview page=6 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=6 span=155ms fps=38.6 updates=38.6 wire=100% paint=17% plan=3.4ms raster=3.3ms store=2.0ms draw=8.8ms flush=12.1ms p95=18.8ms worst=64.7ms ops=77 sram=1 lcd_err=0 heap=98336 psram=6883512
+[PERF] fw=1.1.9-preview page=5 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=15 span=238ms fps=62.9 updates=62.9 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.5ms worst=17.5ms ops=77 sram=1 lcd_err=0 heap=98336 psram=6883512
+[PERF] fw=1.1.9-preview page=5 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=28 span=471ms fps=59.5 updates=14.9 wire=6% paint=2% plan=0.9ms raster=1.4ms store=0.3ms draw=2.7ms flush=0.9ms p95=24.9ms worst=35.4ms ops=77 sram=1 lcd_err=0 heap=98336 psram=6883512
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.1.9-preview page=5 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=15 span=317ms fps=47.3 updates=47.3 wire=100% paint=7% plan=1.4ms raster=2.4ms store=0.8ms draw=4.5ms flush=12.0ms p95=20.5ms worst=79.9ms ops=22 sram=1 lcd_err=0 heap=98336 psram=6883512
+[HOST] touch trace on
+[HOST] touch status
+[HOST] obd status
+[PERF] fw=1.1.9-preview page=5 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=162 span=2757ms fps=58.8 updates=33.0 wire=3% paint=3% plan=1.0ms raster=1.3ms store=0.3ms draw=2.6ms flush=0.6ms p95=21.0ms worst=60.9ms ops=78 sram=1 lcd_err=0 heap=98336 psram=6883512
+[DIAG] touch trace=1
+[TOUCH] ms=25097 kind=3 irq=0 edge=1 x=152 y=195 raw=061310af0001ab0000003c4a090709
+[DIAG] touch enabled=1 pressed=292 released=18 invalid=6 idle=0
+[DIAG] fw=1.1.9-preview mode=0 page=5 rot=0 mirror=0 connected=0 connecting=1 scanning=0 listed=0 rpm=0 rpm_age=-1 speed=0 speed_age=-1 voltage=14.1 voltage_age=-1 status=连接 IOS-Vlink...
+[TOUCH] ms=25171 kind=2 irq=0 edge=1 x=0 y=0 raw=000513a10001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=5 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=5 span=154ms fps=32.4 updates=32.4 wire=100% paint=20% plan=4.0ms raster=7.1ms store=2.4ms draw=13.5ms flush=12.1ms p95=19.7ms worst=79.9ms ops=22 sram=1 lcd_err=0 heap=98336 psram=6883512
+[PERF] fw=1.1.9-preview page=4 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=15 span=238ms fps=63.1 updates=63.1 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.0ms ops=22 sram=1 lcd_err=0 heap=98336 psram=6883512
+[TOUCH] ms=25726 kind=3 irq=1 edge=1 x=102 y=183 raw=061611cb0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=4 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=21 span=333ms fps=63.0 updates=3.0 wire=5% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.6ms p95=18.0ms worst=21.5ms ops=22 sram=1 lcd_err=0 heap=98336 psram=6883512
+[TOUCH] ms=25943 kind=2 irq=0 edge=1 x=0 y=0 raw=000313e90001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=4 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=5 span=150ms fps=33.2 updates=33.2 wire=100% paint=20% plan=4.0ms raster=6.7ms store=2.4ms draw=13.1ms flush=12.1ms p95=19.4ms worst=77.8ms ops=18 sram=1 lcd_err=0 heap=98336 psram=6883512
+[PERF] fw=1.1.9-preview page=3 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=15 span=239ms fps=62.8 updates=62.8 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.4ms ops=18 sram=1 lcd_err=0 heap=98336 psram=6883512
+[TOUCH] ms=26569 kind=3 irq=1 edge=1 x=83 y=187 raw=061711f70001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=3 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=26 span=417ms fps=62.3 updates=2.4 wire=4% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.5ms p95=17.6ms worst=18.0ms ops=18 sram=1 lcd_err=0 heap=98336 psram=6883512
+[TOUCH] ms=26804 kind=2 irq=0 edge=1 x=0 y=0 raw=000716e50001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=3 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=6 span=158ms fps=38.0 updates=38.0 wire=100% paint=17% plan=3.5ms raster=3.7ms store=1.9ms draw=9.1ms flush=12.1ms p95=19.2ms worst=66.9ms ops=99 sram=1 lcd_err=0 heap=98336 psram=6883512
+[PERF] fw=1.1.9-preview page=2 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=15 span=238ms fps=63.1 updates=63.1 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.0ms ops=99 sram=1 lcd_err=0 heap=98336 psram=6883512
+[TOUCH] ms=27739 kind=3 irq=1 edge=1 x=71 y=203 raw=061810b70001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=2 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=44 span=723ms fps=60.9 updates=1.4 wire=2% paint=0% plan=1.2ms raster=0.0ms store=0.0ms draw=1.2ms flush=0.3ms p95=18.0ms worst=19.9ms ops=99 sram=1 lcd_err=0 heap=98336 psram=6883512
+[TOUCH] ms=27972 kind=2 irq=0 edge=1 x=0 y=0 raw=0005121f0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=2 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=6 span=167ms fps=36.0 updates=36.0 wire=100% paint=17% plan=3.4ms raster=5.2ms store=2.0ms draw=10.6ms flush=12.1ms p95=19.1ms worst=75.7ms ops=62 sram=1 lcd_err=0 heap=98336 psram=6883512
+[PERF] fw=1.1.9-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=15 span=238ms fps=63.1 updates=63.1 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.0ms ops=62 sram=1 lcd_err=0 heap=98336 psram=6883512
+[TOUCH] ms=28423 kind=3 irq=1 edge=1 x=78 y=210 raw=061810400001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=14 span=219ms fps=64.0 updates=4.6 wire=7% paint=0% plan=0.9ms raster=0.0ms store=0.0ms draw=0.9ms flush=0.9ms p95=18.0ms worst=18.0ms ops=62 sram=1 lcd_err=0 heap=98336 psram=6883512
+[TOUCH] ms=28634 kind=2 irq=0 edge=1 x=0 y=0 raw=000714060001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=6 span=155ms fps=38.7 updates=38.7 wire=100% paint=17% plan=3.5ms raster=3.2ms store=1.9ms draw=8.6ms flush=12.1ms p95=19.6ms worst=63.5ms ops=90 sram=1 lcd_err=0 heap=98336 psram=6883512
+[PERF] fw=1.1.9-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=1 frames=15 span=238ms fps=63.1 updates=63.1 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.0ms ops=90 sram=1 lcd_err=0 heap=98336 psram=6883512
+[TOUCH] ms=29779 kind=3 irq=1 edge=1 x=134 y=201 raw=061410c90001ab0000003c4a090709
+[TOUCH] ms=30373 kind=2 irq=1 edge=1 x=0 y=0 raw=001410c90001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=90 span=1485ms fps=60.6 updates=1.3 wire=1% paint=1% plan=1.1ms raster=0.2ms store=0.1ms draw=1.4ms flush=0.2ms p95=20.3ms worst=32.0ms ops=81 sram=1 lcd_err=0 heap=98336 psram=6883512
+[TOUCH] ms=30933 kind=3 irq=1 edge=1 x=146 y=210 raw=061410000001ab0000003c4a090709
+[TOUCH] ms=31036 kind=2 irq=1 edge=1 x=0 y=0 raw=001410000001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=38 span=644ms fps=59.0 updates=1.6 wire=2% paint=2% plan=0.3ms raster=0.3ms store=0.2ms draw=0.9ms flush=0.4ms p95=17.9ms worst=38.1ms ops=4 sram=1 lcd_err=0 heap=98336 psram=6883512
+[TOUCH] ms=31472 kind=3 irq=1 edge=1 x=154 y=234 raw=06130e880001ab0000003c4a090709
+[TOUCH] ms=31606 kind=2 irq=1 edge=1 x=0 y=0 raw=00130e880001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=33 span=551ms fps=59.8 updates=1.8 wire=1% paint=1% plan=0.3ms raster=0.4ms store=0.2ms draw=0.9ms flush=0.2ms p95=20.0ms worst=27.3ms ops=5 sram=1 lcd_err=0 heap=98336 psram=6883512
+[TOUCH] ms=31980 kind=3 irq=1 edge=1 x=146 y=261 raw=06140c0d0001ab0000003c4a090709
+[TOUCH] ms=32125 kind=2 irq=1 edge=1 x=0 y=0 raw=00140c0d0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=28 span=490ms fps=57.1 updates=4.1 wire=3% paint=3% plan=1.1ms raster=1.2ms store=0.5ms draw=2.8ms flush=0.7ms p95=20.6ms worst=51.7ms ops=81 sram=1 lcd_err=0 heap=98336 psram=6883512
+[TOUCH] ms=32510 kind=3 irq=1 edge=1 x=181 y=246 raw=06110ddc0001ab0000003c4a090709
+[TOUCH] ms=32623 kind=2 irq=1 edge=1 x=0 y=0 raw=00110ddc0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=28 span=477ms fps=58.7 updates=2.1 wire=2% paint=2% plan=0.3ms raster=0.4ms store=0.3ms draw=1.1ms flush=0.6ms p95=20.0ms worst=38.2ms ops=4 sram=1 lcd_err=0 heap=98336 psram=6883512
+[TOUCH] ms=33029 kind=3 irq=1 edge=1 x=168 y=261 raw=06120cad0001ab0000003c4a090709
+[TOUCH] ms=33132 kind=2 irq=1 edge=1 x=0 y=0 raw=00120cad0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=30 span=483ms fps=62.2 updates=2.1 wire=1% paint=1% plan=0.3ms raster=0.5ms store=0.2ms draw=1.0ms flush=0.2ms p95=18.4ms worst=27.2ms ops=5 sram=1 lcd_err=0 heap=98336 psram=6883512
+[TOUCH] ms=33476 kind=3 irq=1 edge=1 x=186 y=259 raw=06110c8f0001ab0000003c4a090709
+[TOUCH] ms=33620 kind=2 irq=1 edge=1 x=0 y=0 raw=00110c8f0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=27 span=473ms fps=57.1 updates=2.1 wire=2% paint=2% plan=1.1ms raster=0.9ms store=0.4ms draw=2.4ms flush=0.5ms p95=20.0ms worst=51.1ms ops=81 sram=1 lcd_err=0 heap=98336 psram=6883512
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[TOUCH] ms=34181 kind=3 irq=1 edge=1 x=178 y=240 raw=06120e020001ab0000003c4a090709
+[TOUCH] ms=34314 kind=2 irq=1 edge=1 x=0 y=0 raw=00120e020001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=40 span=680ms fps=58.9 updates=1.5 wire=1% paint=1% plan=0.3ms raster=0.3ms store=0.2ms draw=0.9ms flush=0.4ms p95=18.3ms worst=38.2ms ops=4 sram=1 lcd_err=0 heap=98336 psram=6883512
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.1.9-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=301 span=5000ms fps=60.2 updates=0.2 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.4ms flush=0.0ms p95=17.4ms worst=27.2ms ops=5 sram=1 lcd_err=0 heap=98336 psram=6883512
+[PERF] fw=1.1.9-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=301 span=5000ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=18.0ms worst=18.1ms ops=5 sram=1 lcd_err=0 heap=98336 psram=6883512
+[PERF] fw=1.1.9-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=18.0ms worst=18.1ms ops=5 sram=1 lcd_err=0 heap=98336 psram=6883512
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[PERF] fw=1.1.9-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=301 span=5000ms fps=60.2 updates=0.2 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=18.0ms worst=26.1ms ops=5 sram=1 lcd_err=0 heap=98336 psram=6883512
+[HOST] touch status
+[HOST] obd status
+[DIAG] touch enabled=1 pressed=476 released=31 invalid=6 idle=0
+[DIAG] fw=1.1.9-preview mode=0 page=0 rot=0 mirror=0 connected=0 connecting=0 scanning=0 listed=0 rpm=0 rpm_age=-1 speed=0 speed_age=-1 voltage=14.1 voltage_age=-1 status=蓝牙连接失败
+[TOUCH] ms=55896 kind=3 irq=1 edge=1 x=397 y=278 raw=06040b5c0001ab00001e454a090709
+[TOUCH] ms=55918 kind=0 irq=1 edge=1 x=0 y=0 raw=ffffffffffffffffffffffffffffff
+[TOUCH] ms=55938 kind=3 irq=1 edge=1 x=397 y=278 raw=06040b5c0001ab00001e484a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=94 span=1550ms fps=60.6 updates=0.0 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=18.0ms worst=20.5ms ops=5 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=56086 kind=2 irq=0 edge=1 x=0 y=0 raw=0015098f0001ab00001e454a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=1 frames=3 span=112ms fps=26.7 updates=26.7 wire=100% paint=33% plan=6.9ms raster=10.3ms store=4.0ms draw=21.2ms flush=12.1ms p95=19.2ms worst=75.7ms ops=62 sram=1 lcd_err=0 heap=98232 psram=6883512
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.1.9-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=14 span=226ms fps=62.0 updates=62.0 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.6ms worst=18.9ms ops=62 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=56759 kind=3 irq=1 edge=1 x=102 y=239 raw=06160ec30001ab00001e484a090709
+[PERF] fw=1.1.9-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=27 span=435ms fps=62.1 updates=2.3 wire=4% paint=0% plan=0.8ms raster=0.0ms store=0.0ms draw=0.8ms flush=0.5ms p95=17.6ms worst=17.6ms ops=62 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=56946 kind=2 irq=0 edge=1 x=0 y=0 raw=00050b1f0001ab00001e444a090709
+[PERF] fw=1.1.9-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=6 span=152ms fps=39.5 updates=39.5 wire=100% paint=17% plan=3.4ms raster=2.8ms store=2.0ms draw=8.1ms flush=12.1ms p95=19.0ms worst=61.0ms ops=14 sram=1 lcd_err=0 heap=98232 psram=6883512
+[PERF] fw=1.1.9-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=1 frames=15 span=238ms fps=63.1 updates=63.1 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.1ms ops=14 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=57336 kind=3 irq=1 edge=1 x=233 y=239 raw=060e0e930001ab00001e4a4a090709
+[TOUCH] ms=57408 kind=2 irq=1 edge=1 x=0 y=0 raw=000e0e930001ab00001e464a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=13 span=200ms fps=64.9 updates=5.0 wire=8% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.9ms p95=18.0ms worst=19.3ms ops=5 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=58607 kind=3 irq=1 edge=1 x=255 y=280 raw=060d0b3a0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=70 span=1191ms fps=58.8 updates=1.7 wire=1% paint=1% plan=1.1ms raster=0.5ms store=0.2ms draw=1.8ms flush=0.3ms p95=17.5ms worst=51.0ms ops=81 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=60342 kind=3 irq=1 edge=1 x=188 y=220 raw=06110f660001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=103 span=1728ms fps=59.6 updates=0.6 wire=1% paint=1% plan=0.3ms raster=0.1ms store=0.1ms draw=0.5ms flush=0.2ms p95=18.0ms worst=38.1ms ops=4 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=60500 kind=2 irq=0 edge=1 x=0 y=0 raw=00110fb20001ab00001e424a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=1 frames=17 span=346ms fps=49.2 updates=49.2 wire=100% paint=6% plan=1.2ms raster=1.9ms store=0.7ms draw=3.8ms flush=12.0ms p95=20.2ms worst=76.1ms ops=62 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=61006 kind=3 irq=1 edge=1 x=239 y=259 raw=060e0c3f0001ab00001e434a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=17 span=290ms fps=58.5 updates=3.4 wire=6% paint=6% plan=0.3ms raster=0.7ms store=0.7ms draw=1.7ms flush=0.7ms p95=18.1ms worst=35.8ms ops=4 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=61172 kind=0 irq=0 edge=1 x=0 y=0 raw=ffffffffffffffffffffffffffffff
+[TOUCH] ms=61558 kind=3 irq=0 edge=1 x=260 y=228 raw=060c0eee0001ab000012444a090709
+[TOUCH] ms=61649 kind=2 irq=0 edge=1 x=0 y=0 raw=000c0eee0001ab00001e434a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=1 frames=46 span=829ms fps=55.5 updates=55.5 wire=100% paint=2% plan=0.4ms raster=0.6ms store=0.3ms draw=1.3ms flush=12.0ms p95=18.5ms worst=79.7ms ops=24 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=62256 kind=3 irq=1 edge=1 x=211 y=233 raw=060f0ef90001ab00001e484a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=24 span=408ms fps=58.9 updates=2.5 wire=4% paint=4% plan=0.3ms raster=0.5ms store=0.5ms draw=1.3ms flush=0.5ms p95=17.4ms worst=35.9ms ops=4 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=62438 kind=2 irq=0 edge=1 x=0 y=0 raw=00100d2d0001ab00001e454a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=1 frames=16 span=329ms fps=48.7 updates=48.7 wire=100% paint=6% plan=1.3ms raster=1.9ms store=0.7ms draw=4.0ms flush=12.0ms p95=19.5ms worst=75.7ms ops=62 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=62898 kind=3 irq=1 edge=1 x=65 y=261 raw=06190c1d0001ab00001e464a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=14 span=241ms fps=58.0 updates=4.1 wire=7% paint=7% plan=0.3ms raster=0.8ms store=0.8ms draw=2.0ms flush=0.9ms p95=19.9ms worst=35.8ms ops=4 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=63073 kind=2 irq=0 edge=1 x=0 y=0 raw=00070c030001ab00001e464a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=1 frames=4 span=129ms fps=31.1 updates=31.1 wire=100% paint=25% plan=5.2ms raster=7.3ms store=3.0ms draw=15.4ms flush=12.1ms p95=19.1ms worst=73.8ms ops=25 sram=1 lcd_err=0 heap=98232 psram=6883512
+[PERF] fw=1.1.9-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=15 span=241ms fps=62.3 updates=62.3 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.6ms worst=17.6ms ops=25 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=65060 kind=3 irq=1 edge=1 x=349 y=121 raw=060715590001ab00001e464a090709
+[TOUCH] ms=65169 kind=2 irq=0 edge=1 x=0 y=0 raw=0008114d0001ab00001e434a090709
+[TOUCH] ms=65743 kind=3 irq=1 edge=1 x=333 y=147 raw=0608135f0001ab00001e494a090709
+[TOUCH] ms=65826 kind=2 irq=1 edge=1 x=0 y=0 raw=0008135f0001ab00001e454a090709
+[PERF] fw=1.1.9-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=147 span=2485ms fps=59.2 updates=1.2 wire=1% paint=1% plan=0.5ms raster=0.2ms store=0.1ms draw=0.8ms flush=0.2ms p95=18.0ms worst=52.9ms ops=25 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=67014 kind=3 irq=1 edge=1 x=113 y=192 raw=061611120001ab0000003c4a090709
+[TOUCH] ms=67037 kind=0 irq=1 edge=1 x=0 y=0 raw=ffffffffffffffffffffffffffffff
+[TOUCH] ms=67057 kind=3 irq=1 edge=1 x=148 y=192 raw=061311e20001ab00001e494a090709
+[PERF] fw=1.1.9-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=72 span=1217ms fps=59.1 updates=0.8 wire=1% paint=1% plan=0.5ms raster=0.3ms store=0.2ms draw=0.9ms flush=0.2ms p95=17.1ms worst=45.3ms ops=20 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=67196 kind=2 irq=0 edge=1 x=0 y=0 raw=00060e0e0001ab00001e454a090709
+[PERF] fw=1.1.9-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=4 span=113ms fps=35.4 updates=35.4 wire=100% paint=25% plan=5.2ms raster=3.4ms store=2.9ms draw=11.5ms flush=12.1ms p95=19.3ms worst=58.0ms ops=85 sram=1 lcd_err=0 heap=98232 psram=6883512
+[PERF] fw=1.1.9-preview page=0 mode=1 face=0 sub=0 rot=0 swipe=1 frames=15 span=241ms fps=62.3 updates=62.3 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.6ms worst=17.6ms ops=85 sram=1 lcd_err=0 heap=98232 psram=6883512
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[TOUCH] ms=69479 kind=3 irq=1 edge=1 x=249 y=204 raw=060d10960001ab00001e474a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=0 sub=0 rot=0 swipe=0 frames=125 span=2084ms fps=60.0 updates=60.0 wire=18% paint=17% plan=1.2ms raster=5.3ms store=2.0ms draw=8.5ms flush=3.3ms p95=17.2ms worst=20.8ms ops=79 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=69652 kind=0 irq=0 edge=1 x=0 y=0 raw=ffffffffffffffffffffffffffffff
+[TOUCH] ms=70241 kind=3 irq=1 edge=1 x=266 y=205 raw=060c10850001ab00001e4a4a090709
+[TOUCH] ms=70367 kind=2 irq=0 edge=1 x=0 y=0 raw=000c0cb80001ab00001e454a090709
+[HOST] touch status
+[DIAG] touch enabled=1 pressed=557 released=44 invalid=15 idle=0
+[PERF] fw=1.1.9-preview page=0 mode=1 face=0 sub=0 rot=0 swipe=1 frames=58 span=1048ms fps=55.3 updates=55.3 wire=100% paint=2% plan=0.4ms raster=0.5ms store=0.2ms draw=1.1ms flush=12.0ms p95=19.3ms worst=81.1ms ops=23 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=71584 kind=3 irq=0 edge=1 x=145 y=243 raw=06140d1f0001ab00001e4d4a090709
+[TOUCH] ms=71722 kind=2 irq=0 edge=1 x=0 y=0 raw=00140d1f0001ab00001e474a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=0 sub=0 rot=0 swipe=0 frames=64 span=1110ms fps=57.7 updates=57.7 wire=21% paint=21% plan=1.2ms raster=6.2ms store=2.5ms draw=10.0ms flush=3.6ms p95=19.6ms worst=38.1ms ops=79 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=72998 kind=3 irq=1 edge=1 x=136 y=248 raw=06140daa0001ab00001e484a090709
+[TOUCH] ms=73029 kind=2 irq=1 edge=1 x=0 y=0 raw=00140daa0001ab00001e4b4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=0 frames=72 span=1279ms fps=56.3 updates=11.7 wire=2% paint=2% plan=0.9ms raster=1.2ms store=0.2ms draw=2.3ms flush=0.3ms p95=18.0ms worst=106.1ms ops=19 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=73106 kind=3 irq=1 edge=1 x=138 y=244 raw=06140d8e0001ab00001e4a4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=2 sub=0 rot=0 swipe=0 frames=2 span=70ms fps=28.7 updates=14.4 wire=50% paint=50% plan=0.6ms raster=18.2ms store=5.9ms draw=24.8ms flush=6.2ms p95=8.3ms worst=61.3ms ops=10 sram=1 lcd_err=0 heap=98232 psram=6883512
+[PERF] fw=1.1.9-preview page=0 mode=1 face=0 sub=0 rot=0 swipe=0 frames=38 span=662ms fps=57.4 updates=57.4 wire=24% paint=24% plan=1.2ms raster=6.4ms store=2.8ms draw=10.5ms flush=3.8ms p95=19.6ms worst=37.9ms ops=79 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=73892 kind=2 irq=0 edge=1 x=0 y=0 raw=00140faf0001ab00001e474a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=0 sub=0 rot=0 swipe=1 frames=15 span=311ms fps=48.2 updates=48.2 wire=100% paint=7% plan=1.4ms raster=2.0ms store=0.8ms draw=4.1ms flush=12.0ms p95=20.1ms worst=74.1ms ops=22 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=74522 kind=3 irq=1 edge=1 x=227 y=266 raw=060e0cf80001ab00001e464a090709
+[TOUCH] ms=74542 kind=2 irq=0 edge=1 x=0 y=0 raw=000e0cf80001ab00001e4d4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=0 sub=0 rot=0 swipe=0 frames=23 span=409ms fps=56.2 updates=56.2 wire=26% paint=26% plan=1.2ms raster=6.4ms store=3.0ms draw=10.6ms flush=3.9ms p95=17.8ms worst=38.3ms ops=79 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=74662 kind=3 irq=0 edge=1 x=225 y=257 raw=060f0d110001ab00001e4f4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=0 frames=2 span=114ms fps=17.5 updates=17.5 wire=50% paint=50% plan=1.1ms raster=39.9ms store=5.9ms draw=47.0ms flush=6.4ms p95=9.6ms worst=104.5ms ops=19 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=74710 kind=2 irq=0 edge=1 x=0 y=0 raw=000f0d1f0001ab00001e4b4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=1 frames=1 span=12ms fps=82.5 updates=82.5 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.1ms p95=12.1ms worst=12.1ms ops=19 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=75355 kind=3 irq=1 edge=1 x=223 y=199 raw=060f103b0001ab00001e4b4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=0 frames=45 span=719ms fps=62.6 updates=11.1 wire=2% paint=0% plan=0.9ms raster=0.1ms store=0.0ms draw=1.0ms flush=0.4ms p95=18.0ms worst=20.9ms ops=19 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=75529 kind=2 irq=0 edge=1 x=0 y=0 raw=000f10e50001ab00001e4b4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=1 frames=15 span=303ms fps=49.4 updates=49.4 wire=100% paint=7% plan=1.4ms raster=1.4ms store=0.8ms draw=3.5ms flush=12.0ms p95=21.1ms worst=65.1ms ops=20 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=76971 kind=3 irq=1 edge=1 x=159 y=214 raw=06130f3c0001ab00001e454a090709
+[TOUCH] ms=76992 kind=0 irq=1 edge=1 x=0 y=0 raw=ffffffffffffffffffffffffffffff
+[TOUCH] ms=77063 kind=3 irq=1 edge=1 x=159 y=214 raw=06130f3c0001ab00001e504a090709
+[TOUCH] ms=77130 kind=0 irq=1 edge=0 x=0 y=0 raw=ab130fffffffffffffffffffffffff
+[TOUCH] ms=77155 kind=3 irq=1 edge=1 x=163 y=199 raw=061210fb0001ab00001e4c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=0 frames=78 span=1380ms fps=56.5 updates=10.1 wire=1% paint=1% plan=0.9ms raster=1.1ms store=0.2ms draw=2.1ms flush=0.2ms p95=19.9ms worst=104.4ms ops=19 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=77256 kind=2 irq=1 edge=1 x=0 y=0 raw=001210f90001ab00001e484a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=1 frames=15 span=312ms fps=48.1 updates=48.1 wire=100% paint=7% plan=1.4ms raster=2.0ms store=0.8ms draw=4.1ms flush=12.0ms p95=20.6ms worst=74.1ms ops=22 sram=1 lcd_err=0 heap=98232 psram=6883512
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=0 frames=296 span=5010ms fps=59.1 updates=12.0 wire=1% paint=1% plan=0.9ms raster=0.4ms store=0.0ms draw=1.3ms flush=0.1ms p95=18.2ms worst=104.5ms ops=19 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=87438 kind=3 irq=1 edge=1 x=268 y=189 raw=060c11650001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=0 frames=301 span=5004ms fps=60.1 updates=12.6 wire=0% paint=0% plan=0.9ms raster=0.1ms store=0.0ms draw=1.0ms flush=0.1ms p95=18.2ms worst=21.9ms ops=19 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=87593 kind=2 irq=1 edge=1 x=0 y=0 raw=000c11650001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=0 frames=4 span=51ms fps=77.9 updates=0.0 wire=0% paint=0% plan=0.9ms raster=0.0ms store=0.0ms draw=0.9ms flush=0.0ms p95=17.0ms worst=17.8ms ops=19 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=88503 kind=3 irq=1 edge=1 x=195 y=228 raw=06100efe0001ab0000003c4a090709
+[TOUCH] ms=88637 kind=2 irq=1 edge=1 x=0 y=0 raw=00100efe0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=2 sub=0 rot=0 swipe=0 frames=59 span=1016ms fps=58.1 updates=2.0 wire=2% paint=2% plan=0.5ms raster=0.7ms store=0.2ms draw=1.3ms flush=0.2ms p95=19.9ms worst=61.5ms ops=10 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=89209 kind=3 irq=0 edge=1 x=214 y=211 raw=060f0fcf0001ab0000003c4a090709
+[TOUCH] ms=89390 kind=2 irq=0 edge=1 x=0 y=0 raw=000f0fcf0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=0 sub=0 rot=0 swipe=0 frames=41 span=739ms fps=55.5 updates=55.5 wire=24% paint=24% plan=1.2ms raster=6.5ms store=2.8ms draw=10.6ms flush=3.9ms p95=20.4ms worst=38.4ms ops=79 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=90078 kind=3 irq=1 edge=1 x=207 y=217 raw=06100f390001ab0000003c4a090709
+[TOUCH] ms=90305 kind=2 irq=1 edge=1 x=0 y=0 raw=00100f390001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=0 frames=49 span=897ms fps=54.6 updates=13.4 wire=2% paint=2% plan=0.9ms raster=1.7ms store=0.2ms draw=2.9ms flush=0.4ms p95=20.3ms worst=104.6ms ops=19 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=90854 kind=3 irq=1 edge=1 x=208 y=244 raw=06100d2e0001ab0000003c4a090709
+[TOUCH] ms=90978 kind=2 irq=1 edge=1 x=0 y=0 raw=00100d2e0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=2 sub=0 rot=0 swipe=0 frames=37 span=649ms fps=57.0 updates=3.1 wire=3% paint=3% plan=0.5ms raster=1.0ms store=0.3ms draw=1.8ms flush=0.4ms p95=19.9ms worst=61.3ms ops=10 sram=1 lcd_err=0 heap=98232 psram=6883512
+[TOUCH] ms=91516 kind=3 irq=0 edge=1 x=205 y=234 raw=06100e580001ab0000003c4a090709
+[TOUCH] ms=91715 kind=2 irq=0 edge=1 x=0 y=0 raw=00100e580001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=0 sub=0 rot=0 swipe=0 frames=40 span=722ms fps=55.4 updates=55.4 wire=23% paint=23% plan=1.2ms raster=6.4ms store=2.7ms draw=10.3ms flush=3.8ms p95=20.1ms worst=38.0ms ops=79 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=92280 kind=3 irq=1 edge=1 x=176 y=208 raw=061210220001ab0000003c4a090709
+[TOUCH] ms=92445 kind=2 irq=1 edge=1 x=0 y=0 raw=001210220001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=0 frames=38 span=711ms fps=53.5 updates=18.3 wire=3% paint=3% plan=0.9ms raster=2.3ms store=0.3ms draw=3.5ms flush=0.5ms p95=20.0ms worst=104.7ms ops=19 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=94105 kind=3 irq=1 edge=1 x=186 y=220 raw=06110f860001ab0000003c4a090709
+[TOUCH] ms=94269 kind=2 irq=1 edge=1 x=0 y=0 raw=00110f860001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=2 sub=0 rot=0 swipe=0 frames=106 span=1800ms fps=58.9 updates=1.7 wire=1% paint=1% plan=0.5ms raster=0.4ms store=0.1ms draw=1.0ms flush=0.1ms p95=18.7ms worst=61.3ms ops=10 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=95253 kind=3 irq=0 edge=1 x=228 y=215 raw=060e0feb0001ab0000003c4a090709
+[TOUCH] ms=95446 kind=2 irq=0 edge=1 x=0 y=0 raw=000e0feb0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=0 sub=0 rot=0 swipe=0 frames=68 span=1162ms fps=58.5 updates=58.5 wire=19% paint=19% plan=1.2ms raster=5.1ms store=2.2ms draw=8.6ms flush=3.4ms p95=17.6ms worst=37.9ms ops=79 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=96371 kind=3 irq=1 edge=1 x=230 y=207 raw=060e10c30001ab0000003c4a090709
+[TOUCH] ms=96537 kind=2 irq=1 edge=1 x=0 y=0 raw=000e10c30001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=0 frames=60 span=1076ms fps=55.8 updates=12.1 wire=2% paint=2% plan=0.9ms raster=1.4ms store=0.2ms draw=2.5ms flush=0.3ms p95=18.8ms worst=104.5ms ops=19 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=97054 kind=3 irq=1 edge=1 x=233 y=212 raw=060e0f9e0001ab0000003c4a090709
+[TOUCH] ms=97250 kind=2 irq=1 edge=1 x=0 y=0 raw=000e0f9e0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=2 sub=0 rot=0 swipe=0 frames=39 span=682ms fps=57.1 updates=2.9 wire=3% paint=3% plan=0.5ms raster=1.0ms store=0.3ms draw=1.8ms flush=0.3ms p95=18.9ms worst=61.4ms ops=10 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=97768 kind=3 irq=0 edge=1 x=234 y=233 raw=060e0e890001ab0000003c4a090709
+[TOUCH] ms=97944 kind=2 irq=0 edge=1 x=0 y=0 raw=000e0e890001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=0 sub=0 rot=0 swipe=0 frames=39 span=680ms fps=57.4 updates=57.4 wire=20% paint=20% plan=1.2ms raster=5.2ms store=2.2ms draw=8.7ms flush=3.4ms p95=18.1ms worst=38.2ms ops=79 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=98643 kind=3 irq=1 edge=1 x=325 y=193 raw=060811d10001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=0 frames=39 span=726ms fps=53.7 updates=16.5 wire=3% paint=3% plan=0.9ms raster=2.2ms store=0.3ms draw=3.4ms flush=0.5ms p95=18.2ms worst=104.5ms ops=19 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=98876 kind=2 irq=0 edge=1 x=0 y=0 raw=001b0f7b0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=1 frames=6 span=156ms fps=38.5 updates=38.5 wire=100% paint=17% plan=3.4ms raster=3.4ms store=2.0ms draw=8.8ms flush=12.1ms p95=19.3ms worst=64.8ms ops=20 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=237ms fps=63.2 updates=63.2 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.6ms worst=17.6ms ops=20 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=99307 kind=3 irq=1 edge=1 x=273 y=215 raw=060c0f1b0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=13 span=201ms fps=64.8 updates=5.0 wire=8% paint=0% plan=0.5ms raster=0.0ms store=0.0ms draw=0.5ms flush=0.9ms p95=17.6ms worst=19.9ms ops=20 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=99508 kind=2 irq=0 edge=1 x=0 y=0 raw=001b0f730001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=3 span=144ms fps=20.8 updates=20.8 wire=100% paint=33% plan=7.8ms raster=20.5ms store=3.7ms draw=31.9ms flush=12.1ms p95=19.2ms worst=107.9ms ops=144 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=9 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=14 span=225ms fps=62.2 updates=62.2 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.0ms ops=144 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=99970 kind=3 irq=1 edge=1 x=297 y=236 raw=060a0e960001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=9 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=16 span=251ms fps=63.6 updates=4.0 wire=6% paint=0% plan=1.7ms raster=0.0ms store=0.0ms draw=1.7ms flush=0.8ms p95=17.0ms worst=18.1ms ops=144 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=100164 kind=2 irq=0 edge=1 x=0 y=0 raw=001b0d6f0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=9 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=5 span=137ms fps=36.5 updates=36.5 wire=100% paint=20% plan=4.1ms raster=4.0ms store=2.4ms draw=10.5ms flush=12.1ms p95=19.1ms worst=64.6ms ops=74 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=5 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=239ms fps=62.8 updates=62.8 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.0ms ops=74 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=101171 kind=3 irq=1 edge=1 x=283 y=183 raw=060b117b0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=5 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=50 span=816ms fps=61.3 updates=1.2 wire=2% paint=0% plan=0.9ms raster=0.0ms store=0.0ms draw=0.9ms flush=0.3ms p95=17.5ms worst=21.4ms ops=74 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=101374 kind=2 irq=0 edge=1 x=0 y=0 raw=0019101e0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=5 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=4 span=116ms fps=34.6 updates=34.6 wire=100% paint=25% plan=5.1ms raster=4.1ms store=3.0ms draw=12.2ms flush=12.1ms p95=18.7ms worst=61.1ms ops=14 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=240ms fps=62.4 updates=62.4 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.6ms worst=17.6ms ops=14 sram=1 lcd_err=0 heap=98084 psram=6883512
+[HOST] touch status
+[HOST] obd status
+[DIAG] touch enabled=1 pressed=797 released=68 invalid=26 idle=1
+[DIAG] fw=1.1.9-preview mode=1 page=10 rot=0 mirror=0 connected=0 connecting=0 scanning=0 listed=0 rpm=0 rpm_age=-1 speed=0 speed_age=-1 voltage=14.1 voltage_age=-1 status=蓝牙连接失败
+[TOUCH] ms=102617 kind=3 irq=1 edge=1 x=234 y=348 raw=060e07860001ab0000003c4a090709
+[TOUCH] ms=102731 kind=2 irq=1 edge=1 x=0 y=0 raw=000e07860001ab0000003c4a090709
+[TOUCH] ms=105439 kind=3 irq=1 edge=1 x=243 y=378 raw=060d05f80001ab0000003c4a090709
+[TOUCH] ms=105523 kind=2 irq=1 edge=1 x=0 y=0 raw=000d05f80001ab0000003c4a090709
+[TOUCH] ms=106092 kind=3 irq=1 edge=1 x=335 y=233 raw=06080e390001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=267 span=4492ms fps=59.4 updates=25.6 wire=1% paint=1% plan=0.5ms raster=0.2ms store=0.1ms draw=0.9ms flush=0.3ms p95=18.0ms worst=57.8ms ops=15 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=106278 kind=2 irq=0 edge=1 x=0 y=0 raw=001b0e680001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=4 span=130ms fps=30.8 updates=30.8 wire=100% paint=25% plan=5.1ms raster=7.5ms store=3.0ms draw=15.5ms flush=12.1ms p95=19.8ms worst=74.2ms ops=22 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=241ms fps=62.3 updates=62.3 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.6ms worst=20.3ms ops=22 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=107696 kind=3 irq=1 edge=1 x=321 y=282 raw=06090b180001ab0000003c4a090709
+[TOUCH] ms=107820 kind=2 irq=1 edge=1 x=0 y=0 raw=00090b180001ab0000003c4a090709
+[TOUCH] ms=108494 kind=3 irq=1 edge=1 x=360 y=223 raw=06060fa30001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=119 span=2011ms fps=59.2 updates=1.0 wire=2% paint=1% plan=0.4ms raster=0.2ms store=0.1ms draw=0.8ms flush=0.2ms p95=18.0ms worst=74.3ms ops=22 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=108749 kind=2 irq=0 edge=1 x=0 y=0 raw=00190f620001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=4 span=180ms fps=22.3 updates=22.3 wire=100% paint=25% plan=5.2ms raster=19.9ms store=3.0ms draw=28.1ms flush=12.1ms p95=19.5ms worst=124.5ms ops=25 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=1 frames=15 span=241ms fps=62.3 updates=62.3 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.6ms worst=17.6ms ops=25 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=109550 kind=3 irq=1 edge=1 x=327 y=216 raw=06080fba0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=0 frames=37 span=601ms fps=61.6 updates=10.0 wire=3% paint=0% plan=0.9ms raster=0.1ms store=0.0ms draw=1.0ms flush=0.4ms p95=18.0ms worst=20.9ms ops=19 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=109793 kind=2 irq=0 edge=1 x=0 y=0 raw=001910ac0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=1 frames=6 span=156ms fps=38.5 updates=38.5 wire=100% paint=17% plan=3.4ms raster=3.4ms store=2.0ms draw=8.8ms flush=12.1ms p95=19.3ms worst=64.8ms ops=20 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=238ms fps=63.1 updates=63.1 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.0ms ops=20 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=110368 kind=3 irq=1 edge=1 x=346 y=193 raw=060711810001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=24 span=384ms fps=62.6 updates=2.6 wire=4% paint=0% plan=0.5ms raster=0.0ms store=0.0ms draw=0.5ms flush=0.5ms p95=18.0ms worst=20.0ms ops=20 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=110589 kind=2 irq=0 edge=1 x=0 y=0 raw=001211ed0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=2 span=124ms fps=16.1 updates=16.1 wire=100% paint=50% plan=10.7ms raster=30.0ms store=5.8ms draw=46.5ms flush=12.1ms p95=18.9ms worst=105.2ms ops=144 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=9 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=14 span=226ms fps=61.9 updates=61.9 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.1ms worst=17.1ms ops=144 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=111040 kind=3 irq=1 edge=1 x=355 y=189 raw=060611f50001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=9 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=18 span=284ms fps=63.3 updates=3.5 wire=6% paint=0% plan=1.7ms raster=0.0ms store=0.0ms draw=1.7ms flush=0.7ms p95=18.4ms worst=19.3ms ops=144 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=111275 kind=2 irq=0 edge=1 x=0 y=0 raw=001511d60001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=9 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=5 span=137ms fps=36.5 updates=36.5 wire=100% paint=20% plan=4.1ms raster=4.1ms store=2.3ms draw=10.6ms flush=12.1ms p95=18.7ms worst=64.9ms ops=74 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=5 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=239ms fps=62.8 updates=62.8 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.0ms ops=74 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=111686 kind=3 irq=1 edge=1 x=356 y=194 raw=060611e00001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=5 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=15 span=238ms fps=63.0 updates=4.2 wire=7% paint=0% plan=0.9ms raster=0.0ms store=0.0ms draw=0.9ms flush=0.8ms p95=18.3ms worst=20.4ms ops=74 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=111945 kind=2 irq=0 edge=1 x=0 y=0 raw=001711bc0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=5 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=6 span=152ms fps=39.5 updates=39.5 wire=100% paint=17% plan=3.4ms raster=2.8ms store=2.0ms draw=8.2ms flush=12.1ms p95=18.9ms worst=61.1ms ops=14 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=237ms fps=63.2 updates=63.2 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.0ms ops=14 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=112582 kind=3 irq=1 edge=1 x=243 y=169 raw=060d12f90001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=27 span=434ms fps=62.2 updates=2.3 wire=4% paint=0% plan=0.4ms raster=0.0ms store=0.0ms draw=0.4ms flush=0.5ms p95=18.0ms worst=19.5ms ops=14 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=112807 kind=2 irq=0 edge=1 x=0 y=0 raw=000314390001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=5 span=137ms fps=36.4 updates=36.4 wire=100% paint=20% plan=4.1ms raster=4.1ms store=2.3ms draw=10.6ms flush=12.1ms p95=19.2ms worst=65.0ms ops=74 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=5 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=239ms fps=62.8 updates=62.8 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.0ms ops=74 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=113835 kind=3 irq=1 edge=1 x=165 y=218 raw=06120fd80001ab0000003c4a090709
+[TOUCH] ms=113937 kind=2 irq=1 edge=1 x=0 y=0 raw=00120fd80001ab0000003c4a090709
+[TOUCH] ms=114982 kind=3 irq=1 edge=1 x=160 y=217 raw=06130f290001ab0000003c4a090709
+[TOUCH] ms=115065 kind=2 irq=0 edge=1 x=0 y=0 raw=00130f290001ab0000003c4a090709
+[TOUCH] ms=115581 kind=3 irq=1 edge=1 x=153 y=227 raw=06130e9f0001ab0000003c4a090709
+[TOUCH] ms=115643 kind=2 irq=1 edge=1 x=0 y=0 raw=00130e9f0001ab0000003c4a090709
+[TOUCH] ms=116265 kind=3 irq=1 edge=1 x=156 y=234 raw=06130e680001ab0000003c4a090709
+[TOUCH] ms=117267 kind=3 irq=1 edge=1 x=156 y=234 raw=06130e680001ab0000003c4a090709
+[TOUCH] ms=117308 kind=2 irq=1 edge=1 x=0 y=0 raw=00130e680001ab0000003c4a090709
+[TOUCH] ms=117776 kind=3 irq=1 edge=1 x=179 y=240 raw=06110ef20001ab0000003c4a090709
+[TOUCH] ms=117858 kind=2 irq=1 edge=1 x=0 y=0 raw=00110ef20001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=5 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=297 span=5012ms fps=59.3 updates=32.9 wire=3% paint=3% plan=1.0ms raster=1.6ms store=0.2ms draw=2.8ms flush=0.7ms p95=21.0ms worst=56.0ms ops=75 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=118623 kind=3 irq=1 edge=1 x=176 y=230 raw=06120e2c0001ab0000003c4a090709
+[TOUCH] ms=119623 kind=3 irq=1 edge=1 x=176 y=230 raw=06120e2c0001ab0000003c4a090709
+[TOUCH] ms=119828 kind=2 irq=1 edge=1 x=0 y=0 raw=00120e2c0001ab0000003c4a090709
+[TOUCH] ms=120313 kind=3 irq=0 edge=1 x=285 y=221 raw=060b0f550001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=5 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=135 span=2275ms fps=59.3 updates=35.6 wire=3% paint=3% plan=1.0ms raster=1.9ms store=0.3ms draw=3.2ms flush=0.7ms p95=20.7ms worst=60.7ms ops=75 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=120537 kind=2 irq=0 edge=1 x=0 y=0 raw=001b0eae0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=5 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=6 span=152ms fps=39.5 updates=39.5 wire=100% paint=17% plan=3.4ms raster=2.8ms store=2.0ms draw=8.2ms flush=12.1ms p95=18.9ms worst=61.1ms ops=14 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=238ms fps=63.1 updates=63.1 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.0ms ops=14 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=121174 kind=3 irq=1 edge=1 x=223 y=370 raw=060f06300001ab0000003c4a090709
+[TOUCH] ms=121288 kind=2 irq=1 edge=1 x=0 y=0 raw=000f06300001ab0000003c4a090709
+[TOUCH] ms=121692 kind=3 irq=1 edge=1 x=254 y=360 raw=060d064a0001ab0000003c4a090709
+[TOUCH] ms=121806 kind=2 irq=1 edge=1 x=0 y=0 raw=000d064a0001ab0000003c4a090709
+[TOUCH] ms=122119 kind=3 irq=1 edge=1 x=347 y=225 raw=06070f710001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=80 span=1380ms fps=58.0 updates=15.2 wire=4% paint=3% plan=0.5ms raster=0.5ms store=0.3ms draw=1.3ms flush=0.6ms p95=20.0ms worst=59.3ms ops=14 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=122324 kind=2 irq=0 edge=1 x=0 y=0 raw=001810ab0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=4 span=129ms fps=31.1 updates=31.1 wire=100% paint=25% plan=5.1ms raster=7.4ms store=3.0ms draw=15.5ms flush=12.1ms p95=18.8ms worst=74.1ms ops=22 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=241ms fps=62.3 updates=62.3 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.6ms worst=17.6ms ops=22 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=123269 kind=3 irq=1 edge=1 x=248 y=351 raw=060d07a30001ab0000003c4a090709
+[TOUCH] ms=124269 kind=3 irq=1 edge=1 x=183 y=113 raw=061116b10001ab0000003c4a090709
+[TOUCH] ms=124938 kind=2 irq=0 edge=1 x=0 y=0 raw=00111ad80001ab0000003c4a090709
+[TOUCH] ms=125277 kind=3 irq=0 edge=1 x=214 y=310 raw=060f09cc0001ab0000003c4a090709
+[TOUCH] ms=126286 kind=3 irq=1 edge=1 x=148 y=209 raw=061310e10001ab0000003c4a090709
+[TOUCH] ms=126409 kind=2 irq=0 edge=1 x=0 y=0 raw=00130fc80001ab0000003c4a090709
+[TOUCH] ms=127309 kind=3 irq=0 edge=1 x=267 y=227 raw=060c0e7f0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=195 span=5023ms fps=38.8 updates=18.5 wire=21% paint=21% plan=0.6ms raster=8.5ms store=2.5ms draw=11.6ms flush=3.6ms p95=52.0ms worst=62.2ms ops=21 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=127794 kind=0 irq=1 edge=1 x=0 y=0 raw=ffffffffffffffffffffffffffffff
+[TOUCH] ms=128322 kind=3 irq=1 edge=1 x=340 y=239 raw=06070ee30001ab0000003c4a090709
+[TOUCH] ms=128435 kind=2 irq=1 edge=1 x=0 y=0 raw=00070ee30001ab0000003c4a090709
+[TOUCH] ms=129932 kind=3 irq=1 edge=1 x=10 y=244 raw=061c0d8e0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=144 span=2490ms fps=57.8 updates=2.4 wire=1% paint=1% plan=0.4ms raster=0.7ms store=0.2ms draw=1.3ms flush=0.3ms p95=19.5ms worst=52.3ms ops=20 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=130310 kind=2 irq=0 edge=1 x=0 y=0 raw=00070c3f0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=8 span=188ms fps=42.5 updates=42.5 wire=100% paint=12% plan=2.5ms raster=2.1ms store=1.5ms draw=6.1ms flush=12.1ms p95=19.2ms worst=61.2ms ops=14 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=232ms fps=64.8 updates=64.8 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.1ms worst=17.1ms ops=14 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=130731 kind=3 irq=1 edge=1 x=269 y=233 raw=060c0e590001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=13 span=201ms fps=64.7 updates=5.0 wire=8% paint=0% plan=0.5ms raster=0.0ms store=0.0ms draw=0.5ms flush=0.9ms p95=17.0ms worst=17.5ms ops=14 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=130907 kind=2 irq=0 edge=1 x=0 y=0 raw=001811500001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=3 span=109ms fps=27.4 updates=27.4 wire=100% paint=33% plan=6.8ms raster=9.6ms store=4.0ms draw=20.3ms flush=12.1ms p95=18.9ms worst=73.2ms ops=20 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=14 span=225ms fps=62.2 updates=62.2 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.0ms ops=20 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=131400 kind=3 irq=1 edge=1 x=274 y=324 raw=060c080e0001ab0000003c4a090709
+[HOST] touch status
+[DIAG] touch enabled=1 pressed=1382 released=93 invalid=29 idle=1
+[TOUCH] ms=131911 kind=0 irq=0 edge=1 x=0 y=0 raw=000000000000000000000000000000
+[TOUCH] ms=132492 kind=3 irq=1 edge=1 x=352 y=221 raw=06070f250001ab0000003c4a090709
+[TOUCH] ms=132582 kind=2 irq=1 edge=1 x=0 y=0 raw=00070f250001ab0000003c4a090709
+[TOUCH] ms=133533 kind=3 irq=1 edge=1 x=325 y=269 raw=06080cd50001ab0000003c4a090709
+[TOUCH] ms=133677 kind=2 irq=1 edge=1 x=0 y=0 raw=00080cd50001ab0000003c4a090709
+[TOUCH] ms=134855 kind=3 irq=0 edge=1 x=190 y=218 raw=06110f480001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=207 span=3745ms fps=55.3 updates=4.0 wire=3% paint=3% plan=0.4ms raster=1.2ms store=0.4ms draw=2.0ms flush=0.6ms p95=32.5ms worst=62.4ms ops=20 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=135049 kind=2 irq=0 edge=1 x=0 y=0 raw=00140ede0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=366ms fps=40.9 updates=40.9 wire=100% paint=7% plan=1.4ms raster=5.6ms store=0.8ms draw=7.7ms flush=12.0ms p95=21.1ms worst=128.1ms ops=25 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=135623 kind=3 irq=1 edge=1 x=9 y=229 raw=061c0e9d0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=23 span=410ms fps=56.1 updates=2.4 wire=4% paint=4% plan=0.5ms raster=1.3ms store=0.5ms draw=2.2ms flush=0.6ms p95=18.4ms worst=53.6ms ops=20 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=135919 kind=2 irq=0 edge=1 x=0 y=0 raw=000c0ed60001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=8 span=188ms fps=42.6 updates=42.6 wire=100% paint=12% plan=2.6ms raster=2.1ms store=1.5ms draw=6.1ms flush=12.1ms p95=18.8ms worst=61.2ms ops=14 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=235ms fps=63.8 updates=63.8 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.1ms worst=17.2ms ops=14 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=136485 kind=3 irq=1 edge=1 x=24 y=203 raw=061b10a70001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=25 span=400ms fps=62.5 updates=2.5 wire=4% paint=0% plan=0.5ms raster=0.0ms store=0.0ms draw=0.5ms flush=0.5ms p95=17.5ms worst=19.9ms ops=14 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=136748 kind=2 irq=0 edge=1 x=0 y=0 raw=000c0f6d0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=6 span=156ms fps=38.5 updates=38.5 wire=100% paint=17% plan=3.4ms raster=3.4ms store=1.9ms draw=8.8ms flush=12.1ms p95=18.9ms worst=64.9ms ops=74 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=5 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=238ms fps=63.1 updates=63.1 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.0ms ops=74 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=137199 kind=3 irq=1 edge=1 x=26 y=182 raw=061b118c0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=5 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=16 span=251ms fps=63.8 updates=4.0 wire=6% paint=0% plan=0.9ms raster=0.0ms store=0.0ms draw=0.9ms flush=0.8ms p95=18.0ms worst=19.9ms ops=74 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=137465 kind=2 irq=0 edge=1 x=0 y=0 raw=000a11050001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=5 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=4 span=179ms fps=22.4 updates=22.4 wire=100% paint=25% plan=5.9ms raster=19.2ms store=2.9ms draw=27.9ms flush=12.1ms p95=19.2ms worst=123.9ms ops=154 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=9 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=241ms fps=62.3 updates=62.3 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.7ms worst=17.7ms ops=154 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=139028 kind=3 irq=1 edge=1 x=20 y=202 raw=061b10e80001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=9 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=68 span=1327ms fps=51.2 updates=14.3 wire=7% paint=6% plan=2.0ms raster=4.9ms store=0.7ms draw=7.6ms flush=1.1ms p95=52.8ms worst=63.0ms ops=154 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=139268 kind=2 irq=0 edge=1 x=0 y=0 raw=000313820001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=9 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=6 span=186ms fps=32.3 updates=32.3 wire=100% paint=17% plan=3.8ms raster=8.1ms store=1.8ms draw=13.8ms flush=12.1ms p95=19.2ms worst=94.8ms ops=140 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=238ms fps=63.1 updates=63.1 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.0ms ops=140 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=140981 kind=3 irq=0 edge=1 x=171 y=188 raw=061211760001ab0000003c4a090709
+[TOUCH] ms=142026 kind=3 irq=0 edge=1 x=171 y=188 raw=061211760001ab0000003c4a090709
+[TOUCH] ms=142807 kind=2 irq=0 edge=1 x=0 y=0 raw=001211760001ab0000003c4a090709
+[TOUCH] ms=142973 kind=3 irq=0 edge=1 x=188 y=215 raw=06110f6b0001ab0000003c4a090709
+[TOUCH] ms=143095 kind=2 irq=0 edge=1 x=0 y=0 raw=00110f6b0001ab0000003c4a090709
+[TOUCH] ms=143474 kind=3 irq=0 edge=1 x=142 y=199 raw=0614104b0001ab0000003c4a090709
+[TOUCH] ms=143905 kind=2 irq=0 edge=1 x=0 y=0 raw=0014104b0001ab0000003c4a090709
+[TOUCH] ms=144136 kind=3 irq=0 edge=1 x=95 y=208 raw=061710320001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=48 span=4673ms fps=10.3 updates=10.3 wire=66% paint=65% plan=2.9ms raster=65.0ms store=9.6ms draw=77.4ms flush=15.0ms p95=122.7ms worst=166.1ms ops=191 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=144363 kind=2 irq=0 edge=1 x=0 y=0 raw=0005107d0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=2 span=147ms fps=13.6 updates=13.6 wire=100% paint=50% plan=10.4ms raster=41.5ms store=5.9ms draw=57.8ms flush=12.2ms p95=19.0ms worst=127.8ms ops=25 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=1 frames=14 span=222ms fps=62.9 updates=62.9 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.0ms ops=25 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=144927 kind=3 irq=1 edge=1 x=91 y=177 raw=061712710001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=0 frames=23 span=367ms fps=62.6 updates=16.3 wire=5% paint=0% plan=0.9ms raster=0.2ms store=0.0ms draw=1.1ms flush=0.6ms p95=17.4ms worst=19.0ms ops=19 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=145123 kind=2 irq=0 edge=1 x=0 y=0 raw=000a12790001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=1 frames=4 span=129ms fps=31.1 updates=31.1 wire=100% paint=25% plan=5.1ms raster=7.2ms store=3.0ms draw=15.3ms flush=12.1ms p95=19.4ms worst=73.3ms ops=20 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=241ms fps=62.3 updates=62.3 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.6ms worst=17.7ms ops=20 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=145780 kind=3 irq=1 edge=1 x=79 y=188 raw=061811360001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=27 span=433ms fps=62.3 updates=2.3 wire=4% paint=0% plan=0.4ms raster=0.0ms store=0.0ms draw=0.4ms flush=0.5ms p95=18.0ms worst=20.1ms ops=20 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=146034 kind=2 irq=0 edge=1 x=0 y=0 raw=000312700001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=8 span=188ms fps=42.5 updates=42.5 wire=100% paint=12% plan=2.6ms raster=2.1ms store=1.5ms draw=6.1ms flush=12.1ms p95=19.0ms worst=61.2ms ops=14 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=231ms fps=64.8 updates=64.8 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.1ms worst=17.1ms ops=14 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=146804 kind=3 irq=1 edge=1 x=220 y=331 raw=060f08670001ab0000003c4a090709
+[TOUCH] ms=146928 kind=2 irq=1 edge=1 x=0 y=0 raw=000f08670001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=300 span=5016ms fps=59.8 updates=35.7 wire=1% paint=1% plan=0.6ms raster=0.2ms store=0.1ms draw=0.9ms flush=0.3ms p95=17.6ms worst=61.8ms ops=15 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=155259 kind=3 irq=1 edge=1 x=73 y=209 raw=061810910001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=239 span=3967ms fps=60.2 updates=41.3 wire=0% paint=0% plan=0.6ms raster=0.2ms store=0.0ms draw=0.8ms flush=0.3ms p95=17.6ms worst=18.4ms ops=15 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=155473 kind=2 irq=0 edge=1 x=0 y=0 raw=000412e20001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=6 span=158ms fps=38.0 updates=38.0 wire=100% paint=17% plan=3.4ms raster=3.3ms store=2.0ms draw=8.7ms flush=12.2ms p95=20.3ms worst=64.6ms ops=74 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=5 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=236ms fps=63.5 updates=63.5 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.6ms worst=17.7ms ops=74 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=155996 kind=3 irq=1 edge=1 x=43 y=205 raw=061a10750001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=5 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=19 span=302ms fps=63.0 updates=3.3 wire=5% paint=0% plan=0.9ms raster=0.0ms store=0.0ms draw=0.9ms flush=0.7ms p95=17.6ms worst=17.9ms ops=74 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=156251 kind=2 irq=0 edge=1 x=0 y=0 raw=000512ce0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=5 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=5 span=198ms fps=25.2 updates=25.2 wire=100% paint=20% plan=4.4ms raster=16.0ms store=2.3ms draw=22.6ms flush=12.1ms p95=19.5ms worst=125.4ms ops=154 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=9 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=239ms fps=62.8 updates=62.8 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.0ms ops=154 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=156644 kind=3 irq=0 edge=1 x=62 y=200 raw=0619104a0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=9 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=5 span=174ms fps=28.7 updates=17.2 wire=32% paint=21% plan=2.3ms raster=18.9ms store=2.4ms draw=23.6ms flush=4.1ms p95=64.5ms worst=67.9ms ops=154 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=157160 kind=2 irq=0 edge=1 x=0 y=0 raw=000314960001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=9 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=22 span=458ms fps=48.0 updates=48.0 wire=100% paint=5% plan=1.0ms raster=1.5ms store=0.5ms draw=3.0ms flush=12.1ms p95=18.6ms worst=78.0ms ops=43 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=232ms fps=64.6 updates=64.6 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.1ms p95=17.1ms worst=17.1ms ops=43 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=157615 kind=3 irq=0 edge=1 x=50 y=209 raw=061a10010001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=6 span=335ms fps=17.9 updates=17.9 wire=55% paint=51% plan=1.6ms raster=33.5ms store=7.1ms draw=42.2ms flush=9.9ms p95=66.0ms worst=72.7ms ops=51 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=158185 kind=2 irq=0 edge=1 x=0 y=0 raw=000614310001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=17 span=419ms fps=40.5 updates=40.5 wire=100% paint=6% plan=1.2ms raster=4.9ms store=0.7ms draw=6.8ms flush=12.2ms p95=18.9ms worst=128.0ms ops=25 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=1 frames=15 span=235ms fps=64.0 updates=64.0 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.1ms p95=17.1ms worst=17.1ms ops=25 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=158596 kind=3 irq=1 edge=1 x=47 y=177 raw=061a12310001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=0 frames=12 span=187ms fps=64.2 updates=10.7 wire=8% paint=0% plan=0.9ms raster=0.2ms store=0.0ms draw=1.2ms flush=1.1ms p95=17.5ms worst=19.1ms ops=19 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=158819 kind=2 irq=0 edge=1 x=0 y=0 raw=0007153a0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=1 frames=6 span=168ms fps=35.8 updates=35.8 wire=100% paint=17% plan=3.4ms raster=5.1ms store=2.0ms draw=10.5ms flush=12.2ms p95=19.3ms worst=75.5ms ops=20 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=236ms fps=63.5 updates=63.5 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.1ms p95=17.6ms worst=17.8ms ops=20 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=159436 kind=3 irq=1 edge=1 x=17 y=197 raw=061c101d0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=26 span=418ms fps=62.2 updates=2.4 wire=4% paint=0% plan=0.5ms raster=0.0ms store=0.0ms draw=0.5ms flush=0.5ms p95=17.6ms worst=20.0ms ops=20 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=159702 kind=2 irq=0 edge=1 x=0 y=0 raw=000914490001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=8 span=191ms fps=42.0 updates=42.0 wire=100% paint=12% plan=2.6ms raster=2.3ms store=1.5ms draw=6.4ms flush=12.1ms p95=19.5ms worst=63.1ms ops=15 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=232ms fps=64.8 updates=64.8 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.1ms worst=17.2ms ops=15 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=160297 kind=3 irq=1 edge=1 x=12 y=190 raw=061c11640001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=25 span=400ms fps=62.5 updates=47.5 wire=4% paint=0% plan=0.6ms raster=0.2ms store=0.0ms draw=0.9ms flush=0.8ms p95=17.6ms worst=20.0ms ops=15 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=160550 kind=2 irq=0 edge=1 x=0 y=0 raw=000915cd0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=7 span=174ms fps=40.2 updates=40.2 wire=100% paint=14% plan=3.0ms raster=2.9ms store=1.7ms draw=7.5ms flush=12.2ms p95=19.1ms worst=65.0ms ops=74 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=5 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=235ms fps=63.7 updates=63.7 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.1ms worst=17.4ms ops=74 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=161001 kind=3 irq=1 edge=1 x=30 y=193 raw=061b11410001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=5 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=16 span=252ms fps=63.5 updates=4.0 wire=6% paint=0% plan=0.9ms raster=0.0ms store=0.0ms draw=0.9ms flush=0.8ms p95=17.5ms worst=20.6ms ops=74 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=161241 kind=2 irq=0 edge=1 x=0 y=0 raw=000a15b10001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=5 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=3 span=162ms fps=18.5 updates=18.5 wire=100% paint=33% plan=7.2ms raster=26.8ms store=3.8ms draw=37.9ms flush=12.1ms p95=19.1ms worst=125.8ms ops=154 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=9 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=14 span=222ms fps=63.2 updates=63.2 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.0ms ops=154 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=161682 kind=3 irq=1 edge=1 x=21 y=187 raw=061b11d70001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=9 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=12 span=294ms fps=40.8 updates=13.6 wire=15% paint=11% plan=2.1ms raster=9.7ms store=1.2ms draw=13.0ms flush=2.0ms p95=68.0ms worst=73.6ms ops=154 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=161934 kind=2 irq=0 edge=1 x=0 y=0 raw=000717db0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=9 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=4 span=136ms fps=29.5 updates=29.5 wire=100% paint=25% plan=5.2ms raster=8.6ms store=2.9ms draw=16.8ms flush=12.1ms p95=19.4ms worst=79.4ms ops=56 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=240ms fps=62.5 updates=62.5 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.1ms p95=17.6ms worst=17.6ms ops=56 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=162362 kind=3 irq=0 edge=1 x=26 y=185 raw=061b11890001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=4 span=231ms fps=17.3 updates=17.3 wire=63% paint=57% plan=1.6ms raster=34.5ms store=7.6ms draw=43.7ms flush=10.8ms p95=60.3ms worst=65.1ms ops=59 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=162578 kind=2 irq=0 edge=1 x=0 y=0 raw=000616ff0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=373ms fps=40.3 updates=40.3 wire=100% paint=7% plan=1.4ms raster=6.0ms store=0.8ms draw=8.2ms flush=12.0ms p95=20.8ms worst=134.5ms ops=25 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=163317 kind=3 irq=0 edge=1 x=200 y=181 raw=061011ad0001ab0000003c4a090709
+[TOUCH] ms=163484 kind=2 irq=0 edge=1 x=0 y=0 raw=001011ad0001ab0000003c4a090709
+[TOUCH] ms=164644 kind=3 irq=0 edge=1 x=21 y=299 raw=061b0ad70001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=28 span=1901ms fps=14.7 updates=14.7 wire=55% paint=55% plan=2.0ms raster=43.0ms store=7.2ms draw=52.2ms flush=12.0ms p95=89.6ms worst=104.9ms ops=99 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=164876 kind=0 irq=0 edge=1 x=0 y=0 raw=ffffffffffffffffffffffffffffff
+[TOUCH] ms=168079 kind=3 irq=0 edge=1 x=18 y=221 raw=061c0f050001ab0000003c4a090709
+[TOUCH] ms=168388 kind=2 irq=0 edge=1 x=0 y=0 raw=000812360001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=197 span=3642ms fps=54.1 updates=54.1 wire=100% paint=2% plan=0.3ms raster=1.3ms store=0.2ms draw=1.8ms flush=12.0ms p95=17.2ms worst=139.8ms ops=26 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=1 frames=14 span=222ms fps=63.1 updates=63.1 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.1ms p95=17.0ms worst=17.3ms ops=25 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=168797 kind=3 irq=1 edge=1 x=10 y=208 raw=061c10820001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=0 frames=14 span=220ms fps=63.7 updates=22.8 wire=7% paint=0% plan=0.9ms raster=0.3ms store=0.0ms draw=1.3ms flush=1.0ms p95=19.4ms worst=22.4ms ops=19 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=169057 kind=2 irq=0 edge=1 x=0 y=0 raw=0007123a0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=1 face=1 sub=0 rot=0 swipe=1 frames=7 span=182ms fps=38.4 updates=38.4 wire=100% paint=14% plan=2.9ms raster=4.1ms store=1.7ms draw=8.7ms flush=12.1ms p95=19.7ms worst=73.4ms ops=20 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=15 span=236ms fps=63.5 updates=63.5 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.1ms p95=17.1ms worst=17.1ms ops=20 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=170197 kind=3 irq=1 edge=1 x=328 y=254 raw=06080da40001ab0000003c4a090709
+[TOUCH] ms=170290 kind=2 irq=1 edge=1 x=0 y=0 raw=00080da40001ab0000003c4a090709
+[TOUCH] ms=171271 kind=3 irq=1 edge=1 x=138 y=189 raw=061411850001ab0000003c4a090709
+[TOUCH] ms=171479 kind=2 irq=0 edge=1 x=0 y=0 raw=001506810001ab0000003c4a090709
+[TOUCH] ms=172642 kind=3 irq=1 edge=1 x=341 y=137 raw=060714d90001ab0000003c4a090709
+[TOUCH] ms=172786 kind=2 irq=1 edge=1 x=0 y=0 raw=000714d90001ab0000003c4a090709
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.1.9-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=199 span=3476ms fps=57.2 updates=2.3 wire=2% paint=2% plan=0.5ms raster=0.7ms store=0.2ms draw=1.4ms flush=0.3ms p95=18.9ms worst=57.3ms ops=21 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=173623 kind=3 irq=1 edge=1 x=211 y=200 raw=060f10fa0001ab0000003c4a090709
+[TOUCH] ms=173726 kind=2 irq=1 edge=1 x=0 y=0 raw=000f10fa0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=55 span=925ms fps=59.5 updates=1.1 wire=2% paint=2% plan=0.3ms raster=0.2ms store=0.2ms draw=0.7ms flush=0.3ms p95=19.8ms worst=36.0ms ops=4 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=174194 kind=3 irq=1 edge=1 x=170 y=206 raw=061210840001ab0000003c4a090709
+[TOUCH] ms=174297 kind=2 irq=1 edge=1 x=0 y=0 raw=001210840001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=34 span=551ms fps=61.7 updates=1.8 wire=1% paint=1% plan=0.3ms raster=0.4ms store=0.2ms draw=0.9ms flush=0.2ms p95=19.0ms worst=27.3ms ops=5 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=175237 kind=3 irq=1 edge=1 x=168 y=182 raw=061211ac0001ab0000003c4a090709
+[TOUCH] ms=175340 kind=2 irq=1 edge=1 x=0 y=0 raw=001211ac0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=60 span=1024ms fps=58.6 updates=2.0 wire=1% paint=1% plan=1.1ms raster=0.6ms store=0.2ms draw=1.9ms flush=0.3ms p95=19.4ms worst=50.9ms ops=81 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=175982 kind=3 irq=1 edge=1 x=181 y=180 raw=061111de0001ab0000003c4a090709
+[TOUCH] ms=176095 kind=2 irq=1 edge=1 x=0 y=0 raw=001111de0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=44 span=740ms fps=59.5 updates=1.4 wire=1% paint=1% plan=0.3ms raster=0.3ms store=0.2ms draw=0.8ms flush=0.3ms p95=18.4ms worst=35.3ms ops=4 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=176500 kind=3 irq=1 edge=1 x=171 y=186 raw=061211780001ab0000003c4a090709
+[TOUCH] ms=176603 kind=2 irq=1 edge=1 x=0 y=0 raw=001211780001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=29 span=485ms fps=59.8 updates=2.1 wire=1% paint=1% plan=0.3ms raster=0.5ms store=0.2ms draw=1.0ms flush=0.3ms p95=19.8ms worst=27.3ms ops=5 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=177060 kind=3 irq=1 edge=1 x=186 y=218 raw=06110f880001ab0000003c4a090709
+[TOUCH] ms=177163 kind=2 irq=1 edge=1 x=0 y=0 raw=00110f880001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=31 span=542ms fps=57.2 updates=3.7 wire=3% paint=3% plan=1.1ms raster=1.1ms store=0.4ms draw=2.6ms flush=0.6ms p95=20.3ms worst=49.3ms ops=81 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=177486 kind=3 irq=1 edge=1 x=183 y=211 raw=06110fbf0001ab0000003c4a090709
+[TOUCH] ms=177579 kind=2 irq=1 edge=1 x=0 y=0 raw=00110fbf0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=23 span=391ms fps=58.9 updates=2.6 wire=2% paint=2% plan=0.3ms raster=0.5ms store=0.4ms draw=1.2ms flush=0.7ms p95=18.4ms worst=36.4ms ops=4 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=177892 kind=3 irq=1 edge=1 x=243 y=213 raw=060d0ffd0001ab0000003c4a090709
+[TOUCH] ms=178005 kind=2 irq=1 edge=1 x=0 y=0 raw=000d0ffd0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=24 span=401ms fps=59.8 updates=2.5 wire=2% paint=2% plan=0.3ms raster=0.6ms store=0.2ms draw=1.1ms flush=0.3ms p95=20.3ms worst=27.3ms ops=5 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=178298 kind=3 irq=1 edge=1 x=301 y=202 raw=060a10580001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=17 span=306ms fps=55.5 updates=3.3 wire=4% paint=4% plan=1.1ms raster=1.5ms store=0.6ms draw=3.2ms flush=0.8ms p95=21.6ms worst=51.6ms ops=81 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=178531 kind=2 irq=0 edge=1 x=0 y=0 raw=001b0f820001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=1 frames=6 span=167ms fps=36.0 updates=36.0 wire=100% paint=17% plan=3.5ms raster=5.3ms store=1.9ms draw=10.6ms flush=12.1ms p95=19.0ms worst=76.1ms ops=62 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=15 span=238ms fps=63.1 updates=63.1 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.0ms ops=62 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=178983 kind=3 irq=1 edge=1 x=292 y=186 raw=060a11e80001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=16 span=251ms fps=63.8 updates=4.0 wire=6% paint=0% plan=0.9ms raster=0.0ms store=0.0ms draw=0.9ms flush=0.8ms p95=18.0ms worst=18.0ms ops=62 sram=1 lcd_err=0 heap=98084 psram=6883512
+[TOUCH] ms=179244 kind=2 irq=0 edge=1 x=0 y=0 raw=0017118e0001ab0000003c4a090709
+[PERF] fw=1.1.9-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=7 span=174ms fps=40.2 updates=40.2 wire=100% paint=14% plan=3.0ms raster=3.1ms store=1.7ms draw=7.7ms flush=12.1ms p95=18.7ms worst=66.4ms ops=99 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=2 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=15 span=233ms fps=64.5 updates=64.5 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.1ms worst=17.1ms ops=99 sram=1 lcd_err=0 heap=98084 psram=6883512
+[HOST] touch status
+[HOST] touch trace off
+[HOST] obd status
+[DIAG] touch enabled=1 pressed=1795 released=133 invalid=31 idle=1
+[DIAG] touch trace=0
+[DIAG] fw=1.1.9-preview mode=0 page=2 rot=0 mirror=0 connected=0 connecting=1 scanning=0 listed=0 rpm=0 rpm_age=-1 speed=0 speed_age=-1 voltage=14.1 voltage_age=-1 status=连接 IOS-Vlink...
+[PERF] fw=1.1.9-preview page=2 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=16 span=251ms fps=63.7 updates=4.0 wire=6% paint=0% plan=1.2ms raster=0.0ms store=0.0ms draw=1.2ms flush=0.8ms p95=17.5ms worst=19.0ms ops=99 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=2 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=5 span=150ms fps=33.3 updates=33.3 wire=100% paint=20% plan=4.0ms raster=6.7ms store=2.4ms draw=13.1ms flush=12.1ms p95=18.9ms worst=77.9ms ops=18 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=3 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=15 span=239ms fps=62.6 updates=62.6 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.0ms worst=17.0ms ops=18 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=3 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=7 span=104ms fps=67.5 updates=9.6 wire=14% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=1.8ms p95=17.6ms worst=19.3ms ops=18 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=3 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=6 span=171ms fps=35.1 updates=35.1 wire=100% paint=17% plan=3.4ms raster=5.9ms store=2.0ms draw=11.3ms flush=12.1ms p95=19.0ms worst=79.9ms ops=22 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=4 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=15 span=238ms fps=62.9 updates=62.9 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.5ms worst=17.5ms ops=22 sram=1 lcd_err=0 heap=98084 psram=6883512
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[PERF] fw=1.1.9-preview page=4 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=272 span=4809ms fps=56.6 updates=0.8 wire=1% paint=1% plan=0.3ms raster=1.1ms store=0.1ms draw=1.4ms flush=0.1ms p95=19.4ms worst=134.9ms ops=21 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=4 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=15 span=303ms fps=49.6 updates=49.6 wire=100% paint=7% plan=1.4ms raster=1.3ms store=0.8ms draw=3.5ms flush=12.0ms p95=21.2ms worst=64.7ms ops=77 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=4 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=170 span=2928ms fps=58.1 updates=0.3 wire=1% paint=1% plan=0.3ms raster=0.6ms store=0.1ms draw=1.0ms flush=0.1ms p95=20.0ms worst=122.4ms ops=21 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=4 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=25 span=469ms fps=53.3 updates=53.3 wire=100% paint=4% plan=0.8ms raster=0.8ms store=0.5ms draw=2.1ms flush=12.0ms p95=18.5ms worst=65.3ms ops=77 sram=1 lcd_err=0 heap=98084 psram=6883512
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.1.9-preview page=4 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=61 span=1111ms fps=54.9 updates=0.9 wire=2% paint=2% plan=0.3ms raster=1.6ms store=0.2ms draw=2.1ms flush=0.2ms p95=17.1ms worst=122.1ms ops=21 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=4 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=17 span=335ms fps=50.8 updates=50.8 wire=100% paint=6% plan=1.2ms raster=1.2ms store=0.7ms draw=3.1ms flush=12.0ms p95=19.5ms worst=65.1ms ops=77 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=4 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=88 span=1655ms fps=53.2 updates=1.2 wire=2% paint=2% plan=0.3ms raster=2.2ms store=0.2ms draw=2.7ms flush=0.2ms p95=20.0ms worst=122.3ms ops=21 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=4 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=5 span=137ms fps=36.4 updates=36.4 wire=100% paint=20% plan=4.1ms raster=4.0ms store=2.4ms draw=10.5ms flush=12.1ms p95=19.2ms worst=64.7ms ops=77 sram=1 lcd_err=0 heap=98084 psram=6883512
+[PERF] fw=1.1.9-preview page=5 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=15 span=240ms fps=62.5 updates=62.5 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.0ms p95=17.1ms worst=17.4ms ops=77 sram=1 lcd_err=0 heap=98084 psram=6883512

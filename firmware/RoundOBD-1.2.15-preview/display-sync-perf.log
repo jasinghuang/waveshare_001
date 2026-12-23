@@ -1,0 +1,4 @@
+[PERF] fw=1.2.15-tebench page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 scroll=1 frames=287 span=5015ms fps=57.2 updates=57.2 wire=58% paint=0% plan=0.0ms raster=0.1ms store=0.0ms draw=0.1ms flush=14.3ms p95=17.1ms worst=43.2ms ops=17 sram=1 lcd_err=0 heap=134864 psram=7162044
+[PERF] fw=1.2.15-tebench page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 scroll=1 frames=33 span=579ms fps=57.0 updates=57.0 wire=58% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=14.6ms p95=17.0ms worst=33.5ms ops=17 sram=1 lcd_err=0 heap=134864 psram=6277300
+[PERF] fw=1.2.15-tebench page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 scroll=0 frames=296 span=5010ms fps=59.1 updates=59.1 wire=100% paint=0% plan=0.1ms raster=0.1ms store=0.0ms draw=0.2ms flush=15.3ms p95=16.8ms worst=88.2ms ops=100 sram=1 lcd_err=0 heap=134776 psram=6277300
+[TEBENCH] done edges=820 period_us=16682 aligned=647 fallback=0 max_phase_us=393 errors=0

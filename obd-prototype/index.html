@@ -1236,6 +1236,7 @@
         swStartPerf: 0,
         swHoldStart: 0,
         swHoldActive: false,
+        swHoldLocked: false,
         swDidLongReset: false,
         swResetNoticeUntil: 0,
 
@@ -1336,6 +1337,18 @@
         state.swRunning = false; state.swBaseMs = 0; state.swResetNoticeUntil = now + 900;
         playTone(640, 0.05, 'triangle', 0.09);
         setTimeout(() => playTone(420, 0.08, 'triangle', 0.09), 55);
+      }
+
+      function stepChronoHold(now) {
+        if (state.screen !== SCR.CHRONO || startX === null || !state.swHoldActive || gestureAxis !== null) return;
+        const held = now - state.swHoldStart;
+        if (held < 180) return;
+        // The reset affordance owns this contact until pointerup or cancellation.
+        state.swHoldLocked = true;
+        if (held < 740 || state.swDidLongReset) return;
+        if (swElapsedMs(now) > 0) swReset(now);
+        state.swDidLongReset = true;
+        state.swHoldActive = false;
       }
 
       function showCallout(title, color, ms = 1100) {
@@ -1647,12 +1660,28 @@
           toggle: () => { state.autoSleep = !state.autoSleep; },
         },
         {
+          id: 'powerinfo', modes: ['CAR', 'HIKE'], name: '电源状态', readOnly: true,
+          getVal: () => `${state.devBatPct}%`, getCol: t => t.subText,
+        },
+        {
+          id: 'gpsinfo', modes: ['CAR', 'HIKE'], name: '卫星定位', readOnly: true,
+          getVal: () => `${state.gpsSats}星 · 已定位`, getCol: t => t.go,
+        },
+        {
+          id: 'datainfo', modes: ['CAR', 'HIKE'], readOnly: true,
+          get name() { return state.appMode === 'CAR' ? 'OBD 状态' : '轨迹状态'; },
+          getVal: () => state.appMode === 'CAR'
+            ? (state.bleConnected ? '数据正常' : '未连接')
+            : (state.hikeGpxLog ? '记录中' : '未开启'),
+          getCol: t => t.subText,
+        },
+        {
           id: 'about',
+          readOnly: true,
           modes: ['CAR', 'HIKE'],
           name: '固件版本',
           getVal: () => 'v1.0',
           getCol: t => t.muted,
-          toggle: () => {},
         },
       ];
 
@@ -2790,10 +2819,7 @@
         let holdFrac = 0;
         if (state.swHoldActive && !state.swDidLongReset && ms > 0) {
           const held = now - state.swHoldStart;
-          if (held > 160) {
-            holdFrac = Math.min(1, (held - 160) / 540);
-            if (holdFrac >= 1) { swReset(now); state.swDidLongReset = true; state.swHoldActive = false; holdFrac = 0; }
-          }
+          if (held > 180) holdFrac = Math.min(1, (held - 180) / 560);
         }
 
         for (let i = 0; i < 60; i++) {
@@ -3677,21 +3703,7 @@
         const isHike = state.appMode === 'HIKE';
         const fam = isHike ? HIKE_FONT : '"Montserrat", "Inter", "Noto Sans SC", sans-serif';
 
-        // Bold unified Top Status Pill (crisp 26px scale)
-        const sy = 58;
-        const leftText = state.appMode === 'CAR'
-          ? (state.bleConnected ? 'OBD' : 'OBD断')
-          : (state.hikeGpxLog ? 'GPX' : 'GPX停');
-        const leftCol = state.appMode === 'CAR'
-          ? (state.bleConnected ? t.go : t.danger)
-          : (state.hikeGpxLog ? t.go : t.muted);
-        const statusLine = `${leftText} · GPS${state.gpsSats} · ${state.devBatPct}%`;
-        ctx.font = `700 26px ${fam}`;
-        const stW = ctx.measureText(statusLine).width;
-        frameBox(CENTER - stW / 2 - 28, sy - 23, stW + 52, 46, 23, t.surface, t.hairline, 1.5);
-        dot(CENTER - stW / 2 - 11, sy, 11, leftCol);
-        label(statusLine, CENTER + 6, sy + 1, 26, 700, t.bone, 'center', fam);
-
+        label('设置', CENTER, 58, 26, 700, t.muted, 'center', fam);
         line(78, 96, 388, 96, 1.2, t.hairline, isHike ? 'round' : 'butt');
 
         ctx.save();
@@ -3726,7 +3738,7 @@
           }
 
           if (row.dot) dot(xL + 7, midY, 11, row.dot(t));
-          label(row.name, nameX, midY, nameFont, row.dot ? 700 : 600, row.dot ? t.bone : t.subText, 'left', fam);
+          label(row.name, nameX, midY, nameFont, row.dot ? 700 : 600, row.readOnly ? t.muted : (row.dot ? t.bone : t.subText), 'left', fam);
           label(valStr, xR, midY, valSize, 800, row.getCol(t), 'right', fam);
 
           if (i < rows.length - 1) {
@@ -3744,6 +3756,7 @@
       // MAIN RENDER LOOP
       // ============================================================
       function render(now) {
+        stepChronoHold(now);
         const dt = Math.min(0.05, (now - lastTs) / 1000);
         lastTs = now;
         stepPhysics(dt, now);
@@ -3981,6 +3994,7 @@
         state.obdVel = 0;
         state.setupVel = 0;
         state.swDidLongReset = false;
+        state.swHoldLocked = false;
         if (state.screen === SCR.CHRONO && !state.screenOff) {
           state.swHoldStart = performance.now();
           state.swHoldActive = true;
@@ -3990,6 +4004,8 @@
 
       surface.addEventListener('pointermove', e => {
         if (startX === null) return;
+        stepChronoHold(performance.now());
+        if (state.swHoldLocked) return;
         const dx = e.clientX - startX;
         const dy = e.clientY - startY;
         const now = performance.now();
@@ -4023,12 +4039,16 @@
 
       surface.addEventListener('pointerup', e => {
         if (startX === null) return;
+        stepChronoHold(performance.now());
+        const held = state.swHoldLocked;
         const rectUp = surface.getBoundingClientRect();
         const dx = (e.clientX - startX) * (466 / Math.max(1, rectUp.width));
         const axis = gestureAxis;
         startX = null; startY = null; gestureAxis = null;
         state.swipeOffset = 0;
         state.swHoldActive = false;
+        state.swHoldLocked = false;
+        if (held) { state.swDidLongReset = false; return; }
 
         if (axis === 'x') {
           if (state.screen === SCR.SETUP && state.setupSub === 'BLE' && dx > 48) {
@@ -4112,13 +4132,19 @@
             } else if (y >= SETUP_LIST_TOP && y <= LIST_BOT) {
               const idx = Math.floor((y - SETUP_LIST_TOP + state.setupScroll) / SETUP_ROW_H);
               const rows = getSettingRows();
-              if (idx >= 0 && idx < rows.length) {
+              if (idx >= 0 && idx < rows.length && !rows[idx].readOnly && rows[idx].toggle) {
                 rows[idx].toggle();
                 playTone(760, 0.035, 'sine', 0.06);
               }
             }
           }
         }
+      });
+
+      surface.addEventListener('pointercancel', () => {
+        startX = null; startY = null; gestureAxis = null;
+        state.swipeOffset = 0; state.swHoldActive = false;
+        state.swHoldLocked = false; state.swDidLongReset = false;
       });
 
       // Mouse wheel / MacBook two-finger trackpad scroll right on the round AMOLED!

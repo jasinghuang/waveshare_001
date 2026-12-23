@@ -1,0 +1,37 @@
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.1.7-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.1ms store=0.0ms draw=1.2ms flush=0.1ms p95=18.0ms worst=26.4ms ops=81 sram=1 lcd_err=0 heap=98100 psram=644114[PERF] fw=1.1.7-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.3ms worst=33.5ms ops=81 sram=1 lcd_err=0 heap=98100 psram=6441140
+[PERF] fw=1.1.7-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.1ms worst=30.1ms ops=81 sram=1 lcd_err=0 heap=98100 psram=6441140
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[HOST] touch status
+[HOST] obd status
+[HOST] obd scan
+[DIAG] touch enabled=0 pressed=473 released=41 invalid=4336 idle=4625
+[DIAG] fw=1.1.7-preview mode=0 page=0 rot=0 mirror=0 connected=0 connecting=0 scanning=0 listed=6 rpm=0 rpm_age=-1 speed=0 speed_age=-1 voltage=14.1 voltage_age=-1 status=蓝牙连接失败
+[DIAG] scan queued
+[PERF] fw=1.1.7-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.5ms worst=32.5ms ops=81 sram=1 lcd_err=0 heap=88920 psram=6441140
+[BLE] SCAN name=yutai.plug.fsov8m mac=2c:19:5c:76:ea:2c type=0 rssi=-87
+[BLE] SCAN name=WOBURN III [LE] mac=4b:08:58:75:a4:1d type=1 rssi=-82
+[BLE] SCAN name=Z_6_2_8056741 mac=6e:8f:a5:79:87:06 type=1 rssi=-83
+[BLE] SCAN name=midea mac=88:f2:bd:bf:b6:87 type=0 rssi=-92
+[BLE] SCAN name=U-WMYEC3C mac=a0:82:22:43:ec:3d type=0 rssi=-75
+[BLE] SCAN name=U-WMTD68C mac=ac:82:26:d7:d6:8d type=0 rssi=-71
+[BLE] SCAN name=lemesh.light.wy0c15 mac=ac:8c:46:2c:c1:45 type=0 rssi=-80
+[BLE] SCAN name=lemesh.light.wy0c15 mac=ac:8c:46:2c:ec:c6 type=0 rssi=-87
+[BLE] SCAN name=U-ACE5AA mac=ac:b7:22:53:e5:ab type=0 rssi=-95
+[BLE] SCAN name=WOBURN III [LE] mac=c4:eb:7b:1e:20:b2 type=1 rssi=-86
+[BLE] SCAN name=Z_6_2_8056741 mac=fc:99:e3:2e:8a:18 type=1 rssi=-78
+[BLE] SCAN_END listed=6 total=11
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.1.7-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.6ms worst=31.6ms ops=81 sram=1 lcd_err=0 heap=98100 psram=6441140
+[PERF] fw=1.1.7-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.1ms store=0.0ms draw=1.2ms flush=0.1ms p95=17.6ms worst=28.9ms ops=81 sram=1 lcd_err=0 heap=98100 psram=6441140
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[PERF] fw=1.1.7-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=301 span=5002ms fps=60.2 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.1ms store=0.0ms draw=1.2ms flush=0.1ms p95=18.0ms worst=29.4ms ops=81 sram=1 lcd_err=0 heap=98100 psram=6441140
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.1.7-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=301 span=5000ms fps=60.2 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.1ms store=0.0ms draw=1.2ms flush=0.1ms p95=18.1ms worst=29.2ms ops=81 sram=1 lcd_err=0 heap=98100 psram=6441140
+[PERF] fw=1.1.7-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.1ms store=0.0ms draw=1.2ms flush=0.1ms p95=18.1ms worst=26.5ms ops=81 sram=1 lcd_err=0 heap=98100 psram=6441140
+[PERF] fw=1.1.7-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.1ms store=0.0ms draw=1.2ms flush=0.1ms p95=18.1ms worst=26.0ms ops=81 sram=1 lcd_err=0 heap=98100 psram=6441140
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[PERF] fw=1.1.7-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.1ms store=0.0ms draw=1.2ms flush=0.1ms p95=17.6ms worst=30.4ms ops=81 sram=1 lcd_err=0 heap=98100 psram=6441140

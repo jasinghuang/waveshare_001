@@ -1,0 +1,245 @@
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=17.2ms worst=17.4ms ops=4 sram=1 lcd_err=0 heap=98868 psram=7325884[HOST] obd status
+[HOST] obd scan
+[DIAG] fw=1.1.5-preview connected=0 connecting=0 scanning=0 listed=0 status=
+[DIAG] scan queued
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=301 span=5000ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=17.3ms worst=17.5ms ops=4 sram=1 lcd_err=0 heap=91576 psram=7325884
+[BLE] SCAN name=XPED-0060376E3A79 mac=00:60:37:6e:3a:79 type=0 rssi=-96
+[BLE] SCAN name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0 rssi=-70
+[BLE] SCAN name=LEXCCBF7D9FED5A mac=44:3e:8a:b6:a7:47 type=0 rssi=-66
+[BLE] SCAN name=XPED-0060376E3A79y:n7 	BY mac=53:c0:32:e6:0a:73 type=1 rssi=-94
+[BLE] SCAN name=SGMbd3955 mac=54:fe:eb:8b:13:84 type=0 rssi=-82
+[BLE] SCAN name=LX20105597 mac=60:6e:41:8e:16:f9 type=0 rssi=-77
+[BLE] SCAN name=NIO Key 8917   mac=7e:1f:07:63:0e:22 type=1 rssi=-90
+[BLE] SCAN name=Se233467ac9506ea6C mac=ac:4d:16:94:f5:fe type=0 rssi=-82
+[BLE] SCAN name=BYD BLE3 mac=c2:4c:ca:72:ce:d6 type=1 rssi=-97
+[BLE] SCAN name=BYD6 mac=c4:83:46:56:8a:44 type=0 rssi=-95
+[BLE] SCAN name=IOT_302F56 mac=c7:11:80:30:2f:56 type=0 rssi=-87
+[BLE] SCAN name=BYD BLE3 mac=f4:23:1e:91:af:04 type=1 rssi=-96
+[BLE] SCAN_END listed=6 total=12
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=301 span=5000ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=17.3ms worst=17.5ms ops=4 sram=1 lcd_err=0 heap=98636 psram=7325884
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=301 span=5000ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=18.0ms worst=18.1ms ops=4 sram=1 lcd_err=0 heap=98636 psram=7325884
+[HOST] obd connect IOS-Vlink
+[DIAG] connect queued=1 name=IOS-Vlink
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[BLE] LINK status=0
+[BLE-CORE] connected handle=1 mtu=256
+[BLE] CONNECT_OK elapsed=642ms handle=1
+[BLE] DISCOVER profile=0x18F0
+[BLE] GATT profile=0x18F0 notify=1 indicate=1 write_response=0
+[BLE] ELM cmd=ATZ received=1 accepted=1
+[BLE] ELM cmd=ATE0 received=1 accepted=1
+[BLE] ELM cmd=ATL0 received=1 accepted=1
+[BLE] ELM cmd=ATS0 received=1 accepted=1
+[BLE] ELM cmd=ATH0 received=1 accepted=1
+[BLE] ELM cmd=ATSP0 received=1 accepted=1
+[BLE] READY ELM initialized
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=0.0ms p95=17.7ms worst=18.6ms ops=4 sram=1 lcd_err=0 heap=92124 psram=7325884
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=301 span=5003ms fps=60.2 updates=42.0 wire=0% paint=0% plan=0.6ms raster=1.1ms store=0.0ms draw=1.7ms flush=0.6ms p95=18.1ms worst=35.8ms ops=7 sram=1 lcd_err=0 heap=92092 psram=7325884
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=49.8 wire=0% paint=0% plan=0.6ms raster=1.3ms store=0.0ms draw=1.9ms flush=0.7ms p95=18.4ms worst=30.7ms ops=8 sram=1 lcd_err=0 heap=92124 psram=7325884
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=301 span=5003ms fps=60.2 updates=49.0 wire=0% paint=0% plan=0.6ms raster=1.2ms store=0.0ms draw=1.8ms flush=0.6ms p95=18.3ms worst=19.9ms ops=8 sram=1 lcd_err=0 heap=92124 psram=7325884
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=301 span=5003ms fps=60.2 updates=49.6 wire=0% paint=0% plan=0.6ms raster=1.3ms store=0.0ms draw=1.9ms flush=0.6ms p95=18.4ms worst=20.5ms ops=8 sram=1 lcd_err=0 heap=92124 psram=7325884
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=230 span=3818ms fps=60.2 updates=49.8 wire=0% paint=0% plan=0.6ms raster=1.3ms store=0.0ms draw=1.9ms flush=0.6ms p95=18.2ms worst=20.3ms ops=8 sram=1 lcd_err=0 heap=92092 psram=7325884
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=2 span=95ms fps=21.0 updates=21.0 wire=24% paint=24% plan=0.7ms raster=13.0ms store=3.1ms draw=16.8ms flush=28.0ms p95=8.6ms worst=86.5ms ops=9 sram=1 lcd_err=0 heap=92092 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=1 frames=1 span=128ms fps=7.8 updates=7.8 wire=100% paint=100% plan=21.4ms raster=38.8ms store=11.8ms draw=72.0ms flush=56.1ms p95=128.2ms worst=128.2ms ops=58 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=5 span=285ms fps=17.5 updates=17.5 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=54.7ms p95=57.3ms worst=58.7ms ops=58 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=87 span=1537ms fps=56.6 updates=46.9 wire=2% paint=0% plan=1.2ms raster=1.7ms store=0.0ms draw=2.9ms flush=1.9ms p95=18.5ms worst=112.5ms ops=58 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=2 span=184ms fps=10.9 updates=10.9 wire=100% paint=50% plan=10.4ms raster=12.9ms store=5.9ms draw=29.3ms flush=59.6ms p95=65.4ms worst=118.2ms ops=18 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=1 frames=5 span=306ms fps=16.4 updates=16.4 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=58.2ms p95=61.5ms worst=64.0ms ops=18 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=2 span=119ms fps=16.8 updates=16.8 wire=50% paint=1% plan=0.7ms raster=0.8ms store=0.1ms draw=1.6ms flush=55.0ms p95=8.6ms worst=110.1ms ops=9 sram=1 lcd_err=0 heap=92092 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=1 frames=2 span=187ms fps=10.7 updates=10.7 wire=100% paint=50% plan=10.4ms raster=15.0ms store=6.0ms draw=31.4ms flush=59.3ms p95=64.0ms worst=122.7ms ops=25 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=14 span=230ms fps=60.9 updates=60.9 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.3ms p95=17.6ms worst=17.7ms ops=25 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=89 span=1467ms fps=60.7 updates=0.7 wire=1% paint=0% plan=0.6ms raster=0.0ms store=0.0ms draw=0.6ms flush=0.2ms p95=17.1ms worst=17.1ms ops=25 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=1 rot=0 swipe=0 frames=2 span=69ms fps=29.2 updates=14.6 wire=40% paint=40% plan=1.1ms raster=19.3ms store=5.4ms draw=25.7ms flush=5.8ms p95=6.4ms worst=62.2ms ops=30 sram=1 lcd_err=0 heap=90728 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=1 rot=0 swipe=1 frames=5 span=147ms fps=34.0 updates=34.0 wire=100% paint=20% plan=4.3ms raster=6.2ms store=2.5ms draw=12.9ms flush=12.2ms p95=20.1ms worst=76.7ms ops=25 sram=1 lcd_err=0 heap=89204 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=53 span=910ms fps=58.2 updates=1.1 wire=2% paint=2% plan=0.6ms raster=0.6ms store=0.2ms draw=1.4ms flush=0.3ms p95=17.1ms worst=56.3ms ops=25 sram=1 lcd_err=0 heap=85252 psram=6441140
+[PERF] fw=1.1.5-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=1 span=146ms fps=6.8 updates=6.8 wire=100% paint=100% plan=0.7ms raster=20.2ms store=12.0ms draw=32.9ms flush=113.4ms p95=146.3ms worst=146.3ms ops=20 sram=1 lcd_err=0 heap=84844 psram=6441140
+[PERF] fw=1.1.5-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=1 span=150ms fps=6.7 updates=6.7 wire=100% paint=100% plan=23.2ms raster=60.9ms store=11.7ms draw=95.8ms flush=54.3ms p95=150.0ms worst=150.0ms ops=144 sram=1 lcd_err=0 heap=84844 psram=6441140
+[PERF] fw=1.1.5-preview page=9 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=5 span=279ms fps=18.0 updates=18.0 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=53.5ms p95=56.2ms worst=57.1ms ops=144 sram=1 lcd_err=0 heap=84444 psram=6441140
+[PERF] fw=1.1.5-preview page=9 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=53 span=968ms fps=54.8 updates=1.0 wire=2% paint=0% plan=1.7ms raster=0.0ms store=0.0ms draw=1.7ms flush=2.1ms p95=18.5ms worst=110.4ms ops=144 sram=1 lcd_err=0 heap=83416 psram=6441140
+[PERF] fw=1.1.5-preview page=9 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=2 span=174ms fps=11.5 updates=11.5 wire=100% paint=50% plan=10.2ms raster=10.1ms store=6.0ms draw=26.3ms flush=58.3ms p95=63.1ms worst=111.3ms ops=20 sram=1 lcd_err=0 heap=83416 psram=6441140
+[BLE] SCAN name=CARKEY823 mac=01:00:00:1b:52:f5 type=0 rssi=-97
+[BLE] SCAN name=S0030a71be7129a73C mac=34:c4:59:9d:51:2d type=0 rssi=-101
+[BLE] SCAN name=LEXCCBF7D9FED5A mac=44:3e:8a:b6:a7:47 type=0 rssi=-68
+[BLE] SCAN name=LEXCCBF7D9FED5AðÿÿY¼Ú#û mac=53:c0:32:e6:0a:73 type=1 rssi=-93
+[BLE] SCAN name=SGMbd3955 mac=54:fe:eb:8b:13:84 type=0 rssi=-84
+[BLE] SCAN name=LX20105597 mac=60:6e:41:8e:16:f9 type=0 rssi=-80
+[BLE] SCAN name=MI-HomeCharge-18949 mac=6d:1e:c1:39:54:9b type=1 rssi=-85
+[BLE] SCAN name=NIO Key 8917   mac=7e:1f:07:63:0e:22 type=1 rssi=-92
+[BLE] SCAN name=Se233467ac9506ea6C mac=ac:4d:16:94:f5:fe type=0 rssi=-88
+[BLE] SCAN name=BYD BLE3 mac=c2:4c:ca:72:ce:d6 type=1 rssi=-93
+[BLE] SCAN name=BYD6 mac=c4:83:46:56:8a:44 type=0 rssi=-94
+[BLE] SCAN name=IOT_302F56 mac=c7:11:80:30:2f:56 type=0 rssi=-82
+[BLE] SCAN_END listed=6 total=12
+[PERF] fw=1.1.5-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=5 span=305ms fps=16.4 updates=16.4 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=58.6ms p95=60.8ms worst=64.7ms ops=20 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=47 span=872ms fps=53.9 updates=13.8 wire=2% paint=0% plan=0.5ms raster=1.3ms store=0.0ms draw=1.8ms flush=2.8ms p95=24.5ms worst=109.8ms ops=20 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=8 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=3 span=235ms fps=12.8 updates=12.8 wire=100% paint=33% plan=7.0ms raster=4.5ms store=4.0ms draw=15.5ms flush=59.2ms p95=65.2ms worst=106.1ms ops=85 sram=1 lcd_err=0 heap=92092 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=1 face=0 sub=0 rot=0 swipe=1 frames=5 span=302ms fps=16.6 updates=16.6 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=57.8ms p95=60.5ms worst=62.0ms ops=85 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=1 face=0 sub=0 rot=0 swipe=0 frames=6 span=283ms fps=21.2 updates=21.2 wire=31% paint=18% plan=1.3ms raster=6.1ms store=2.2ms draw=9.6ms flush=34.8ms p95=34.2ms worst=119.0ms ops=79 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=1 face=0 sub=0 rot=0 swipe=1 frames=2 span=185ms fps=10.8 updates=10.8 wire=100% paint=50% plan=10.5ms raster=15.0ms store=5.9ms draw=31.4ms flush=58.3ms p95=63.0ms worst=122.0ms ops=22 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=1 frames=14 span=229ms fps=61.2 updates=61.2 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.3ms p95=17.5ms worst=18.1ms ops=22 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=0 frames=159 span=2900ms fps=54.8 updates=4.5 wire=4% paint=4% plan=0.5ms raster=1.1ms store=0.4ms draw=2.1ms flush=0.6ms p95=20.9ms worst=76.3ms ops=22 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=2 span=162ms fps=12.4 updates=12.4 wire=50% paint=50% plan=0.7ms raster=13.6ms store=6.0ms draw=20.2ms flush=57.6ms p95=9.5ms worst=152.2ms ops=9 sram=1 lcd_err=0 heap=92124 psram=6441140
+[HOST] obd status
+[PERF] fw=1.1.5-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=2 span=128ms fps=15.6 updates=15.6 wire=32% paint=32% plan=1.7ms raster=17.8ms store=4.4ms draw=23.9ms flush=37.5ms p95=9.7ms worst=118.5ms ops=85 sram=1 lcd_err=0 heap=92092 psram=6441140
+[DIAG] fw=1.1.5-preview connected=1 connecting=0 scanning=0 listed=6 status=æ‰¾åˆ° 6 ä¸ªè®¾å¤‡
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=2 span=115ms fps=17.4 updates=17.4 wire=30% paint=30% plan=1.0ms raster=11.4ms store=4.8ms draw=17.2ms flush=37.2ms p95=8.9ms worst=105.7ms ops=8 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=2 span=94ms fps=21.2 updates=21.2 wire=24% paint=24% plan=0.7ms raster=12.9ms store=3.1ms draw=16.8ms flush=27.9ms p95=8.3ms worst=86.1ms ops=9 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=2 span=130ms fps=15.4 updates=15.4 wire=32% paint=32% plan=1.8ms raster=18.1ms store=4.5ms draw=24.3ms flush=37.9ms p95=9.6ms worst=120.2ms ops=85 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=2 span=115ms fps=17.5 updates=17.5 wire=30% paint=30% plan=1.0ms raster=11.4ms store=4.7ms draw=17.1ms flush=37.3ms p95=8.8ms worst=105.7ms ops=8 sram=1 lcd_err=0 heap=92092 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=2 span=95ms fps=21.1 updates=21.1 wire=24% paint=24% plan=0.7ms raster=13.1ms store=3.2ms draw=17.0ms flush=27.9ms p95=8.0ms worst=86.8ms ops=9 sram=1 lcd_err=0 heap=91944 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=2 span=131ms fps=15.3 updates=15.3 wire=31% paint=31% plan=1.8ms raster=18.2ms store=4.6ms draw=24.6ms flush=38.0ms p95=9.8ms worst=120.9ms ops=85 sram=1 lcd_err=0 heap=91944 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=2 span=113ms fps=17.7 updates=17.7 wire=29% paint=29% plan=1.0ms raster=11.5ms store=4.5ms draw=17.0ms flush=36.9ms p95=8.3ms worst=104.6ms ops=8 sram=1 lcd_err=0 heap=91976 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=2 span=95ms fps=21.1 updates=21.1 wire=24% paint=24% plan=0.7ms raster=13.1ms store=3.2ms draw=17.1ms flush=27.9ms p95=8.3ms worst=86.6ms ops=9 sram=1 lcd_err=0 heap=91944 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=2 span=130ms fps=15.4 updates=15.4 wire=31% paint=31% plan=1.7ms raster=18.0ms store=4.5ms draw=24.3ms flush=38.1ms p95=9.6ms worst=120.3ms ops=85 sram=1 lcd_err=0 heap=91976 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=2 span=113ms fps=17.7 updates=17.7 wire=29% paint=29% plan=1.0ms raster=11.4ms store=4.6ms draw=17.0ms flush=36.6ms p95=8.9ms worst=104.0ms ops=8 sram=1 lcd_err=0 heap=91976 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=2 span=95ms fps=21.1 updates=21.1 wire=24% paint=24% plan=0.7ms raster=13.1ms store=3.2ms draw=17.0ms flush=28.0ms p95=8.1ms worst=86.9ms ops=9 sram=1 lcd_err=0 heap=91976 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=4 span=164ms fps=24.4 updates=24.4 wire=19% paint=19% plan=1.6ms raster=11.1ms store=2.7ms draw=15.4ms flush=22.1ms p95=27.9ms worst=119.2ms ops=85 sram=1 lcd_err=0 heap=91976 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=2 span=111ms fps=18.0 updates=18.0 wire=29% paint=29% plan=1.1ms raster=11.3ms store=4.6ms draw=17.1ms flush=36.1ms p95=8.2ms worst=103.2ms ops=8 sram=1 lcd_err=0 heap=91944 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=2 span=95ms fps=21.0 updates=21.0 wire=24% paint=24% plan=0.7ms raster=13.1ms store=3.2ms draw=17.0ms flush=27.8ms p95=8.9ms worst=86.5ms ops=9 sram=1 lcd_err=0 heap=91976 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=2 span=130ms fps=15.4 updates=15.4 wire=31% paint=31% plan=1.8ms raster=18.0ms store=4.6ms draw=24.5ms flush=37.5ms p95=10.4ms worst=119.7ms ops=85 sram=1 lcd_err=0 heap=91976 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=2 span=112ms fps=17.9 updates=17.9 wire=29% paint=29% plan=0.9ms raster=11.3ms store=4.6ms draw=16.8ms flush=36.2ms p95=8.7ms worst=102.8ms ops=8 sram=1 lcd_err=0 heap=91976 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=2 span=96ms fps=20.9 updates=20.9 wire=24% paint=24% plan=0.7ms raster=13.1ms store=3.2ms draw=17.0ms flush=27.9ms p95=8.9ms worst=86.7ms ops=9 sram=1 lcd_err=0 heap=91976 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=2 span=130ms fps=15.4 updates=15.4 wire=31% paint=31% plan=1.8ms raster=18.3ms store=4.5ms draw=24.6ms flush=37.6ms p95=9.7ms worst=120.1ms ops=85 sram=1 lcd_err=0 heap=91976 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=2 span=112ms fps=17.9 updates=17.9 wire=29% paint=29% plan=1.0ms raster=11.4ms store=4.6ms draw=16.9ms flush=36.1ms p95=8.8ms worst=102.8ms ops=8 sram=1 lcd_err=0 heap=91944 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=67 span=1179ms fps=56.8 updates=46.7 wire=1% paint=1% plan=0.6ms raster=1.6ms store=0.1ms draw=2.3ms flush=1.5ms p95=19.3ms worst=86.7ms ops=9 sram=1 lcd_err=0 heap=91944 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=2 span=130ms fps=15.4 updates=15.4 wire=31% paint=31% plan=1.9ms raster=17.9ms store=4.7ms draw=24.4ms flush=37.8ms p95=9.5ms worst=120.1ms ops=85 sram=1 lcd_err=0 heap=91976 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=29 span=562ms fps=51.6 updates=40.9 wire=2% paint=2% plan=0.6ms raster=1.9ms store=0.3ms draw=2.8ms flush=3.0ms p95=18.2ms worst=102.2ms ops=8 sram=1 lcd_err=0 heap=91944 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=2 span=96ms fps=20.9 updates=20.9 wire=24% paint=24% plan=0.8ms raster=13.1ms store=3.2ms draw=17.0ms flush=27.9ms p95=9.0ms worst=86.8ms ops=9 sram=1 lcd_err=0 heap=91976 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=2 span=129ms fps=15.5 updates=15.5 wire=31% paint=31% plan=1.8ms raster=18.1ms store=4.5ms draw=24.4ms flush=37.7ms p95=9.7ms worst=119.6ms ops=85 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=2 span=112ms fps=17.9 updates=17.9 wire=29% paint=29% plan=1.0ms raster=11.4ms store=4.6ms draw=17.0ms flush=36.3ms p95=8.2ms worst=103.5ms ops=8 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=2 span=94ms fps=21.3 updates=21.3 wire=24% paint=24% plan=0.7ms raster=12.9ms store=3.1ms draw=16.7ms flush=27.4ms p95=8.6ms worst=85.1ms ops=9 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=2 span=130ms fps=15.3 updates=15.3 wire=31% paint=31% plan=1.8ms raster=18.2ms store=4.5ms draw=24.5ms flush=38.0ms p95=10.0ms worst=120.3ms ops=85 sram=1 lcd_err=0 heap=92092 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=2 span=112ms fps=17.9 updates=17.9 wire=29% paint=29% plan=1.0ms raster=11.5ms store=4.6ms draw=17.1ms flush=36.0ms p95=8.8ms worst=103.1ms ops=8 sram=1 lcd_err=0 heap=92092 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=297 span=5014ms fps=59.2 updates=48.9 wire=1% paint=1% plan=0.6ms raster=1.4ms store=0.0ms draw=2.0ms flush=0.8ms p95=19.3ms worst=86.4ms ops=9 sram=1 lcd_err=0 heap=92092 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=158 span=2623ms fps=60.2 updates=49.9 wire=0% paint=0% plan=0.6ms raster=1.3ms store=0.0ms draw=1.9ms flush=0.7ms p95=19.3ms worst=20.2ms ops=9 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=2 span=130ms fps=15.3 updates=15.3 wire=32% paint=32% plan=1.7ms raster=17.5ms store=4.6ms draw=23.8ms flush=38.8ms p95=9.4ms worst=120.9ms ops=85 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=1 frames=1 span=127ms fps=7.9 updates=7.9 wire=100% paint=100% plan=21.4ms raster=38.4ms store=11.8ms draw=71.6ms flush=55.5ms p95=127.1ms worst=127.1ms ops=58 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=5 span=289ms fps=17.3 updates=17.3 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=54.5ms p95=57.3ms worst=62.3ms ops=58 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=110 span=1921ms fps=57.3 updates=46.9 wire=1% paint=0% plan=1.2ms raster=1.7ms store=0.0ms draw=2.9ms flush=1.6ms p95=19.5ms worst=112.3ms ops=58 sram=1 lcd_err=0 heap=92092 psram=6441140
+[PERF] fw=1.1.5-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=2 span=188ms fps=10.7 updates=10.7 wire=100% paint=50% plan=10.7ms raster=15.3ms store=5.9ms draw=31.9ms flush=59.4ms p95=63.8ms worst=123.8ms ops=94 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=1 frames=5 span=304ms fps=16.5 updates=16.5 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=58.3ms p95=61.3ms worst=61.9ms ops=94 sram=1 lcd_err=0 heap=92092 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=2 span=121ms fps=16.5 updates=16.5 wire=50% paint=1% plan=1.6ms raster=1.1ms store=0.1ms draw=2.8ms flush=55.0ms p95=9.6ms worst=111.3ms ops=85 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=1 frames=2 span=187ms fps=10.7 updates=10.7 wire=100% paint=50% plan=10.6ms raster=15.0ms store=6.0ms draw=31.5ms flush=59.2ms p95=64.4ms worst=122.8ms ops=25 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=14 span=230ms fps=60.8 updates=60.8 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=12.3ms p95=17.8ms worst=18.3ms ops=25 sram=1 lcd_err=0 heap=92124 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=241 span=5007ms fps=48.1 updates=19.0 wire=10% paint=10% plan=0.7ms raster=4.0ms store=1.1ms draw=5.8ms flush=1.7ms p95=50.6ms worst=59.8ms ops=25 sram=1 lcd_err=0 heap=91976 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=291 span=5013ms fps=58.1 updates=10.0 wire=1% paint=1% plan=0.6ms raster=0.6ms store=0.1ms draw=1.4ms flush=0.3ms p95=20.8ms worst=68.4ms ops=23 sram=1 lcd_err=0 heap=91828 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.6ms raster=0.0ms store=0.0ms draw=0.6ms flush=0.0ms p95=18.0ms worst=18.2ms ops=23 sram=1 lcd_err=0 heap=91828 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.6ms raster=0.0ms store=0.0ms draw=0.6ms flush=0.0ms p95=18.0ms worst=18.2ms ops=23 sram=1 lcd_err=0 heap=91828 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.6ms raster=0.0ms store=0.0ms draw=0.6ms flush=0.0ms p95=18.0ms worst=18.1ms ops=23 sram=1 lcd_err=0 heap=91828 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=285 span=5011ms fps=56.9 updates=15.0 wire=2% paint=2% plan=0.7ms raster=0.9ms store=0.2ms draw=1.8ms flush=0.4ms p95=24.0ms worst=70.5ms ops=24 sram=1 lcd_err=0 heap=92080 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=136 span=3325ms fps=40.9 updates=21.1 wire=20% paint=20% plan=0.8ms raster=8.2ms store=2.4ms draw=11.4ms flush=3.4ms p95=49.7ms worst=62.0ms ops=24 sram=1 lcd_err=0 heap=91976 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=2 rot=0 swipe=0 frames=135 span=2582ms fps=52.3 updates=5.0 wire=6% paint=6% plan=0.7ms raster=2.2ms store=0.7ms draw=3.6ms flush=0.9ms p95=48.5ms worst=62.2ms ops=27 sram=1 lcd_err=0 heap=91976 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=114 span=1962ms fps=58.1 updates=1.0 wire=1% paint=1% plan=0.7ms raster=0.5ms store=0.2ms draw=1.3ms flush=0.2ms p95=20.0ms worst=66.0ms ops=25 sram=1 lcd_err=0 heap=91932 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=2 rot=0 swipe=0 frames=5 span=108ms fps=46.4 updates=9.3 wire=15% paint=15% plan=0.7ms raster=5.6ms store=1.9ms draw=8.2ms flush=2.0ms p95=19.7ms worst=48.5ms ops=26 sram=1 lcd_err=0 heap=91976 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=299 span=5006ms fps=59.7 updates=0.2 wire=0% paint=0% plan=0.7ms raster=0.1ms store=0.0ms draw=0.8ms flush=0.0ms p95=17.4ms worst=49.3ms ops=23 sram=1 lcd_err=0 heap=91932 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.7ms raster=0.0ms store=0.0ms draw=0.7ms flush=0.0ms p95=17.3ms worst=18.1ms ops=23 sram=1 lcd_err=0 heap=91976 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=301 span=5002ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.6ms raster=0.0ms store=0.0ms draw=0.6ms flush=0.0ms p95=17.7ms worst=17.7ms ops=23 sram=1 lcd_err=0 heap=91932 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.7ms raster=0.0ms store=0.0ms draw=0.7ms flush=0.0ms p95=17.1ms worst=17.3ms ops=23 sram=1 lcd_err=0 heap=91976 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=301 span=5001ms fps=60.2 updates=0.0 wire=0% paint=0% plan=0.7ms raster=0.0ms store=0.0ms draw=0.7ms flush=0.0ms p95=17.1ms worst=17.3ms ops=23 sram=1 lcd_err=0 heap=91976 psram=6441140
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0xc (RTC_SW_CPU_RST),boot:0x2b (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4037ee3a
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30c0
+entry 0x403c88b8
+[LCD] QSPI=80000kHz DMA=2x8192 bytes
+[SD] Mounted: 0 / 29806 MB
+[SYS] RoundOBD AA ready | PMU=1 bat=0mV(0%) chg=0 usb=0 | TP=1 RTC=1 IMU=1 SD=1(29806MB) AUD=1
+[PERF] fw=1.1.5-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=152 span=2699ms fps=56.3 updates=1.1 wire=1% paint=1% plan=1.2ms raster=0.3ms store=0.1ms draw=1.5ms flush=1.0ms p95=17.1ms worst=154.1ms ops=81 sram=1 lcd_err=0 heap=99484 psram=7325884
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=2 span=96ms fps=20.9 updates=10.4 wire=28% paint=28% plan=0.8ms raster=6.1ms store=4.3ms draw=11.1ms flush=34.2ms p95=5.6ms worst=90.1ms ops=4 sram=1 lcd_err=0 heap=99220 psram=7325884
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=32 span=580ms fps=55.1 updates=3.4 wire=2% paint=2% plan=0.3ms raster=0.6ms store=0.2ms draw=1.2ms flush=2.0ms p95=18.6ms worst=69.9ms ops=5 sram=1 lcd_err=0 heap=99220 psram=7325884
+[PERF] fw=1.1.5-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=2 span=120ms fps=16.7 updates=8.3 wire=31% paint=31% plan=1.6ms raster=12.7ms store=4.9ms draw=19.2ms flush=38.1ms p95=6.9ms worst=113.2ms ops=81 sram=1 lcd_err=0 heap=99220 psram=7325884
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=25 span=483ms fps=51.8 updates=2.1 wire=2% paint=2% plan=0.3ms raster=0.4ms store=0.3ms draw=1.1ms flush=2.7ms p95=17.1ms worst=88.6ms ops=4 sram=1 lcd_err=0 heap=99220 psram=7325884
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=2 span=75ms fps=26.8 updates=13.4 wire=21% paint=21% plan=0.5ms raster=7.1ms store=2.7ms draw=10.3ms flush=24.4ms p95=5.7ms worst=68.9ms ops=5 sram=1 lcd_err=0 heap=99220 psram=7325884
+[PERF] fw=1.1.5-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=1 span=113ms fps=8.9 updates=8.9 wire=63% paint=63% plan=1.8ms raster=24.7ms store=10.2ms draw=36.7ms flush=76.2ms p95=112.9ms worst=112.9ms ops=81 sram=1 lcd_err=0 heap=99220 psram=7325884
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=13 span=278ms fps=46.8 updates=3.6 wire=4% paint=4% plan=0.4ms raster=0.9ms store=0.7ms draw=1.9ms flush=5.3ms p95=17.2ms worst=89.7ms ops=4 sram=1 lcd_err=0 heap=99220 psram=7325884
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=2 span=75ms fps=26.6 updates=13.3 wire=21% paint=21% plan=0.5ms raster=7.1ms store=2.7ms draw=10.3ms flush=24.4ms p95=6.2ms worst=68.9ms ops=5 sram=1 lcd_err=0 heap=99220 psram=7325884
+[PERF] fw=1.1.5-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 frames=17 span=390ms fps=43.5 updates=5.1 wire=5% paint=5% plan=1.2ms raster=2.1ms store=0.7ms draw=4.0ms flush=5.7ms p95=49.2ms worst=112.9ms ops=81 sram=1 lcd_err=0 heap=99220 psram=7325884
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=2 span=97ms fps=20.7 updates=10.3 wire=28% paint=28% plan=0.8ms raster=5.6ms store=4.3ms draw=10.7ms flush=34.7ms p95=6.2ms worst=90.5ms ops=4 sram=1 lcd_err=0 heap=99220 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=1 frames=2 span=178ms fps=11.2 updates=11.2 wire=100% paint=50% plan=10.4ms raster=15.7ms store=5.8ms draw=32.0ms flush=54.7ms p95=59.3ms worst=118.9ms ops=62 sram=1 lcd_err=0 heap=99220 psram=6441140
+[PERF] fw=1.1.5-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=5 span=279ms fps=18.0 updates=18.0 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=53.4ms p95=55.8ms worst=57.0ms ops=62 sram=1 lcd_err=0 heap=99220 psram=6441140
+[PERF] fw=1.1.5-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=61 span=1098ms fps=55.6 updates=0.9 wire=2% paint=0% plan=1.0ms raster=0.0ms store=0.0ms draw=1.0ms flush=1.8ms p95=18.6ms worst=109.5ms ops=62 sram=1 lcd_err=0 heap=99220 psram=6441140
+[PERF] fw=1.1.5-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=6 span=414ms fps=14.5 updates=14.5 wire=100% paint=17% plan=3.4ms raster=1.8ms store=2.0ms draw=7.2ms flush=58.4ms p95=68.2ms worst=101.7ms ops=13 sram=1 lcd_err=0 heap=99220 psram=6441140
+[PERF] fw=1.1.5-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=9 span=277ms fps=32.5 updates=3.6 wire=11% paint=11% plan=1.1ms raster=3.4ms store=1.3ms draw=5.8ms flush=12.1ms p95=18.1ms worst=152.2ms ops=62 sram=1 lcd_err=0 heap=99220 psram=6441140
+[PERF] fw=1.1.5-preview page=1 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=2 span=165ms fps=12.1 updates=12.1 wire=100% paint=50% plan=10.1ms raster=5.5ms store=6.0ms draw=21.5ms flush=58.5ms p95=63.4ms worst=101.6ms ops=13 sram=1 lcd_err=0 heap=99220 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=1 frames=5 span=298ms fps=16.8 updates=16.8 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=57.2ms p95=59.7ms worst=61.5ms ops=13 sram=1 lcd_err=0 heap=99220 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=2 sub=0 rot=0 swipe=0 frames=32 span=616ms fps=51.9 updates=1.6 wire=3% paint=0% plan=0.3ms raster=0.0ms store=0.0ms draw=0.3ms flush=3.4ms p95=17.2ms worst=108.9ms ops=4 sram=1 lcd_err=0 heap=99220 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=0 frames=2 span=75ms fps=26.6 updates=13.3 wire=21% paint=21% plan=0.5ms raster=7.1ms store=2.7ms draw=10.2ms flush=24.4ms p95=6.3ms worst=68.8ms ops=5 sram=1 lcd_err=0 heap=99028 psram=6441140
+[PERF] fw=1.1.5-preview page=0 mode=0 face=0 sub=0 rot=0 swipe=1 frames=2 span=182ms fps=11.0 updates=11.0 wire=100% paint=50% plan=10.2ms raster=14.5ms store=6.0ms draw=30.6ms flush=58.2ms p95=62.3ms worst=119.8ms ops=25 sram=1 lcd_err=0 heap=99028 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=1 frames=14 span=229ms fps=61.0 updates=61.0 wire=100% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=11.9ms p95=17.5ms worst=17.6ms ops=25 sram=1 lcd_err=0 heap=99028 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 frames=110 span=1817ms fps=60.5 updates=0.6 wire=1% paint=0% plan=0.4ms raster=0.0ms store=0.0ms draw=0.4ms flush=0.1ms p95=17.1ms worst=18.7ms ops=25 sram=1 lcd_err=0 heap=99028 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=1 rot=0 swipe=0 frames=3 span=88ms fps=34.2 updates=22.8 wire=32% paint=32% plan=0.7ms raster=15.5ms store=4.4ms draw=20.6ms flush=5.1ms p95=32.4ms worst=50.1ms ops=17 sram=1 lcd_err=0 heap=95328 psram=6441140
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=1 rot=0 swipe=1 frames=63 span=1208ms fps=52.1 updates=52.1 wire=100% paint=5% plan=1.0ms raster=1.0ms store=0.6ms draw=2.5ms flush=12.1ms p95=20.2ms worst=81.6ms ops=18 sram=1 lcd_err=0 heap=92108 psram=6441140
+[BLE] SCAN name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0 rssi=-61
+[BLE] SCAN name=LEXCCBF7D9FED5A mac=44:3e:8a:b6:a7:47 type=0 rssi=-70
+[BLE] SCAN name=SGMbd3955 mac=54:fe:eb:8b:13:84 type=0 rssi=-86
+[BLE] SCAN name=IOS-VlinkÃÊ‚ù³Xá‡‚Þ°Ví5894 mac=60:6e:41:8e:16:f9 type=0 rssi=-81
+[BLE] SCAN name=MI-HomeCharge-18949 mac=6d:1e:c1:39:54:9b type=1 rssi=-88
+[BLE] SCAN name=NIO Key 8917   mac=7e:1f:07:63:0e:22 type=1 rssi=-92
+[BLE] SCAN name=Se233467ac9506ea6C mac=ac:4d:16:94:f5:fe type=0 rssi=-86
+[BLE] SCAN name=BYD BLE3 mac=c2:4c:ca:72:ce:d6 type=1 rssi=-98
+[BLE] SCAN name=BYD6 mac=c4:83:46:56:8a:44 type=0 rssi=-96
+[BLE] SCAN name=IOT_302F56 mac=c7:11:80:30:2f:56 type=0 rssi=-85
+[BLE] SCAN name=IOT_305D6B mac=c7:11:80:30:5d:6b type=0 rssi=-93
+[BLE] SCAN name=BYD BLE3 mac=f4:23:1e:91:af:04 type=1 rssi=-98
+[BLE] SCAN_END listed=6 total=12
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[BLE] LINK status=0
+[BLE-CORE] connected handle=1 mtu=256
+[BLE] CONNECT_OK elapsed=518ms handle=1
+[BLE] DISCOVER profile=0x18F0
+[BLE] GATT profile=0x18F0 notify=1 indicate=1 write_response=0
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=1 rot=0 swipe=0 frames=297 span=5001ms fps=59.4 updates=0.8 wire=0% paint=0% plan=0.5ms raster=0.2ms store=0.1ms draw=0.8ms flush=0.1ms p95=17.6ms worst=59.0ms ops=24 sram=1 lcd_err=0 heap=92332 psram=6441140
+[BLE] ELM cmd=ATZ received=1 accepted=1
+[BLE] ELM cmd=ATE0 received=1 accepted=1
+[BLE] ELM cmd=ATL0 received=1 accepted=1
+[BLE] ELM cmd=ATS0 received=1 accepted=1
+[BLE] ELM cmd=ATH0 received=1 accepted=1
+[BLE] ELM cmd=ATSP0 received=1 accepted=1
+[BLE] READY ELM initialized
+[BLE] DISCONNECT reason=534
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[BLE] LINK status=0
+[BLE-CORE] connected handle=1 mtu=256
+[BLE] CONNECT_OK elapsed=571ms handle=1
+[BLE] DISCOVER profile=0x18F0
+[BLE] GATT profile=0x18F0 notify=1 indicate=1 write_response=0
+[BLE] ELM cmd=ATZ received=1 accepted=1
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=1 rot=0 swipe=0 frames=300 span=5004ms fps=59.9 updates=0.8 wire=0% paint=0% plan=0.6ms raster=0.2ms store=0.0ms draw=0.8ms flush=0.0ms p95=17.2ms worst=50.2ms ops=27 sram=1 lcd_err=0 heap=92056 psram=6441140
+[BLE] ELM cmd=ATE0 received=1 accepted=1
+[BLE] ELM cmd=ATL0 received=1 accepted=1
+[BLE] ELM cmd=ATS0 received=1 accepted=1
+[BLE] ELM cmd=ATH0 received=1 accepted=1
+[BLE] ELM cmd=ATSP0 received=1 accepted=1
+[BLE] READY ELM initialized
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=1 rot=0 swipe=0 frames=300 span=5002ms fps=60.0 updates=0.2 wire=0% paint=0% plan=0.7ms raster=0.1ms store=0.0ms draw=0.8ms flush=0.0ms p95=17.1ms worst=47.6ms ops=30 sram=1 lcd_err=0 heap=92024 psram=6441140
+[BLE] DISCONNECT reason=534
+[BLE] CONNECT name=LEXCCBF7D9FED5A mac=44:3e:8a:b6:a7:47 type=0
+[BLE] LINK status=0
+[BLE-CORE] connected handle=1 mtu=23
+[BLE] CONNECT_OK elapsed=614ms handle=1
+[BLE] DISCOVER profile=0x18F0
+[BLE] DISCOVER profile=0xFFF0
+[BLE] DISCOVER profile=0xFFE0
+[BLE] DISCOVER profile=NUS
+[BLE] DISCOVER profile=VLINK
+[BLE] GATT_FAIL no supported serial characteristics
+[BLE] DISCONNECT reason=534
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.1.5-preview page=11 mode=0 face=-1 sub=1 rot=0 swipe=0 frames=300 span=5003ms fps=60.0 updates=0.6 wire=0% paint=0% plan=0.7ms raster=0.1ms store=0.0ms draw=0.8ms flush=0.0ms p95=17.4ms worst=46.1ms ops=29 sram=1 lcd_err=0 heap=97416 psram=6441140
+[BLE] LINK status=0
+[BLE-CORE] connected handle=1 mtu=256
+[BLE] CONNECT_OK elapsed=578ms handle=1
+[BLE] DISCOVER profile=0x18F0
+[BLE] GATT profile=0x18F0 notify=1 indicate=1 write_response=0
+[BLE] ELM cmd=ATZ received=1 accepted=1
+[BLE] ELM cmd=ATE0 received=1 accepted=1
+[BLE] ELM cmd=ATL0 received=1 accepted=1
+[BLE] ELM cmd=ATS0 received=1 accepted=1
+[BLE] ELM cmd=ATH0 received=1 accepted=1
+[BLE] ELM cmd=ATSP0 received=1 accepted=1
+[BLE] READY ELM initialized
