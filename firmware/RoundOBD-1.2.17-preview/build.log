@@ -1,0 +1,9 @@
+In file included from /Users/jasing/Documents/Work/waveshare_001/RoundOBD/hw_sys.cpp:14:
+/Users/jasing/Documents/Arduino/libraries/SensorLib/src/SensorPCF85063.hpp:5:89: note: '#pragma message: WARNING: SensorPCF85063.hpp is deprecated. Include RtcDrv.hpp instead.'
+    5 | #pragma message("WARNING: SensorPCF85063.hpp is deprecated. Include RtcDrv.hpp instead.")
+      |                                                                                         ^
+Sketch uses 2656495 bytes (84%) of program storage space. Maximum is 3145728 bytes.
+Global variables use 70740 bytes (21%) of dynamic memory, leaving 256940 bytes for local variables. Maximum is 327680 bytes.
+
+Firmware: /Users/jasing/Documents/Work/waveshare_001/RoundOBD/build/RoundOBD.ino.merged.bin
+Flash address: 0x0

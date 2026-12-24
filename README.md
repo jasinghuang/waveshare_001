@@ -8,7 +8,8 @@
 
 - [`obd-prototype/index.html`](obd-prototype/index.html) — **RoundOBD 1:1 圆屏交互原型**（Dieter Rams × Leica 风格，支持「车载 OBD 9 屏 ↔ 户外徒步 6 屏」双模式切换，含 F1 五灯直线加速、极品飞车 9 换挡判定、极简转速表、离线面包屑轨迹导航、海拔日落与应急 SOS）。
 - [TamaPoke R6.7 磁吸版](TamaPoke%20Rear%20R6.7%20磁吸版/试装说明.md) · USB 槽底加厚，后盖适配 Ø54 / Ø46 × 1.20 mm 磁环，配 Ø4.48 mm 外帽圆键，提供独立 STEP、STL 和 Blender 装配。
+- [TamaPoke R6.7 原版比例磁吸版](TamaPoke%20Rear%20R6.7%20原版比例磁吸版/试装说明.md) · 红白各 15 mm，黑色中框外露 4.5 mm，402535 电池固定在白盖内侧。
 - `factory_1.75.bin` · 微雪官方出厂恢复固件。
-- [RoundOBD 1.2.16 固件体验版](firmware/RoundOBD-1.2.16-preview/README.md) · 提前绘制相邻仪表页，徒步 SOS 采用摩斯节奏声光提示。
-- [固件设计与实机状态](RoundOBD/README.md) · [下载刷机包](firmware/RoundOBD-1.2.16-preview.zip)。
+- [RoundOBD 1.2.19 固件体验版](firmware/RoundOBD-1.2.19-preview/README.md) · 修正圆屏药丸与长标签裁切，接回 USB 即可完整导出 TF 日志，车载 BOOT 翻页，徒步长按松手切换返航。
+- [固件设计与实机状态](RoundOBD/README.md) · [下载刷机包](firmware/RoundOBD-1.2.19-preview.zip)。
 - `vendor/ESP32-S3-Touch-AMOLED-1.75/` — 已下载的官方项目，独立 Git checkout，未修改上游代码（本地目录，不纳入本仓库跟踪）。

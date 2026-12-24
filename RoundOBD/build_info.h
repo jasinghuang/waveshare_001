@@ -1,2 +1,2 @@
 #pragma once
-#define FW_BUILD_EPOCH 1797951596UL
+#define FW_BUILD_EPOCH 1798068894UL

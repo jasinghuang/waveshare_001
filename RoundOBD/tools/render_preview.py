@@ -14,6 +14,7 @@ subprocess.run(["clang++", "-std=c++17", "-O2", "-fsanitize=address,undefined",
                 str(root / "tools" / "host" / "preview.cpp"), "-x", "c++", str(root / "aa_fonts.c"),
                 "-o", str(out / "preview")], check=True)
 subprocess.run([str(out / "preview"), str(out)], check=True)
+subprocess.run([str(out / "preview"), "--layout"], check=True)
 subprocess.run(["clang++", "-std=c++17", "-O2", "-fsanitize=address,undefined",
                 "-I", str(root / "tools" / "host" / "ble"), "-I", str(root / "tools" / "host"),
                 "-I", str(root), str(root / "tools" / "host" / "ble_test.cpp"),
@@ -33,6 +34,7 @@ subprocess.run(["clang++", "-std=c++17", "-O2", "-fsanitize=address,undefined",
                 str(root / "tools" / "host" / "gps_transport_test.cpp"),
                 "-o", str(out / "gps_transport_test")], check=True)
 subprocess.run([str(out / "gps_transport_test")], check=True)
+subprocess.run(["python3", str(root / "tools" / "test_diagnostic_log.py")], check=True)
 paths = sorted(out.glob("*.ppm"))
 sheet = Image.new("RGB", (1300, ((len(paths) + 4) // 5) * 292), "#17191b")
 for i, path in enumerate(paths):

@@ -18,6 +18,8 @@
 #include "sun_times.h"
 #include "frame_metrics.h"
 #include "touch_report.h"
+#include "diagnostic_log.h"
+#include "log_export.h"
 
 // ============================================================================
 // DISPLAY (CO5300 466x466 QSPI) & TOUCH (CST9217)
@@ -373,6 +375,7 @@ static void goToScreen(ScreenId target) {
     swipe.active = swipe.settling = false;
     cv.invalidatePanel();
   }
+  if (target != prev) diagnosticLog("PAGE", "from=%u to=%u mode=%u",prev,target,gCfg.appMode);
   gApp.screen = target;
   if (target != SCR_SETUP) gApp.setupSub = SUB_NONE;
   if (target == SCR_DRAG && prev != SCR_DRAG && gApp.dragPhase != DRAG_RUN && gApp.dragPhase != DRAG_STAGING) {
@@ -496,6 +499,31 @@ static void drawTinyPine(float x, float y, uint16_t col) {
   cv.fillTriangle(x, y - 11, x - 7.5f, y - 3, x + 7.5f, y - 3, col);
 }
 
+static void drawLimitedText(AaCanvas &canvas, const char *text, int x, int y, int width,
+                            const AaFont &font, uint16_t color, int align) {
+  if (canvas.measureText(text,font) <= width) {
+    canvas.drawText(text,x,y,font,color,align);
+    return;
+  }
+  // Reserve the continuation mark before copying whole UTF-8 glyphs.
+  const char *suffix = strstr(text," ›") ? "... ›" : "...";
+  int remaining = width - canvas.measureText(suffix,font);
+  char label[64];
+  const char *end = text;
+  while (*end) {
+    const char *next = end;
+    const AaGlyph *glyph = canvas.findGlyph(font,canvas.nextUtf8(next));
+    int advance = glyph ? glyph->advW : 0;
+    if (advance > remaining || size_t(next-text)+strlen(suffix)>=sizeof(label)) break;
+    end = next;
+    remaining -= advance;
+  }
+  size_t length = end-text;
+  memcpy(label,text,length);
+  strcpy(label+length,suffix);
+  canvas.drawText(label,x,y,font,color,align);
+}
+
 // Reserve space for the label before selecting the largest value font that fits.
 static void drawAutoFitRight(AaCanvas &canvas, const char *str, int xR, int cy, int maxW, uint16_t col) {
   if (canvas.measureText(str, uiFont34()) <= maxW) {
@@ -503,7 +531,7 @@ static void drawAutoFitRight(AaCanvas &canvas, const char *str, int xR, int cy, 
   } else if (canvas.measureText(str, uiFont26()) <= maxW) {
     canvas.drawText(str, xR, cy, uiFont26(), col, 1);
   } else {
-    canvas.drawText(str, xR, cy, uiFont20(), col, 1);
+    drawLimitedText(canvas,str,xR,cy,maxW,uiFont20(),col,1);
   }
 }
 
@@ -1295,13 +1323,35 @@ static HikeSample getHikeSample() {
   return s;
 }
 
+static void drawMapName(const char *name, int x, int y, uint16_t color, const Theme &t) {
+  // Keep the label and its halo on the same side of the round bezel.
+  int dy = abs(y-CY) + 18;
+  int right = CX + (int)sqrtf(max(0,225*225-dy*dy));
+  bool fitsRight = x + 18 + cv.measureText(name,uiFont26()) <= right;
+  cv.drawTextOutlined(name,x+(fitsRight ? 18 : -18),y,uiFont26(),color,t.bg,fitsRight ? -1 : 1);
+}
+
 static void drawDialHikeNav(const Theme &t, uint32_t now) {
-  HikeSample s = getHikeSample();
+  // Keep the map pose under the confirmation ring until release. Navigation and
+  // track recording continue to advance independently of the displayed pose.
+  static HikeSample pose;
+  static float heading, progress;
+  static uint32_t capturedPress;
+  static bool captured = false;
+  bool holding = gApp.bootDown && !gApp.bootWakeOnly && !swipe.active;
+  if (!holding || !captured || capturedPress != gApp.bootDownMs) {
+    pose = getHikeSample();
+    heading = gApp.hikeHeading;
+    progress = gApp.demoHikeProg;
+    capturedPress = gApp.bootDownMs;
+    captured = holding;
+  }
+  const HikeSample &s = pose;
   int scaleM = kHikeScales[gApp.hikeScaleIdx % 4];
   float pxPerM = 178.0f / (float)scaleM;
   float cx = CX, cy = 176.0f;
   int foldY = 290;
-  float cosH = cosf(gApp.hikeHeading), sinH = sinf(gApp.hikeHeading);
+  float cosH = cosf(heading), sinH = sinf(heading);
   auto toScr = [&](float wx, float wy, float &sx, float &sy) {
     float dx = wx - s.x, dy = wy - s.y;
     sx = cx + (dx * cosH - dy * sinH) * pxPerM;
@@ -1345,7 +1395,7 @@ static void drawDialHikeNav(const Theme &t, uint32_t now) {
   }
 
   // Draw bold 10px footpath with warm paper halo
-  int curSeg = constrain((int)floorf(gApp.demoHikeProg), 0, kDemoTrailN - 2);
+  int curSeg = constrain((int)floorf(progress), 0, kDemoTrailN - 2);
   float curSx, curSy; toScr(s.x, s.y, curSx, curSy);
   uint16_t trailAheadCol = t.isLight ? rgb(66,57,48) : rgb(222,213,198);
   uint16_t trailHaloCol  = t.surface;
@@ -1384,7 +1434,7 @@ static void drawDialHikeNav(const Theme &t, uint32_t now) {
     cv.fillCircle(px, py, 10.0f, t.surface);
     cv.drawCircle(px, py, 10.0f, 2.2f, t.go);
     cv.fillCircle(px, py, 4.5f, t.go);
-    cv.drawTextOutlined(kDemoTrail[i].name, (int)px + 18, (int)py, uiFont26(), t.bone, t.bg, -1);
+    drawMapName(kDemoTrail[i].name,(int)px,(int)py,t.bone,t);
   }
   if (!hikeDemo()) {
     for (int i = 1; i < gCrumbCount; ++i) {
@@ -1402,7 +1452,7 @@ static void drawDialHikeNav(const Theme &t, uint32_t now) {
     if (hypotf(px - CX, py - CY) > 184 || py > foldY - 24 || py < 86) continue;
     cv.fillCircle(px, py, 10.0f, t.signal);
     cv.fillCircle(px, py, 4.0f, t.surface);
-    cv.drawTextOutlined(gCrumbs[i].tag, (int)px + 16, (int)py, uiFont26(), t.signal, t.bg, -1);
+    drawMapName(gCrumbs[i].tag,(int)px,(int)py,t.signal,t);
   }
 
   // Enlarged tactile traveler pin
@@ -1412,8 +1462,11 @@ static void drawDialHikeNav(const Theme &t, uint32_t now) {
   cv.fillCircle(cx, cy + 4, 5.0f, t.surface);
 
   // Bold Ø50 rotating North badge
-  float nAng = -gApp.hikeHeading - 1.5707963f;
-  float nx = CX + cosf(nAng) * 194.0f, ny = CY + sinf(nAng) * 194.0f;
+  float nAng = -heading - 1.5707963f;
+  bool showCountdown = holding && now - gApp.bootDownMs > 300;
+  float northY = sinf(nAng);
+  float radius = northY < 0 ? min(194.0f,(CY-(showCountdown ? 121 : 104))/-northY) : 194.0f;
+  float nx = CX + cosf(nAng) * radius, ny = CY + northY * radius;
   if (ny < foldY - 30) {
     cv.fillCircle(nx, ny, 25.0f, t.surface);
     cv.drawCircle(nx, ny, 25.0f, 2.4f, t.signal);
@@ -1421,10 +1474,12 @@ static void drawDialHikeNav(const Theme &t, uint32_t now) {
   }
 
   // Top bold scale pill
-  char scStr[16]; snprintf(scStr, sizeof(scStr), "%d m", scaleM);
-  cv.fillRoundRect(CX - 62, 26, 124, 44, 22, t.surface);
-  cv.drawRoundRect(CX - 62, 26, 124, 44, 22, 1.5f, t.hairline);
-  cv.drawText(scStr, CX, 48, uiFont26(), t.bone, 0);
+  if (!showCountdown) {
+    char scStr[16]; snprintf(scStr, sizeof(scStr), "%d m", scaleM);
+    cv.fillRoundRect(CX - 62, 26, 124, 44, 22, t.surface);
+    cv.drawRoundRect(CX - 62, 26, 124, 44, 22, 1.5f, t.hairline);
+    cv.drawText(scStr, CX, 48, uiFont26(), t.bone, 0);
+  }
   cv.resetClip();
 
   // Bottom folded-paper 2-line hero guidance (Next landmark 26px + Giant distance 52px!)
@@ -1437,7 +1492,7 @@ static void drawDialHikeNav(const Theme &t, uint32_t now) {
     cv.drawText(ab, CX, 394, uiFont26(), t.muted, 0);
   } else {
     char lead[32];
-    if (!hikeDemo() && !gHw.gpsFix) strcpy(lead, "GPS · 等待定位");
+    if (!hikeDemo() && !gHw.gpsFix) strcpy(lead, gHw.gpsOk ? "GPS · 等待定位" : "GPS · 等待数据");
     else if (gApp.hikeTrackBack && gApp.hikeOffM > 30) strcpy(lead, "偏航 · 回主路");
     else if (hikeDemo()) snprintf(lead, sizeof(lead), "演示 · %s", s.nextName);
     else if (gApp.hikeTrackBack) strcpy(lead, "原路返航 · 停车点");
@@ -1591,8 +1646,10 @@ static void drawDialHikeSos(const Theme &t) {
     return;
   }
 
-  char gHdr[24]; snprintf(gHdr, sizeof(gHdr), "GPS · %d星", gHw.gpsSats);
-  cv.fillCircle(CX - 74, 58, 5.5f, gHw.gpsFix ? t.go : t.amber);
+  char gHdr[32];
+  if (gHw.gpsOk) snprintf(gHdr, sizeof(gHdr), "GPS · %d星", gHw.gpsSats);
+  else strcpy(gHdr, "GPS · 等待数据");
+  cv.fillCircle(CX + 12 - cv.measureText(gHdr,uiFont26())/2 - 14, 58, 5.5f, gHw.gpsFix ? t.go : t.amber);
   cv.drawText(gHdr, CX + 12, 59, uiFont26(), t.subText, 0);
   cv.drawText(latStr, CX, 124, uiFont34(), t.bone, 0);
   cv.drawText(lonStr, CX, 176, uiFont34(), t.bone, 0);
@@ -1610,7 +1667,7 @@ static void drawDialHikeSos(const Theme &t) {
 static void drawDialBlePair(const Theme &t, uint32_t now) {
   cv.drawText("‹  蓝牙 OBD", CX - 4, 46, uiFont26(), t.bone, 0);
   uint16_t stCol = gObd.connected ? t.go : (gObd.scanning || gObd.connecting ? t.amber : t.muted);
-  cv.drawText(gObd.statusText[0] ? gObd.statusText : "点选设备免密配对", CX, 82, uiFont20(), stCol, 0);
+  drawLimitedText(cv,gObd.statusText[0] ? gObd.statusText : "点选设备免密配对",CX,82,310,uiFont20(),stCol,0);
   cv.drawThickLine(92, 106, 374, 106, 1.2f, t.hairline, false);
 
   if (gBleCount == 0) {
@@ -1625,7 +1682,7 @@ static void drawDialBlePair(const Theme &t, uint32_t now) {
       int xL = CX - halfW + 6, xR = CX + halfW - 10;
       bool isConn = gObd.connected && (strcmp(gObd.activeName, gBleList[i].name) == 0);
       cv.fillCircle(xL + 7, midY, 5.5f, isConn ? t.go : (gBleList[i].likelyObd ? t.amber : t.tickDim));
-      cv.drawText(gBleList[i].name, xL + 24, midY - 12, uiFont26(), isConn ? t.go : t.bone, -1);
+      drawLimitedText(cv,gBleList[i].name,xL+24,midY-12,xR-xL-24,uiFont26(),isConn ? t.go : t.bone,-1);
       char sub[32]; snprintf(sub, sizeof(sub), "%s  %ddBm", gBleList[i].likelyObd ? "OBD" : "BLE", gBleList[i].rssi);
       cv.drawText(sub, xL + 24, midY + 16, uiFont20(), t.muted, -1);
       if (i < showN - 1) cv.drawThickLine(xL, y + 74, xR, y + 74, 1.2f, t.rim, false);
@@ -1675,7 +1732,10 @@ static void drawDialHwCheck(const Theme &t) {
   else strcpy(rows[4].val, "未插卡");
   rows[4].ok = gHw.sdOk;
   rows[5].name = "音频功放"; strcpy(rows[5].val, gHw.audioOk ? "正常" : "异常"); rows[5].ok = gHw.audioOk;
-  rows[6].name = "卫星定位"; snprintf(rows[6].val, 20, gHw.gpsOk ? "%d星" : "异常", gHw.gpsSats); rows[6].ok = gHw.gpsOk;
+  rows[6].name = "卫星定位";
+  if (gHw.gpsOk) snprintf(rows[6].val, 20, "%d星", gHw.gpsSats);
+  else strcpy(rows[6].val, "等待数据");
+  rows[6].ok = gHw.gpsOk;
   rows[7].name = "IO 扩展";  strcpy(rows[7].val, gHw.tcaOk ? "正常" : "异常");   rows[7].ok = gHw.tcaOk;
 
   cv.setClip(CX - 178, SETUP_LIST_TOP, CX + 178, LIST_BOT - 1);
@@ -1733,7 +1793,7 @@ static int getActiveSetupList(SetItemId *out) {
   return n;
 }
 
-static void getSetupRowText(SetItemId id, const Theme &t, const char *&name, char *val, uint16_t &valCol, bool &hasDot, uint16_t &dotCol) {
+static void getSetupRowText(SetItemId id, const Theme &t, const char *&name, char (&val)[40], uint16_t &valCol, bool &hasDot, uint16_t &dotCol) {
   hasDot = false; dotCol = t.signal; valCol = t.bone;
   static const char *kSkinN[3]   = {"徕卡红","博朗橙","极简白"};
   static const char *kRpmN[3]    = {"8000","7000","6000"};
@@ -1750,7 +1810,8 @@ static void getSetupRowText(SetItemId id, const Theme &t, const char *&name, cha
       break;
     case SET_GPS_INFO:
       name = "卫星定位"; valCol = gHw.gpsFix ? t.go : t.muted;
-      snprintf(val, 24, gHw.gpsFix ? "%d星 · 已定位" : "%d星 · 未定位", gHw.gpsSats);
+      if (gHw.gpsOk) snprintf(val, 24, gHw.gpsFix ? "%d星 · 已定位" : "%d星 · 未定位", gHw.gpsSats);
+      else strcpy(val, "等待数据");
       break;
     case SET_DATA_INFO:
       name = gCfg.appMode == 1 ? "轨迹状态" : "OBD 状态";
@@ -1785,7 +1846,7 @@ static void getSetupRowText(SetItemId id, const Theme &t, const char *&name, cha
       strcpy(val, gCfg.appMode == 1 ? "户外徒步" : "车载 OBD"); break;
     case SET_BLE:
       name = "蓝牙"; hasDot = true; dotCol = gObd.connected ? t.go : t.danger; valCol = dotCol;
-      if (gObd.connected) snprintf(val, 24, "%s ›", gObd.activeName);
+      if (gObd.connected) snprintf(val, sizeof(val), "%s ›", gObd.activeName);
       else strcpy(val, "未连接 ›");
       break;
     case SET_HIKE_THEME:
@@ -1863,7 +1924,7 @@ static constexpr int SETUP_WIDTH = SETUP_RIGHT - SETUP_LEFT + 1;
 
 struct SetupRow {
   const char *name = "";
-  char value[24] = {};
+  char value[40] = {};
   uint16_t valueColor = 0, dotColor = 0;
   bool dot = false, readOnly = false;
 
@@ -2367,10 +2428,26 @@ static void pollButtons(uint32_t now, bool uiBusy) {
     if (gApp.screenOff) wakeScreen();
     gApp.bootDown = true; gApp.bootDownMs = now;
     gApp.bootFired5s = false; gApp.bootFired10s = false;
-  } else if (down && gApp.bootDown && gCfg.appMode == 1) {
+  } else if (down && gApp.bootDown && !gApp.bootWakeOnly && gCfg.appMode == 1) {
     float sec = (now - gApp.bootDownMs) / 1000.0f;
     if (sec >= 5.0f && !gApp.bootFired5s) {
       gApp.bootFired5s = true;
+      audioPlay(SFX_TAP);
+    }
+    if (sec >= 10.0f && !gApp.bootFired10s) {
+      gApp.bootFired10s = true;
+      setSos(true,now);
+    }
+  } else if (!down && gApp.bootDown) {
+    uint32_t held = now - gApp.bootDownMs;
+    diagnosticLog("BUTTON", "boot_release_ms=%lu page=%u mode=%u wake=%d sos=%d", (unsigned long)held,gApp.screen,gCfg.appMode,gApp.bootWakeOnly,gApp.sosActive);
+    gApp.bootDown = false;
+    if (gApp.bootWakeOnly) return;
+    if (gCfg.appMode == 1 && held >= 10000 && !gApp.bootFired10s) {
+      setSos(true,now);
+      return;
+    }
+    if (gCfg.appMode == 1 && held >= 5000 && held < 10000) {
       gApp.hikeTrackBack = !gApp.hikeTrackBack;
       if (!hikeDemo() && gCrumbCount < 2) gApp.hikeTrackBack = false;
       gApp.hikeReturnCount = gCrumbCount;
@@ -2380,19 +2457,16 @@ static void pollButtons(uint32_t now, bool uiBusy) {
       gApp.hikeToastCol = activeTheme().signal;
       gApp.hikeToastUntil = now + 1800;
       audioPlay(SFX_OK);
+      return;
     }
-    if (sec >= 10.0f && !gApp.bootFired10s) {
-      gApp.bootFired10s = true;
-      setSos(true,now);
-    }
-  } else if (!down && gApp.bootDown) {
-    uint32_t held = now - gApp.bootDownMs;
-    gApp.bootDown = false;
     if (held > 30 && held < 1200) {
-      if (gApp.bootWakeOnly) return;
       if (gApp.screenOff) { wakeScreen(); return; }
-      if (gCfg.appMode == 0) {
-        gCfg.carSkin = (gCfg.carSkin + 1) % 3; cfgSave(); audioPlay(SFX_TAP);
+      if (gApp.screen == SCR_SETUP) {
+        if (gApp.setupSub != SUB_NONE) gApp.setupSub = SUB_NONE;
+        else goToScreen(gApp.setupReturn);
+        audioPlay(SFX_BACK);
+      } else if (gCfg.appMode == 0) {
+        goToScreen(adjacentScreen(1)); audioPlay(SFX_TAP);
       } else {
         if (!gHw.gpsFix) {
           strcpy(gApp.hikeToast, "等待定位后打点");
@@ -2656,18 +2730,19 @@ static void drawCurrentScreen(const Theme &t, uint32_t now) {
     }
     drawPageDots(t);
     // Physical BOOT hold ring in Hike mode (5s TrackBack / 10s SOS)
-    if (!swipe.active && !gApp.sosActive && gCfg.appMode == 1 && gApp.bootDown && (now - gApp.bootDownMs) > 300) {
+    if (!swipe.active && !gApp.sosActive && gCfg.appMode == 1 && gApp.bootDown && !gApp.bootWakeOnly && (now - gApp.bootDownMs) > 300) {
       float sec = (now - gApp.bootDownMs) / 1000.0f;
       bool st2 = (sec >= 5.0f);
       float frac = st2 ? constrain((sec - 5.0f) / 5.0f, 0.0f, 1.0f) : constrain(sec / 5.0f, 0.0f, 1.0f);
       uint16_t rc = st2 ? t.danger : t.amber;
       cv.drawThickArc(CX, CY, 224, -90.0f, -90.0f + frac * 360.0f, 6.0f, rc, true);
-      cv.fillRoundRect(CX - 110, 22, 220, 44, 22, t.surface);
-      cv.drawRoundRect(CX - 110, 22, 220, 44, 22, 1.6f, rc);
-      char hb[28];
-      snprintf(hb, sizeof(hb), st2 ? "应急呼救 %.1fs" : "原路回家 %.1fs",
-               st2 ? max(0.0f, 10.0f - sec) : max(0.0f, 5.0f - sec));
-      cv.drawText(hb, CX, 44, uiFont26(), t.bone, 0);
+      cv.fillRoundRect(CX - 133, 45, 266, 48, 24, t.surface);
+      cv.drawRoundRect(CX - 133, 45, 266, 48, 24, 1.6f, rc);
+      cv.drawText(st2 ? "放开返航" : "原路回家",CX-111,69,uiFont26(),t.bone,-1);
+      char seconds[20];
+      snprintf(seconds,sizeof(seconds),st2 ? "SOS %.1f" : "%.1fs",
+               max(0.0f,(st2 ? 10.0f : 5.0f)-sec));
+      cv.drawText(seconds,CX+111,69,uiFont26(),t.bone,1);
     }
 
     if (!cv.endFrame()) {
@@ -2766,6 +2841,36 @@ public:
 static SwipePreviews swipePreviews;
 
 #ifdef ARDUINO
+static void recordDiagnostics(uint32_t now) {
+  if (!diagnosticEnabled()) return;
+  static uint32_t lastSample=0,lastUi=0,lastContext=UINT32_MAX;
+  uint32_t context=gApp.screen|(gCfg.appMode<<4)|(gApp.setupSub<<5)|(gCfg.rotation<<8)|
+                   (gCfg.hudMirror?1UL<<10:0)|(gApp.screenOff?1UL<<11:0)|
+                   (swipe.active?1UL<<12:0)|(gApp.touchDown?1UL<<13:0)|
+                   (uint32_t(gApp.gesture)<<14)|(gCfg.demoMode?1UL<<18:0);
+  bool moving=swipe.active || gApp.touchDown || gApp.setupVel || gApp.obdVel || gApp.hwVel;
+  if (context!=lastContext || now-lastUi>=(moving?100U:1000U)) {
+    lastContext=context;lastUi=now;
+    diagnosticLog("UI", "page=%u mode=%u sub=%u car_skin=%u hike_theme=%u clock_face=%u rotation=%u mirror=%d off=%d demo=%d swipe=%d target=%u vertical=%d offset=%d presented=%d settling=%d touch=%d x=%d y=%d gesture=%u setup_y=%.1f obd_y=%.1f hw_y=%.1f ui_speed=%.1f ui_rpm=%.1f sos=%d",
+      gApp.screen,gCfg.appMode,gApp.setupSub,gCfg.carSkin,gCfg.hikeTheme,
+      gCfg.appMode?gCfg.hikeClockFace:gCfg.carClockFace,gCfg.rotation,gCfg.hudMirror,gApp.screenOff,gCfg.demoMode,
+      swipe.active,swipe.active?swipeTarget(swipe.direction,swipe.vertical):gApp.screen,swipe.vertical,
+      swipe.offset,swipe.presentedOffset,swipe.settling,gApp.touchDown,gApp.tLastX,gApp.tLastY,unsigned(gApp.gesture),
+      gApp.setupScroll,gApp.obdScroll,gApp.hwScroll,gApp.speedKmh,gApp.rpm,gApp.sosActive);
+  }
+  if (now-lastSample<1000) return;
+  lastSample=now;
+  gpsRecordStatus();
+  int y,m,d,wd,h,n,s;hwGetLocalTime(y,m,d,wd,h,n,s);
+  diagnosticLog("SYSTEM", "local=%04d-%02d-%02dT%02d:%02d:%02d tz=%d gps_clock=%d rtc=%d pmu=%d battery_present=%d battery_mv=%d battery_pct=%d charging=%d usb=%d pmu_c=%.1f sd=%d heap=%u psram=%u audio=%d volume=%u lat_g=%.3f long_g=%.3f",
+    y,m,d,h,n,s,gCfg.tzOffset,gHw.rtcSyncedFromGps,gHw.rtcOk,gHw.pmuOk,gHw.batPresent,gHw.batMv,gHw.batPct,
+    gHw.charging,gHw.usbPresent,gHw.pmuTempC,gHw.sdOk,ESP.getFreeHeap(),ESP.getFreePsram(),gHw.audioOk,gCfg.volume,gHw.latG,gHw.longG);
+  diagnosticLog("DISPLAY", "te_edges=%lu period_us=%lu aligned=%lu fallback=%lu max_phase_us=%lu lcd_errors=%lu cache_hits=%lu cache_waits=%lu touch_pressed=%lu touch_released=%lu touch_invalid=%lu",
+    (unsigned long)sTeEdges,(unsigned long)sTePeriodUs,(unsigned long)sTeSyncCount,(unsigned long)sTeMisses,
+    (unsigned long)sTeMaxLeadUs,(unsigned long)sPanel->transportErrors(),(unsigned long)swipePreviews.hits,
+    (unsigned long)swipePreviews.waits,(unsigned long)sTouchPressed,(unsigned long)sTouchReleased,(unsigned long)sTouchInvalid);
+}
+
 static void pollUsbDiagnostics() {
   static char line[80];
   static uint8_t used=0;
@@ -2780,7 +2885,13 @@ static void pollUsbDiagnostics() {
     }
     line[used]='\0';
     if(!overflow) {
-      if(!strcmp(line,"obd scan")) {
+      if(!strncmp(line,"log export ",11)) {
+        exportLogs(line+11);
+      } else if(!strcmp(line,"log status")) {
+        diagnosticStatus();
+      } else if(!strcmp(line,"log tail")) {
+        diagnosticTail();
+      } else if(!strcmp(line,"obd scan")) {
         bleObdStartScan();Serial.println("[DIAG] scan queued");
       } else if(!strncmp(line,"obd connect ",12)) {
         Serial.printf("[DIAG] connect queued=%d name=%s\n",bleObdConnectName(line+12),line+12);
@@ -2828,8 +2939,10 @@ static void pollUsbDiagnostics() {
 #endif
 
 void setup() {
+  Serial.setTxBufferSize(8192);
   Serial.begin(115200);
   Serial.setTxTimeoutMs(0);
+  diagnosticInit();
   pinMode(BOOT_BTN_PIN, INPUT_PULLUP);
   cfgLoad();
 
@@ -2874,7 +2987,7 @@ void setup() {
   gApp.screen = (gCfg.appMode == 1) ? SCR_HIKE_NAV : SCR_CLOCK;
   gApp.lastActivityMs = millis();
   audioPlay(SFX_OK);
-  Serial.printf("[SYS] RoundOBD AA ready | PMU=%d bat=%dmV(%d%%) chg=%d usb=%d | TP=%d RTC=%d IMU=%d SD=%d(%luMB) AUD=%d\n",
+  diagnosticPrintf("[SYS] RoundOBD AA ready | PMU=%d bat=%dmV(%d%%) chg=%d usb=%d | TP=%d RTC=%d IMU=%d SD=%d(%luMB) AUD=%d\n",
                 gHw.pmuOk, gHw.batMv, gHw.batPct, gHw.charging, gHw.usbPresent,
                 gHw.touchOk, gHw.rtcOk, gHw.imuOk, gHw.sdOk, (unsigned long)gHw.sdTotalMB, gHw.audioOk);
 }
@@ -2893,10 +3006,10 @@ void loop() {
   bool listMotion = gApp.gesture == TouchGesture::Scroll || gApp.setupVel != 0 ||
                     gApp.hwVel != 0 || gApp.obdVel != 0;
   bool directMotion = gApp.touchDown || swipe.active;
-  if (!directMotion) hwPoll(dt, listMotion);
-  else if (gHw.gpsFix && now - gHw.gpsFixMs > 5000) gHw.gpsFix = false;
-  pollButtons(now, directMotion || listMotion);
+  hwPoll(dt, directMotion || listMotion || gApp.bootDown);
+  pollButtons(now, directMotion || listMotion || gApp.bootDown);
   stepRuntime(dt, now);
+  recordDiagnostics(now);
 
   uint32_t frameNowUs = micros();
   if (gApp.screenOff) nextFrameUs = frameNowUs;
@@ -2923,7 +3036,8 @@ void loop() {
     static uint8_t setupRotation = 0;
     static bool setupWasStreamed = false;
     bool setupVisible = gApp.screen == SCR_SETUP && gApp.setupSub == SUB_NONE;
-    bool fastSetup = !swiping && setupVisible && setupTheme == &t &&
+    bool holdOnSetup = gCfg.appMode == 1 && gApp.bootDown && !gApp.bootWakeOnly;
+    bool fastSetup = !swiping && !holdOnSetup && setupVisible && setupTheme == &t &&
                      setupRotation == gCfg.rotation && !(gCfg.rotation & 1);
     ScreenId source = gApp.screen, target = source;
     if (swiping) {
@@ -2973,7 +3087,7 @@ void loop() {
         cv.flush(sPanel, gCfg.rotation, gCfg.hudMirror && gApp.screen != SCR_SETUP);
       }
     }
-    setupTheme = (!swiping && setupVisible) || (swiping && !swipe.active && gApp.screen == SCR_SETUP)
+    setupTheme = !holdOnSetup && ((!swiping && setupVisible) || (swiping && !swipe.active && gApp.screen == SCR_SETUP))
                  ? &t : nullptr;
     setupRotation = gCfg.rotation;
     if (cv.transferredPixels && (int32_t)(sTeEdges-lastFrameSlot) > 0)
@@ -2982,7 +3096,7 @@ void loop() {
     uint32_t endedUs = micros();
     int face = gApp.screen == SCR_CLOCK ? (gCfg.appMode ? gCfg.hikeClockFace : gCfg.carClockFace) : -1;
     metrics.sample(renderStartedUs, endedUs, gApp.screen, gCfg.appMode, face, gApp.setupSub,
-                   gCfg.rotation, swiping, listMotion, drawUs, cv.rasterUs, cv.storeUs, endedUs-flushStartedUs,
+                   gCfg.rotation, swiping, listMotion, gCfg.appMode==1 && gApp.bootDown && !gApp.sosActive && !gApp.bootWakeOnly, drawUs, cv.rasterUs, cv.storeUs, endedUs-flushStartedUs,
                    cv.transferredPixels, cv.repaintPixels, cv.commandCount,
                    sPanel->transportErrors(), cv.internalRaster);
   }
@@ -2990,8 +3104,14 @@ void loop() {
       (!swipe.active || (!swipe.vertical && waitingDirection))) {
     uint32_t stamp = micros();
     uint32_t edge = displayRefreshStamp(stamp);
-    if (!edge || (int32_t)(stamp-edge) < (int32_t)sTePeriodUs-4800)
+    // A cold target needs 59 bands. Use spare time before the next panel edge
+    // instead of spending a whole scheduler tick between every pair of bands.
+    for (int band=0; band<4; ++band) {
+      uint32_t current=micros();
+      if (current-stamp>=2200 || (edge && (int32_t)(current-edge)>=(int32_t)sTePeriodUs-4800)) break;
       swipePreviews.warm(activeTheme(),now,swipe.active ? waitingDirection : 0);
+      if (!swipe.active || swipePreviews.ready(waitingDirection,swipeTarget(waitingDirection,false),activeTheme(),now)) break;
+    }
   }
   if (!swipe.active) waitingDirection = 0;
   delay(1);

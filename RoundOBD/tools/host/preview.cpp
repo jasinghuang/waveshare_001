@@ -1,6 +1,7 @@
 #include <assert.h>
 #include <vector>
 #include "hw_sys.h"
+#include "diagnostic_log.h"
 #include "ble_obd.h"
 #include "aa_gfx.h"
 #include "ui_swipe.h"
@@ -23,10 +24,10 @@ void audioPlay(SfxId id) { sounds.push_back(id); }
 void audioStop() { sounds.clear(); }
 void audioApplyVolume() {}
 int saves = 0;
-int hostClockMinute = 8, hostClockDay = 20, hostClockSecond=39, hostClockMs=0;
+int hostClockHour = 10, hostClockMinute = 8, hostClockDay = 20, hostClockSecond=39, hostClockMs=0;
 void cfgSave() { ++saves; }
 void hwGetLocalTime(int &y, int &m, int &d, int &wd, int &h, int &n, int &s, int *ms) {
-  y=2026; m=12; d=hostClockDay; wd=0; h=10; n=hostClockMinute; s=hostClockSecond;
+  y=2026; m=12; d=hostClockDay; wd=0; h=hostClockHour; n=hostClockMinute; s=hostClockSecond;
   if (ms) *ms=hostClockMs;
 }
 void hwDropWaypoint(const char *) {}
@@ -69,7 +70,10 @@ static void save(const char *directory, const char *name) {
   }
   fclose(f);
 }
+#include "layout_audit.h"
+
 int main(int argc, char **argv) {
+  if (argc==2 && !strcmp(argv[1],"--layout")) return LayoutAudit().run();
   assert(argc==2 && cv.begin());
   gCfg.demoMode=true; gCfg.volume=2; gCfg.rpmScaleIdx=1; gCfg.tzOffset=8;
   gApp.speedKmh=88; gApp.rpm=gApp.displayRpm=4200; gApp.gear=3;
@@ -114,6 +118,26 @@ int main(int argc, char **argv) {
       drawCurrentScreen(activeTheme(),hostMs);
       save(argv[1],mode?"setup_hike_info":"setup_car_info");
     }
+  }
+  {
+    auto app=gApp;auto cfg=gCfg;auto obd=gObd;
+    gCfg.appMode=1;gCfg.hikeTheme=0;gApp.screen=SCR_HIKE_NAV;
+    gApp.hikeScaleIdx=3;gApp.hikeHeading=0;
+    drawCurrentScreen(activeTheme(),hostMs);save(argv[1],"map_scale");
+    gApp.bootDown=true;gApp.bootDownMs=hostMs-5500;
+    drawCurrentScreen(activeTheme(),hostMs);save(argv[1],"hold_sos");
+    gApp.bootDownMs=hostMs-2300;
+    drawCurrentScreen(activeTheme(),hostMs);save(argv[1],"hold_return");
+    gCfg.appMode=0;gApp.bootDown=false;gApp.screen=SCR_DIGITAL;
+    gObd.connected=true;gObd.rpmMs=gObd.speedMs=hostMs;gObd.rowUpdatedMs[0]=hostMs;
+    gObd.dtcCount=1;strcpy(gObd.dtcCode,"P0043");
+    drawCurrentScreen(activeTheme(),hostMs);save(argv[1],"obd_alert");
+    gApp.screen=SCR_SETUP;gApp.setupSub=SUB_BLE;
+    auto first=gBleList[0];int count=gBleCount;
+    strcpy(gObd.statusText,"已连 IOS-VLINK");strcpy(gBleList[0].name,"iCar OBD Adapter Long Name");
+    gBleList[0].rssi=-65;gBleCount=1;
+    drawCurrentScreen(activeTheme(),hostMs);save(argv[1],"ble_long_name");
+    gBleCount=count;gBleList[0]=first;gObd=obd;gApp=app;gCfg=cfg;
   }
   gApp=AppState{};
 
@@ -315,6 +339,23 @@ int main(int argc, char **argv) {
   assert(redSpeed>100);
   gApp=beforeHoldApp;gCfg=beforeHoldCfg;sounds=beforeHoldSounds;gObd=beforeHoldObd;hostMs=beforeHoldMs;
   gHw.touchOk=false;hostTouchCount=0;hostTouchX=hostTouchY=200;
+
+  gCfg.appMode=1;gCfg.demoMode=true;gApp.screen=SCR_HIKE_ALT;
+  auto boot=[&](int level,uint32_t elapsed) {
+    hostMs=beforeHoldMs+elapsed;hostBootLevel=level;pollButtons(hostMs,true);
+  };
+  boot(LOW,0);boot(HIGH,4000);
+  assert(gApp.screen==SCR_HIKE_ALT && !gApp.sosActive);
+  boot(LOW,5000);boot(LOW,10000);
+  assert(gApp.screen==SCR_HIKE_ALT && !gApp.sosActive);
+  boot(HIGH,11000);assert(gApp.screen==SCR_HIKE_NAV);
+  gApp.screen=SCR_HIKE_ALT;
+  boot(LOW,12000);boot(LOW,17100);boot(LOW,22000);
+  assert(gApp.screen==SCR_HIKE_SOS && gApp.sosActive);
+  boot(LOW,24600);assert(gApp.sosActive);
+  boot(HIGH,25000);boot(LOW,26000);boot(LOW,28100);boot(HIGH,28200);
+  assert(!gApp.sosActive);
+  gApp=beforeHoldApp;gCfg=beforeHoldCfg;sounds=beforeHoldSounds;hostMs=beforeHoldMs;
 
   auto gestureApp=gApp;
   auto gestureCfg=gCfg;

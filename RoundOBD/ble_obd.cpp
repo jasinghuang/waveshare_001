@@ -1,5 +1,6 @@
 #include "ble_obd.h"
 #include "hw_sys.h"
+#include "diagnostic_log.h"
 
 #include <BLEDevice.h>
 #include <BLEUtils.h>
@@ -45,9 +46,9 @@ static uint8_t sTargetAddressType = 0;
 
 static int onGapEvent(ble_gap_event *event, void *) {
   if (event->type == BLE_GAP_EVENT_CONNECT)
-    Serial.printf("[BLE] LINK status=%d\n", event->connect.status);
+    diagnosticPrintf("[BLE] LINK status=%d\n", event->connect.status);
   else if (event->type == BLE_GAP_EVENT_DISCONNECT)
-    Serial.printf("[BLE] DISCONNECT reason=%d\n", event->disconnect.reason);
+    diagnosticPrintf("[BLE] DISCONNECT reason=%d\n", event->disconnect.reason);
   return 0;
 }
 
@@ -82,18 +83,25 @@ static bool sendElmCmd(const char *cmd, char *out, size_t outSz, uint32_t timeou
   sRxOverflow = false;
   portEXIT_CRITICAL(&sRxMux);
 
+  diagnosticLog("ELM_TX", "%s", cmd);
   String payload = String(cmd) + "\r";
   uint32_t t0 = millis();
   if (!sTxChar->writeValue((uint8_t *)payload.c_str(), payload.length(), sWriteResponse)) {
-    Serial.printf("[BLE] WRITE failed cmd=%s response=%d\n", cmd, sWriteResponse);
+    diagnosticPrintf("[BLE] WRITE failed cmd=%s response=%d\n", cmd, sWriteResponse);
     return false;
   }
 
   while (!sRxDone && (millis() - t0) < timeoutMs) {
-    if (!sClient->isConnected()) return false;
+    if (!sClient->isConnected()) { diagnosticLog("ELM_FAIL", "cmd=%s disconnected elapsed_ms=%lu",cmd,(unsigned long)(millis()-t0));return false; }
     vTaskDelay(pdMS_TO_TICKS(5));
   }
-  if (!sRxDone) return false;
+  if (!sRxDone) {
+    portENTER_CRITICAL(&sRxMux);
+    strncpy(out,sRxBuf,outSz-1);out[outSz-1]='\0';
+    portEXIT_CRITICAL(&sRxMux);
+    diagnosticLog("ELM_FAIL", "cmd=%s timeout_ms=%lu partial=%s",cmd,(unsigned long)(millis()-t0),out);
+    return false;
+  }
 
   gObd.latencyMs = (int)(millis() - t0);
   portENTER_CRITICAL(&sRxMux);
@@ -101,6 +109,7 @@ static bool sendElmCmd(const char *cmd, char *out, size_t outSz, uint32_t timeou
   strncpy(out, sRxBuf, outSz - 1);
   out[outSz - 1] = '\0';
   portEXIT_CRITICAL(&sRxMux);
+  diagnosticLog("ELM_RX", "cmd=%s complete=%d elapsed_ms=%d raw=%s",cmd,complete,gObd.latencyMs,out);
   return complete;
 }
 
@@ -253,7 +262,7 @@ static void runBleScan() {
       tmp[n].rssi = dev.getRSSI();
       tmp[n].addressType = dev.getAddressType();
       tmp[n].likelyObd = isObd;
-      Serial.printf("[BLE] SCAN name=%s mac=%s type=%u rssi=%d\n",
+      diagnosticPrintf("[BLE] SCAN name=%s mac=%s type=%u rssi=%d\n",
                     tmp[n].name, tmp[n].mac, tmp[n].addressType, tmp[n].rssi);
       n++;
     }
@@ -290,7 +299,7 @@ static void runBleScan() {
   if(gObd.connected) snprintf(gObd.statusText,sizeof(gObd.statusText),"已连 %s",gObd.activeName);
   else snprintf(gObd.statusText, sizeof(gObd.statusText),
                 gBleCount > 0 ? "找到 %d 个设备" : "未发现 OBD 设备", gBleCount);
-  Serial.printf("[BLE] SCAN_END listed=%d total=%d\n",gBleCount,n);
+  diagnosticPrintf("[BLE] SCAN_END listed=%d total=%d\n",gBleCount,n);
 }
 
 static bool connectToMac(const char *mac, const char *name, uint8_t addressType) {
@@ -312,11 +321,11 @@ static bool connectToMac(const char *mac, const char *name, uint8_t addressType)
   }
 
   BLEAddress addr(mac);
-  Serial.printf("[BLE] CONNECT name=%s mac=%s type=%u\n", name, mac, addressType);
+  diagnosticPrintf("[BLE] CONNECT name=%s mac=%s type=%u\n", name, mac, addressType);
   // The address string alone loses the public/random type reported by scanning.
   uint32_t startedMs=millis();
   if (!sClient->connect(addr, addressType, 12000)) {
-    Serial.printf("[BLE] CONNECT_FAIL elapsed=%lums handle=%u connected=%d\n",
+    diagnosticPrintf("[BLE] CONNECT_FAIL elapsed=%lums handle=%u connected=%d\n",
                   (unsigned long)(millis()-startedMs),sClient->getConnId(),sClient->isConnected());
     gObd.connecting = false;
     snprintf(gObd.statusText, sizeof(gObd.statusText), "蓝牙连接失败");
@@ -326,9 +335,9 @@ static bool connectToMac(const char *mac, const char *name, uint8_t addressType)
   sRxChar = nullptr;
   sTxChar = nullptr;
   const char *matchedTag = "";
-  Serial.printf("[BLE] CONNECT_OK elapsed=%lums handle=%u\n",(unsigned long)(millis()-startedMs),sClient->getConnId());
+  diagnosticPrintf("[BLE] CONNECT_OK elapsed=%lums handle=%u\n",(unsigned long)(millis()-startedMs),sClient->getConnId());
   for (const auto &p : kProfiles) {
-    Serial.printf("[BLE] DISCOVER profile=%s\n",p.tag);
+    diagnosticPrintf("[BLE] DISCOVER profile=%s\n",p.tag);
     BLERemoteService *svc = sClient->getService(BLEUUID(p.svc));
     if (!svc) continue;
     BLERemoteCharacteristic *rx = svc->getCharacteristic(BLEUUID(p.rxNotify));
@@ -344,7 +353,7 @@ static bool connectToMac(const char *mac, const char *name, uint8_t addressType)
   }
 
   if (!sRxChar || !sTxChar) {
-    Serial.println("[BLE] GATT_FAIL no supported serial characteristics");
+    diagnosticPrintln("[BLE] GATT_FAIL no supported serial characteristics");
     sClient->disconnect();
     gObd.connecting = false;
     snprintf(gObd.statusText, sizeof(gObd.statusText), "未找到 OBD 服务");
@@ -352,7 +361,7 @@ static bool connectToMac(const char *mac, const char *name, uint8_t addressType)
   }
 
   snprintf(gObd.statusText, sizeof(gObd.statusText), "握手 %s...", matchedTag);
-  Serial.printf("[BLE] GATT profile=%s notify=%d indicate=%d write_response=%d\n",
+  diagnosticPrintf("[BLE] GATT profile=%s notify=%d indicate=%d write_response=%d\n",
                 matchedTag, sRxChar->canNotify(), sRxChar->canIndicate(), sWriteResponse);
   sRxChar->registerForNotify(onNotifyCb, sRxChar->canNotify());
 
@@ -362,7 +371,7 @@ static bool connectToMac(const char *mac, const char *name, uint8_t addressType)
     bool received = sendElmCmd(commands[i], resp, sizeof(resp), i == 0 ? 2500 : 1000);
     // ATZ identifies the adapter; subsequent setup commands must acknowledge OK.
     bool accepted = received && (i == 0 ? resp[0] != '\0' && !strchr(resp, '?') : strstr(resp, "OK") != nullptr);
-    Serial.printf("[BLE] ELM cmd=%s received=%d accepted=%d\n", commands[i], received, accepted);
+    diagnosticPrintf("[BLE] ELM cmd=%s received=%d accepted=%d\n", commands[i], received, accepted);
     if (!accepted) {
       sClient->disconnect();
       gObd.connected = gObd.connecting = false;
@@ -387,7 +396,7 @@ static bool connectToMac(const char *mac, const char *name, uint8_t addressType)
   gCfg.demoMode = false;
   cfgSave();
   audioPlay(SFX_OK);
-  Serial.println("[BLE] READY ELM initialized");
+  diagnosticPrintln("[BLE] READY ELM initialized");
   return true;
 }
 
@@ -400,6 +409,27 @@ static int estimateGear(float rpm, float spd) {
   if (ratio > 33.0f)  return 4;
   if (ratio > 25.0f)  return 5;
   return 6;
+}
+
+static void recordObdTelemetry(uint32_t now) {
+  if (!diagnosticEnabled()) return;
+  static uint32_t last=0;
+  if (now-last<500) return;
+  last=now;
+  uint16_t valid=0;
+  for (int i=0;i<16;++i)
+    if (gObd.connected && gObd.rowUpdatedMs[i] && now-gObd.rowUpdatedMs[i]<(i==4||i==5?2000U:30000U)) valid|=1U<<i;
+  diagnosticLog("OBD", "connected=%d connecting=%d scanning=%d name=%s status=%s valid_mask=%04x rpm=%.1f speed_kmh=%.1f gear_est=%d coolant_c=%d oil_c=%d intake_c=%d voltage_v=%.2f throttle_pct=%d load_pct=%d map_kpa=%d maf_gs=%.2f timing_deg=%.1f stft=%.1f ltft=%.1f lambda=%.3f fuel_lh=%.2f latency_ms=%d dtc_count=%d dtc=%s",
+    gObd.connected,gObd.connecting,gObd.scanning,gObd.activeName,gObd.statusText,valid,
+    gObd.rpm,gObd.speedKmh,gObd.gear,gObd.coolantC,gObd.oilTempC,gObd.intakeTempC,gObd.voltageV,
+    gObd.throttlePct,gObd.loadPct,gObd.mapKpa,gObd.mafGs,gObd.timingDeg,gObd.stft,gObd.ltft,gObd.lambda,
+    gObd.fuelRateLh,gObd.latencyMs,gObd.dtcCount,gObd.dtcCode);
+  diagnosticLog("OBD_AGE", "row_age_ms=[%ld,%ld,%ld,%ld,%ld,%ld,%ld,%ld,%ld,%ld,%ld,%ld,%ld,%ld,%ld,%ld] rpm_age_ms=%ld speed_age_ms=%ld",
+    gObd.rowUpdatedMs[0]?(long)(now-gObd.rowUpdatedMs[0]):-1L,gObd.rowUpdatedMs[1]?(long)(now-gObd.rowUpdatedMs[1]):-1L,gObd.rowUpdatedMs[2]?(long)(now-gObd.rowUpdatedMs[2]):-1L,gObd.rowUpdatedMs[3]?(long)(now-gObd.rowUpdatedMs[3]):-1L,
+    gObd.rowUpdatedMs[4]?(long)(now-gObd.rowUpdatedMs[4]):-1L,gObd.rowUpdatedMs[5]?(long)(now-gObd.rowUpdatedMs[5]):-1L,gObd.rowUpdatedMs[6]?(long)(now-gObd.rowUpdatedMs[6]):-1L,gObd.rowUpdatedMs[7]?(long)(now-gObd.rowUpdatedMs[7]):-1L,
+    gObd.rowUpdatedMs[8]?(long)(now-gObd.rowUpdatedMs[8]):-1L,gObd.rowUpdatedMs[9]?(long)(now-gObd.rowUpdatedMs[9]):-1L,gObd.rowUpdatedMs[10]?(long)(now-gObd.rowUpdatedMs[10]):-1L,gObd.rowUpdatedMs[11]?(long)(now-gObd.rowUpdatedMs[11]):-1L,
+    gObd.rowUpdatedMs[12]?(long)(now-gObd.rowUpdatedMs[12]):-1L,gObd.rowUpdatedMs[13]?(long)(now-gObd.rowUpdatedMs[13]):-1L,gObd.rowUpdatedMs[14]?(long)(now-gObd.rowUpdatedMs[14]):-1L,gObd.rowUpdatedMs[15]?(long)(now-gObd.rowUpdatedMs[15]):-1L,
+    gObd.rpmMs?(long)(now-gObd.rpmMs):-1L,gObd.speedMs?(long)(now-gObd.speedMs):-1L);
 }
 
 static void bleObdTask(void *) {
@@ -416,8 +446,10 @@ static void bleObdTask(void *) {
   int prevGear = 0;
 
   for (;;) {
+    recordObdTelemetry(millis());
     if (sReqDisconnect) {
       sReqDisconnect = false;
+      diagnosticLog("BLE", "user disconnect requested");
       sAutoConnectAllowed = false;
       if (sClient && sClient->isConnected()) sClient->disconnect();
       gObd.connected = false;
@@ -511,7 +543,7 @@ static void bleObdTask(void *) {
         if(sDtcProtocol && sendElmCmd("03", resp, sizeof(resp), 500)) {
           valid=parseDtcResponse(resp,sDtcProtocol>=6);
           for(char *p=resp;*p;++p) if(*p=='\r'||*p=='\n') *p='|';
-          Serial.printf("[OBD DTC] protocol=%d parsed=%d count=%d first=%s raw=%s\n",sDtcProtocol,valid,gObd.dtcCount,gObd.dtcCode,resp);
+          diagnosticPrintf("[OBD DTC] protocol=%d parsed=%d count=%d first=%s raw=%s\n",sDtcProtocol,valid,gObd.dtcCount,gObd.dtcCode,resp);
         }
         if(!valid) gObd.rowUpdatedMs[0]=0;
       } else {

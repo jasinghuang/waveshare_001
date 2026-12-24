@@ -1,0 +1,64 @@
+8688 p[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[BLE-CORE] connect failed rc=13 handle=65535
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5007ms fps=60.1 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.6ms worst=31.2ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=299 span=5009ms fps=59.7 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.7ms worst=33.5ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=296 span=5010ms fps=59.1 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.2ms store=0.0ms draw=1.4ms flush=0.1ms p95=17.7ms worst=33.2ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12002ms handle=65535 connected=0
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=300 span=5009ms fps=59.9 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.4ms worst=32.3ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=296 span=5008ms fps=59.1 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.2ms store=0.1ms draw=1.4ms flush=0.1ms p95=17.4ms worst=34.2ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[HOST] gps status
+[HOST] obd status
+[GPS] polls=229397 tx_errors=1 len_errors=5460 data_errors=0 pending=155 bytes=12347200 queued=360435 dropped=0 valid=360435 bad_checksum=0 rx_age=5573265 valid_age=5573263 fix=0 used=0 rtc_sync=0 read_error=259 read_ms=1 bus_status=6
+[DIAG] fw=1.2.16-preview mode=0 skin=2 hike_theme=0 page=0 rot=0 mirror=0 connected=0 connecting=1 scanning=0 listed=0 rpm=0 rpm_age=2326036 speed=0 speed_age=2326381 voltage=12.3 voltage_age=2329321 status=连接 IOS-Vlink...
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=300 span=5006ms fps=59.9 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.1ms draw=1.3ms flush=0.1ms p95=17.4ms worst=32.9ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5004ms fps=60.2 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.6ms worst=29.9ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5011ms fps=60.1 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.1ms draw=1.3ms flush=0.1ms p95=17.5ms worst=31.5ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5006ms fps=60.1 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.7ms worst=31.2ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5005ms fps=60.1 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.8ms worst=28.8ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12002ms handle=65535 connected=0
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5007ms fps=60.1 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.6ms worst=28.3ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5007ms fps=60.1 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.4ms worst=29.4ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5005ms fps=60.1 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.5ms worst=30.3ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5008ms fps=60.1 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.5ms worst=31.7ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=297 span=5007ms fps=59.3 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.2ms store=0.0ms draw=1.4ms flush=0.1ms p95=17.7ms worst=33.8ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=299 span=5007ms fps=59.7 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.7ms worst=32.4ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=296 span=5005ms fps=59.1 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.2ms store=0.1ms draw=1.4ms flush=0.1ms p95=17.7ms worst=33.6ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=300 span=5006ms fps=59.9 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.5ms worst=31.8ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5003ms fps=60.2 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.7ms worst=29.2ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=299 span=5007ms fps=59.7 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=18.0ms worst=31.7ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5006ms fps=60.1 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.7ms worst=31.1ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=300 span=5006ms fps=59.9 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.7ms worst=33.4ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5008ms fps=60.1 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.5ms worst=29.7ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5005ms fps=60.1 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.7ms worst=28.0ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5004ms fps=60.2 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.6ms worst=29.7ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5006ms fps=60.1 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.7ms worst=31.4ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=299 span=5009ms fps=59.7 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.2ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.5ms worst=33.0ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5009ms fps=60.1 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=17.6ms worst=31.8ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.2.16-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=296 span=5005ms fps=59.1 updates=1.0 wire=0% paint=0% plan=1.1ms raster=0.2ms store=0.0ms draw=1.4ms flush=0.1ms p95=17.4ms worst=34.1ms ops=81 sram=1 lcd_err=0 heap=118688 psram=4806816

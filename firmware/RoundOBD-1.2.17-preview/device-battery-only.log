@@ -1,0 +1,20 @@
+[PERF] fw=1.2.17-preview page=11 mode=1 face=-1 sub=0 rot=0 swipe=0 scroll=0 frames=28 span=455ms fps=61.5 updates=0.0 wire=0% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=0.0ms p95=17.4ms worst=20.1ms ops=17 sram=1 lcd_err=0 heap=91172 ps[LOG] state=1 path=/roundobd/20261223_085800_17dc0a53_000.jsonl queued=0 records=3744 bytes=674239 dropped=0 syncs=83 write_worst_us=38890
+[LOG TAIL BEGIN]
+"NMEA","truncated":false,"text":"$GNRMC,010948.928,V,,,,,,,231226,,,N,V*28"}
+{"ms":168073,"seq":3737,"tag":"NMEA","truncated":false,"text":"$GNVTG,,T,,M,,N,,K,N*32"}
+{"ms":168490,"seq":3738,"tag":"OBD","truncated":false,"text":"connected=0 connecting=0 scanning=0 name= status=蓝牙连接失败 valid_mask=0000 rpm=0.0 speed_kmh=0.0 gear_est=0 coolant_c=88 oil_c=92 intake_c=32 voltage_v=14.10 throttle_pct=0 load_pct=0 map_kpa=0 maf_gs=0.00 timing_deg=0.0 stft=0.0 ltft=0.0 lambda=0.000 fuel_lh=0.00 latency_ms=0 dtc_count=0 dtc="}
+{"ms":168490,"seq":3739,"tag":"OBD_AGE","truncated":false,"text":"row_age_ms=[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1] rpm_age_ms=-1 speed_age_ms=-1"}
+{"ms":168507,"seq":3740,"tag":"LOGGER","truncated":false,"text":"queued=2 dropped=0 records=3737 bytes=674239 syncs=83 write_worst_us=38890"}
+{"ms":168791,"seq":3741,"tag":"UI","truncated":false,"text":"page=10 mode=1 sub=0 car_skin=1 hike_theme=0 clock_face=2 rotation=0 mirror=0 off=0 demo=0 swipe=0 target=10 vertical=1 offset=-466 presented=-466 settling=0 touch=0 x=238 y=43 gesture=0 setup_y=0.0 obd_y=566.3 hw_y=0.0 ui_speed=0.0 ui_rpm=0.0 sos=0"}
+{"ms":168988,"seq":3742,"tag":"GPS","truncated":false,"text":"[GPS] polls=1242 tx_errors=0 len_errors=0 data_errors=0 pending=422 bytes=72474 queued=2033 dropped=0 valid=2033 bad_checksum=0 rx_age=914 valid_age=912 fix=0 used=0 rtc_sync=0 read_error=0 read_ms=1 bus_status=0\u000a"}
+{"ms":168988,"seq":3743,"tag":"SYSTEM","truncated":false,"text":"local=2026-12-23T09:00:46 tz=8 gps_clock=0 rtc=1 pmu=1 battery_present=1 battery_mv=3972 battery_pct=69 charging=0 usb=0 pmu_c=43.2 sd=1 heap=91172 psram=4718748 audio=1 volume=0 lat_g=0.076 long_g=-0.120"}
+{"ms":168988,"seq":3744,"tag":"DISPLAY","truncated":false,"text":"te_edges=9976 period_us=16723 aligned=1191 fallback=0 max_phase_us=1994 lcd_errors=0 cache_hits=16 cache_waits=13 touch_pressed=1431 touch_released=77 touch_invalid=36"}
+{"ms":169019,"seq":3745,"tag":"NMEA","truncated":false,"text":"$GNGGA,010949.928,,,,,0,00,99.99,,M,,M,,*4E"}
+
+[LOG TAIL END]
+[GPS] polls=1244 tx_errors=0 len_errors=0 data_errors=0 pending=166 bytes=72730 queued=2038 dropped=0 valid=2038 bad_checksum=0 rx_age=54 valid_age=50 fix=0 used=0 rtc_sync=0 read_error=0 read_ms=1 bus_status=0
+[DIAG] touch enabled=1 pressed=1431 released=77 invalid=36 idle=0
+[DIAG] fw=1.2.17-preview mode=1 skin=1 hike_theme=0 page=10 rot=0 mirror=0 connected=0 connecting=0 scanning=0 listed=0 rpm=0 rpm_age=-1 speed=0 speed_age=-1 voltage=14.1 voltage_age=-1 status=蓝牙连接失败
+[LOG] state=1 path=/roundobd/20261223_085800_17dc0a53_000.jsonl queued=0 records=3753 bytes=676121 dropped=0 syncs=84 write_worst_us=38890
+[PERF] fw=1.2.17-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=0 scroll=0 frames=298 span=5001ms fps=59.6 updates=0.2 wire=0% paint=0% plan=0.5ms raster=0.1ms store=0.0ms draw=0.6ms flush=0.1ms p95=19.6ms worst=41.6ms ops=13 sram=1 lcd_err=0 heap=91172 psram=4718748
+[PERF] fw=1.2.17-preview page=10 mode=1 face=-1 sub=0 rot=0 swipe=0 scroll=0 frames=300 span=5005ms fps=59.9 updates=0.0 wire=0% paint=0% plan=0.5ms raster=0.0ms store=0.0ms draw=0.5ms flush=0.0ms p95=21.0ms worst=27.2ms ops=13 sram=1 lcd_err=0 heap=91172 psram=4718748

@@ -1,0 +1,48 @@
+[PERF] fw=1.2.17-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=300 span=5015ms fps=59.8 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=23.2ms worst=32.2ms ops=81 sram=1 lcd_err=0 heap=91860 ps[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12002ms handle=65535 connected=0
+[PERF] fw=1.2.17-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=300 span=5013ms fps=59.8 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.4ms flush=0.1ms p95=21.5ms worst=32.0ms ops=81 sram=1 lcd_err=0 heap=91860 psram=6209704
+[HOST] log status
+[HOST] obd status
+[HOST] touch status
+[HOST] gps status
+[HOST] log tail
+[LOG] state=1 path=/roundobd/20261223_085800_17dc0a53_000.jsonl queued=0 records=381 bytes=51966 dropped=0 syncs=9 write_worst_us=21134
+[DIAG] fw=1.2.17-preview mode=0 skin=1 hike_theme=0 page=0 rot=0 mirror=0 connected=0 connecting=0 scanning=0 listed=0 rpm=0 rpm_age=-1 speed=0 speed_age=-1 voltage=14.1 voltage_age=-1 status=蓝牙连接失败
+[DIAG] touch enabled=1 pressed=0 released=0 invalid=1 idle=0
+[GPS] polls=144 tx_errors=0 len_errors=0 data_errors=0 pending=0 bytes=9449 queued=261 dropped=0 valid=261 bad_checksum=0 rx_age=431 valid_age=428 fix=0 used=0 rtc_sync=0 read_error=0 read_ms=1 bus_status=0
+[LOG TAIL BEGIN]
+":20896,"seq":370,"tag":"NMEA","truncated":false,"text":"$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33"}
+{"ms":20951,"seq":371,"tag":"NMEA","truncated":false,"text":"$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30"}
+{"ms":21013,"seq":372,"tag":"NMEA","truncated":false,"text":"$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31"}
+{"ms":21013,"seq":373,"tag":"NMEA","truncated":false,"text":"$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36"}
+{"ms":21013,"seq":374,"tag":"NMEA","truncated":false,"text":"$GPGSV,1,1,00,1*64"}
+{"ms":21013,"seq":375,"tag":"NMEA","truncated":false,"text":"$GLGSV,1,1,00,1*78"}
+{"ms":21075,"seq":376,"tag":"NMEA","truncated":false,"text":"$GAGSV,1,1,00,7*73"}
+{"ms":21075,"seq":377,"tag":"NMEA","truncated":false,"text":"$GBGSV,1,1,00,1*76"}
+{"ms":21075,"seq":378,"tag":"NMEA","truncated":false,"text":"$GNRMC,010721.927,V,,,,,,,231226,,,N,V*26"}
+{"ms":21075,"seq":379,"tag":"NMEA","truncated":false,"text":"$GNVTG,,T,,M,,N,,K,N*32"}
+{"ms":21355,"seq":380,"tag":"OBD","truncated":false,"text":"connected=0 connecting=0 scanning=0 name= status=蓝牙连接失败 valid_mask=0000 rpm=0.0 speed_kmh=0.0 gear_est=0 coolant_c=88 oil_c=92 intake_c=32 voltage_v=14.10 throttle_pct=0 load_pct=0 map_kpa=0 maf_gs=0.00 timing_deg=0.0 stft=0.0 ltft=0.0 lambda=0.000 fuel_lh=0.00 latency_ms=0 dtc_count=0 dtc="}
+{"ms":21355,"seq":381,"tag":"OBD_AGE","truncated":false,"text":"row_age_ms=[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1] rpm_age_ms=-1 speed_age_ms=-1"}
+{"ms":21506,"seq":382,"tag":"GPS","truncated":false,"text":"[GPS] polls=144 tx_errors=0 len_errors=0 data_errors=0 pending=0 bytes=9449 queued=261 dropped=0 valid=261 bad_checksum=0 rx_age=431 valid_age=428 fix=0 used=0 rtc_sync=0 read_error=0 read_ms=1 bus_status=0\u000a"}
+{"ms":21525,"seq":383,"tag":"UI","truncated":false,"text":"page=0 mode=0 sub=0 car_skin=1 hike_theme=0 clock_face=1 rotation=0 mirror=0 off=0 demo=0 swipe=0 target=0 vertical=0 offset=0 presented=0 settling=0 touch=0 x=0 y=0 gesture=0 setup_y=0.0 obd_y=0.0 hw_y=0.0 ui_speed=0.0 ui_rpm=0.0 sos=0"}
+
+[LOG TAIL END]
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.2.17-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5015ms fps=60.0 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=20.6ms worst=30.9ms ops=81 sram=1 lcd_err=0 heap=91408 psram=6209704
+[PERF] fw=1.2.17-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=298 span=5013ms fps=59.4 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.4ms flush=0.1ms p95=21.0ms worst=34.1ms ops=81 sram=1 lcd_err=0 heap=91320 psram=6209704
+[PERF] fw=1.2.17-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5013ms fps=60.0 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=20.7ms worst=29.4ms ops=81 sram=1 lcd_err=0 heap=91320 psram=6209704
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[PERF] fw=1.2.17-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5011ms fps=60.1 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=22.0ms worst=30.3ms ops=81 sram=1 lcd_err=0 heap=91320 psram=6209704
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.2.17-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=300 span=5012ms fps=59.9 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=23.0ms worst=38.1ms ops=81 sram=1 lcd_err=0 heap=91320 psram=6209704
+[PERF] fw=1.2.17-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5014ms fps=60.0 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=22.0ms worst=30.9ms ops=81 sram=1 lcd_err=0 heap=91320 psram=6209704
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12002ms handle=65535 connected=0
+[PERF] fw=1.2.17-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=300 span=5014ms fps=59.8 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=25.0ms worst=36.8ms ops=81 sram=1 lcd_err=0 heap=91320 psram=6209704
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.2.17-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=300 span=5015ms fps=59.8 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=22.0ms worst=34.8ms ops=81 sram=1 lcd_err=0 heap=91320 psram=6209704
+[PERF] fw=1.2.17-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5014ms fps=60.0 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=21.0ms worst=29.8ms ops=81 sram=1 lcd_err=0 heap=91320 psram=6209704
+[PERF] fw=1.2.17-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5013ms fps=60.0 updates=1.0 wire=0% paint=0% plan=1.2ms raster=0.1ms store=0.0ms draw=1.3ms flush=0.1ms p95=23.1ms worst=29.4ms ops=81 sram=1 lcd_err=0 heap=91320 psram=6209704
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0

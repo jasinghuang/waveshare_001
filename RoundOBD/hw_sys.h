@@ -164,5 +164,6 @@ void audioApplyVolume();
 void audioStop();
 void audioPrintStatus();
 void gpsPrintStatus();
+void gpsRecordStatus(bool usb = false);
 void gpsSetTrace(bool enabled);
 void gpsRequestReset();

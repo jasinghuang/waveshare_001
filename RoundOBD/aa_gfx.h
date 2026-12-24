@@ -638,6 +638,9 @@ public:
   }
 
 private:
+#ifndef ARDUINO
+  friend struct LayoutAudit;
+#endif
   enum Op:uint8_t { Rect,Disc,Ring,RoundRect,RoundOutline,Line,Hand,Arc,Triangle,Curve,Fade,Text };
   struct Command {
     float f[8]={};

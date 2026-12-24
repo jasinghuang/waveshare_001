@@ -1,0 +1,35 @@
+{"ms": 13988, "seq": 242, "tag": "NMEA", "truncated": false, "text": "$GPGSV,1,1,03,10,24,174,,29,21,082,,25,15,039,,1*59"}
+{"ms": 13988, "seq": 243, "tag": "NMEA", "truncated": false, "text": "$GLGSV,1,1,01,71,73,056,,1*48"}
+{"ms": 13988, "seq": 244, "tag": "NMEA", "truncated": false, "text": "$GAGSV,1,1,00,7*73"}
+{"ms": 14046, "seq": 245, "tag": "NMEA", "truncated": false, "text": "$GBGSV,1,1,00,1*76"}
+{"ms": 14046, "seq": 246, "tag": "NMEA", "truncated": false, "text": "$GNRMC,005910.782,V,,,,,,,231226,,,N,V*2F"}
+{"ms": 14046, "seq": 247, "tag": "NMEA", "truncated": false, "text": "$GNVTG,,T,,M,,N,,K,N*32"}
+{"ms": 14530, "seq": 248, "tag": "UI", "truncated": false, "text": "page=0 mode=0 sub=0 car_skin=2 hike_theme=0 clock_face=1 rotation=0 mirror=0 off=0 demo=0 swipe=0 target=0 vertical=0 offset=0 presented=0 settling=0 touch=0 x=0 y=0 gesture=0 setup_y=0.0 obd_y=0.0 hw_y=0.0 ui_speed=0.0 ui_rpm=0.0 sos=0"}
+{"ms": 14530, "seq": 249, "tag": "GPS", "truncated": false, "text": "[GPS] polls=93 tx_errors=0 len_errors=0 data_errors=0 pending=0 bytes=6495 queued=177 dropped=0 valid=177 bad_checksum=0 rx_age=484 valid_age=481 fix=0 used=0 rtc_sync=0 read_error=0 read_ms=1 bus_status=0\n"}
+{"ms": 14530, "seq": 250, "tag": "SYSTEM", "truncated": false, "text": "local=2026-12-23T08:58:12 tz=8 gps_clock=0 rtc=1 pmu=1 battery_present=1 battery_mv=4154 battery_pct=49 charging=1 usb=1 pmu_c=48.2 sd=1 heap=91800 psram=6209704 audio=1 volume=0 lat_g=0.209 long_g=-0.204"}
+{"ms": 14530, "seq": 251, "tag": "DISPLAY", "truncated": false, "text": "te_edges=735 period_us=16709 aligned=0 fallback=0 max_phase_us=0 lcd_errors=0 cache_hits=0 cache_waits=0 touch_pressed=0 touch_released=0 touch_invalid=1"}
+{"ms": 14816, "seq": 252, "tag": "LOGGER", "truncated": false, "text": "queued=0 dropped=0 records=251 bytes=35328 syncs=6 write_worst_us=21097"}
+{"ms": 14845, "seq": 253, "tag": "GPS", "truncated": false, "text": "[GPS] polls=94 tx_errors=0 len_errors=0 data_errors=0 pending=0 bytes=6495 queued=177 dropped=0 valid=177 bad_checksum=0 rx_age=799 valid_age=796 fix=0 used=0 rtc_sync=0 read_error=0 read_ms=1 bus_status=0\n"}
+{"ms": 107760, "seq": 2534, "tag": "UI", "truncated": false, "text": "page=0 mode=0 sub=0 car_skin=2 hike_theme=0 clock_face=1 rotation=0 mirror=0 off=0 demo=0 swipe=0 target=0 vertical=0 offset=-466 presented=-466 settling=0 touch=0 x=102 y=348 gesture=0 setup_y=1764.4 obd_y=0.0 hw_y=0.0 ui_speed=0.0 ui_rpm=0.0 sos=0"}
+{"ms": 107805, "seq": 2535, "tag": "EVENT", "truncated": false, "text": "[PERF] fw=1.2.17-preview page=0 mode=0 face=1 sub=0 rot=0 swipe=1 scroll=0 frames=1 span=17ms fps=58.4 updates=58.4 wire=100% paint=0% plan=0.1ms raster=0.0ms store=0.0ms draw=0.1ms flush=17.0ms p95=17.1ms worst=17.1ms ops=25 sram=1 lcd_err=0 heap=91296 psram=4718748\n"}
+{"ms": 107985, "seq": 2536, "tag": "NMEA", "truncated": false, "text": "$GNGGA,010044.782,,,,,0,00,99.99,,M,,M,,*44"}
+{"ms": 107985, "seq": 2537, "tag": "NMEA", "truncated": false, "text": "$GNGLL,,,,,010044.782,V,N*68"}
+{"ms": 107985, "seq": 2538, "tag": "NMEA", "truncated": false, "text": "$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,1*33"}
+{"ms": 108047, "seq": 2539, "tag": "NMEA", "truncated": false, "text": "$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,2*30"}
+{"ms": 108047, "seq": 2540, "tag": "NMEA", "truncated": false, "text": "$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,3*31"}
+{"ms": 108091, "seq": 2541, "tag": "LOGGER", "truncated": false, "text": "queued=1 dropped=0 records=2539 bytes=470789 syncs=53 write_worst_us=84900"}
+{"ms": 108163, "seq": 2542, "tag": "NMEA", "truncated": false, "text": "$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99,4*36"}
+{"ms": 108163, "seq": 2543, "tag": "NMEA", "truncated": false, "text": "$GPGSV,1,1,00,1*64"}
+{"ms": 108163, "seq": 2544, "tag": "NMEA", "truncated": false, "text": "$GLGSV,1,1,00,1*78"}
+{"ms": 108163, "seq": 2545, "tag": "NMEA", "truncated": false, "text": "$GAGSV,1,1,00,7*73"}
+{"ms": 108163, "seq": 2546, "tag": "NMEA", "truncated": false, "text": "$GBGSV,1,1,00,1*76"}
+{"ms": 108164, "seq": 2547, "tag": "NMEA", "truncated": false, "text": "$GNRMC,010044.782,V,,,,,,,231226,,,N,V*23"}
+{"ms": 108218, "seq": 2548, "tag": "NMEA", "truncated": false, "text": "$GNVTG,,T,,M,,N,,K,N*32"}
+{"ms": 121093, "seq": 2772, "tag": "NMEA", "truncated": false, "text": "$GNVTG,,T,,M,,N,,K,N*32"}
+{"ms": 121208, "seq": 2773, "tag": "OBD", "truncated": false, "text": "connected=0 connecting=0 scanning=0 name= status=蓝牙连接失败 valid_mask=0000 rpm=0.0 speed_kmh=0.0 gear_est=0 coolant_c=88 oil_c=92 intake_c=32 voltage_v=14.10 throttle_pct=0 load_pct=0 map_kpa=0 maf_gs=0.00 timing_deg=0.0 stft=0.0 ltft=0.0 lambda=0.000 fuel_lh=0.00 latency_ms=0 dtc_count=0 dtc="}
+{"ms": 121208, "seq": 2774, "tag": "OBD_AGE", "truncated": false, "text": "row_age_ms=[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1] rpm_age_ms=-1 speed_age_ms=-1"}
+{"ms": 121694, "seq": 2775, "tag": "GPS", "truncated": false, "text": "[GPS] polls=890 tx_errors=0 len_errors=0 data_errors=0 pending=0 bytes=51631 queued=1466 dropped=0 valid=1466 bad_checksum=0 rx_age=601 valid_age=599 fix=0 used=0 rtc_sync=0 read_error=0 read_ms=1 bus_status=0\n"}
+{"ms": 121695, "seq": 2776, "tag": "SYSTEM", "truncated": false, "text": "local=2026-12-23T08:59:59 tz=8 gps_clock=0 rtc=1 pmu=1 battery_present=1 battery_mv=4168 battery_pct=53 charging=1 usb=1 pmu_c=48.8 sd=1 heap=91296 psram=4718748 audio=1 volume=0 lat_g=0.154 long_g=-0.040"}
+{"ms": 121695, "seq": 2777, "tag": "DISPLAY", "truncated": false, "text": "te_edges=7145 period_us=16701 aligned=839 fallback=0 max_phase_us=1993 lcd_errors=0 cache_hits=8 cache_waits=35 touch_pressed=925 touch_released=66 touch_invalid=70"}
+{"ms": 121737, "seq": 2778, "tag": "GPS", "truncated": false, "text": "[GPS] polls=890 tx_errors=0 len_errors=0 data_errors=0 pending=0 bytes=51631 queued=1466 dropped=0 valid=1466 bad_checksum=0 rx_age=644 valid_age=642 fix=0 used=0 rtc_sync=0 read_error=0 read_ms=1 bus_status=0\n"}
+{"ms": 121762, "seq": 2779, "tag": "UI", "truncated": false, "text": "page=0 mode=0 sub=0 car_skin=2 hike_theme=0 clock_face=1 rotation=0 mirror=0 off=0 demo=0 swipe=0 target=0 vertical=0 offset=-466 presented=-466 settling=0 touch=0 x=102 y=348 gesture=0 setup_y=1764.4 obd_y=0.0 hw_y=0.0 ui_speed=0.0 ui_rpm=0.0 sos=0"}

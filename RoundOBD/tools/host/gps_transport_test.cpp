@@ -5,6 +5,7 @@
 #include <vector>
 #include "Arduino.h"
 #include "pin_config.h"
+#include "diagnostic_log.h"
 
 uint32_t hostMs=0;
 constexpr int pdTRUE=1;

@@ -1,0 +1,22 @@
+sub=0 rot=0 swipe=0 scroll=0 frames=300 span=5011ms fps=59.9 updates=0.2 wire=0% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=0.1ms p95=20.4ms worst=29.9ms ops=17 sram=1 lcd_err=0 heap=10722[HOST] bench start
+[LOG BENCH] recording=1 begin
+[PERF] fw=1.2.17-log-perf page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 scroll=0 frames=252 span=4195ms fps=60.1 updates=0.0 wire=0% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=0.0ms p95=20.0ms worst=30.9ms ops=17 sram=1 lcd_err=0 heap=107136 psram=7073976
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[PERF] fw=1.2.17-log-perf page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 scroll=1 frames=289 span=5030ms fps=57.5 updates=57.5 wire=58% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=14.3ms p95=17.4ms worst=33.7ms ops=17 sram=1 lcd_err=0 heap=107136 psram=7073976
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[PERF] fw=1.2.17-log-perf page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 scroll=1 frames=287 span=5028ms fps=57.1 updates=57.1 wire=58% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=14.5ms p95=19.5ms worst=33.7ms ops=17 sram=1 lcd_err=0 heap=107136 psram=7073976
+[LOG BENCH] recording=0 begin
+[PERF] fw=1.2.17-log-perf page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 scroll=1 frames=290 span=5014ms fps=57.8 updates=57.8 wire=58% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=14.1ms p95=17.0ms worst=50.0ms ops=17 sram=1 lcd_err=0 heap=124996 psram=7073976
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12002ms handle=65535 connected=0
+[PERF] fw=1.2.17-log-perf page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 scroll=1 frames=289 span=5013ms fps=57.7 updates=57.7 wire=58% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=14.2ms p95=17.0ms worst=33.6ms ops=17 sram=1 lcd_err=0 heap=124996 psram=7073976
+[BLE] CONNECT name=IOS-Vlink mac=41:42:86:9b:a0:4c type=0
+[LOG BENCH] complete
+[PERF] fw=1.2.17-log-perf page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 scroll=1 frames=226 span=3927ms fps=57.5 updates=57.5 wire=58% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=14.3ms p95=17.0ms worst=33.6ms ops=17 sram=1 lcd_err=0 heap=124996 psram=7073976
+[PERF] fw=1.2.17-log-perf page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5021ms fps=59.9 updates=0.0 wire=0% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=0.1ms p95=19.9ms worst=24.8ms ops=17 sram=1 lcd_err=0 heap=124996 psram=7073976
+[PERF] fw=1.2.17-log-perf page=11 mode=0 face=-1 sub=0 rot=0 swipe=0 scroll=0 frames=301 span=5013ms fps=60.0 updates=0.0 wire=0% paint=0% plan=0.0ms raster=0.0ms store=0.0ms draw=0.0ms flush=0.1ms p95=20.9ms worst=31.8ms ops=17 sram=1 lcd_err=0 heap=124996 psram=7073976
+[BLE-CORE] connect failed rc=13 handle=65535
+[BLE] CONNECT_FAIL elapsed=12001ms handle=65535 connected=0
+[HOST] log status
+[LOG] state=5 path=/roundobd/20261223_085800_803ca63c_000.jsonl queued=0 records=616 bytes=106770 dropped=0 syncs=14 write_worst_us=32540

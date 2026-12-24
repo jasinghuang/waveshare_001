@@ -1,0 +1,16 @@
+PASS: retained/immediate pixel equivalence, moving scenes, partial panel writes/rotations, offscreen swipe previews, streamed swipe chunks, read-only settings, continuous clock boundaries, telemetry expiry, live drag splits, SOS timing and visuals, navigation, touch bus contention/wake, maximum trail, arc geometry, solar times
+Two no-fault ECU responses: count=0 code=
+PASS: DTC ECU boundaries, CAN count, legacy pairs, genuine P0043, multiline assembly and malformed replies
+PASS: BLE scan address type, write/notify properties, ELM handshake, failure stages and binding persistence
+PASS: QSPI command framing, rectangle stride, DMA buffer ownership and complete swipe wire bytes
+PASS: actual LC76G transport keeps command/response locked, drains >2KB in bounded reads, preserves split NMEA and reports I2C failures
+PASS: TF logger normal
+PASS: TF logger no-card
+PASS: TF logger overflow
+PASS: TF logger short-write
+PASS: TF logger full
+PASS: TF logger open-failure
+PASS: TF logger existing
+PASS: TF logger rotate
+PASS: JSONL control characters/UTF-8 and GPX XML round trip; producers perform no filesystem I/O
+/Users/jasing/Documents/Work/waveshare_001/RoundOBD/build/host/contact-sheet.png

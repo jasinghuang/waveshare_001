@@ -3,6 +3,7 @@
 #include "build_info.h"
 #include "continuous_clock.h"
 #include "audio_assets.h"
+#include "diagnostic_log.h"
 #include <atomic>
 #include <esp_timer.h>
 #include <esp32-hal-i2c.h>
@@ -81,8 +82,6 @@ static std::atomic<uint8_t> sAudioVolume{0};
 static std::atomic<uint32_t> sAudioPlayed{0}, sAudioDropped{0}, sAudioWriteErrors{0};
 struct AudioEvent { uint8_t id; uint32_t queuedAt, generation; };
 static uint32_t sPlayingGeneration = 0;
-static File sGpxFile;
-static bool sGpxOpen = false;
 static uint32_t sLastPmuPoll = 0;
 static uint32_t sLastImuPoll = 0;
 static float sStepFilt = 1.0f;
@@ -275,7 +274,7 @@ void hwEarlyPowerInit() {
     sPmu.clearIrqStatus();
   } else {
     gHw.pmuOk = false;
-    Serial.println("[PMU] AXP2101 not found");
+    diagnosticPrintln("[PMU] AXP2101 not found");
   }
 
   gHw.tcaOk = tcaInit();
@@ -369,39 +368,16 @@ static void sdInit() {
     gHw.sdTotalMB = (uint32_t)(SD_MMC.totalBytes() / (1024ULL * 1024ULL));
     gHw.sdUsedMB  = (uint32_t)(SD_MMC.usedBytes() / (1024ULL * 1024ULL));
     if (!SD_MMC.exists("/gpx")) SD_MMC.mkdir("/gpx");
-    Serial.printf("[SD] Mounted: %lu / %lu MB\n",
+    diagnosticPrintf("[SD] Mounted: %lu / %lu MB\n",
                   (unsigned long)gHw.sdUsedMB, (unsigned long)gHw.sdTotalMB);
   } else {
     gHw.sdOk = false;
-    Serial.println("[SD] No TF card present");
+    diagnosticPrintln("[SD] No TF card present");
   }
 }
 
 static void gpxAppendPoint(double lat, double lon, float alt) {
-  if (!gHw.sdOk || !gCfg.hikeGpxLog) return;
-  if (!sGpxOpen) {
-    int y, m, d, wd, H, M, S;
-    hwGetLocalTime(y, m, d, wd, H, M, S);
-    char fname[48];
-    snprintf(fname, sizeof(fname), "/gpx/hike_%04d%02d%02d_%02d%02d%02d.gpx", y, m, d, H, M, S);
-    sGpxFile = SD_MMC.open(fname, FILE_WRITE);
-    if (sGpxFile) {
-      sGpxFile.println("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
-      sGpxFile.println("<gpx version=\"1.1\" creator=\"RoundOBD\" xmlns=\"http://www.topografix.com/GPX/1/1\">");
-      sGpxFile.println("<trk><name>WarmTrail</name><trkseg>");
-      sGpxFile.flush();
-      sGpxOpen = true;
-    }
-  }
-  if (sGpxOpen && sGpxFile) {
-    sGpxFile.printf("<trkpt lat=\"%.6f\" lon=\"%.6f\"><ele>%.1f</ele></trkpt>\n", lat, lon, alt);
-    // Keep a complete XML document at every checkpoint, including after a reset.
-    size_t tail = sGpxFile.position();
-    sGpxFile.print("</trkseg></trk></gpx>\n");
-    sGpxFile.flush();
-    sGpxFile.seek(tail);
-    gHw.gpxPointsSaved++;
-  }
+  if (gHw.sdOk && gCfg.hikeGpxLog) diagnosticGpxPoint(lat, lon, alt);
 }
 
 void hwDropWaypoint(const char *tag) {
@@ -436,20 +412,25 @@ static std::atomic<uint32_t> sGpsValid{0}, sGpsBadChecksum{0}, sGpsLastRxMs{0}, 
 static std::atomic<uint32_t> sGpsLastReadError{0}, sGpsLastReadMs{0};
 static std::atomic<bool> sGpsTrace{false}, sGpsResetPending{false}, sGpsResetReady{false};
 
-void gpsRequestReset() { gHw.gpsFix=false;gHw.gpsOk=false;sGpsResetPending.store(true); }
+void gpsRequestReset() { gHw.gpsFix=false;gHw.gpsOk=false;sGpsLastValidMs.store(0);sGpsResetPending.store(true); }
 
 void gpsSetTrace(bool enabled) { sGpsTrace.store(enabled); }
 
-void gpsPrintStatus() {
+void gpsRecordStatus(bool usb) {
   uint32_t now=millis(), rx=sGpsLastRxMs.load(), valid=sGpsLastValidMs.load();
-  Serial.printf("[GPS] polls=%lu tx_errors=%lu len_errors=%lu data_errors=%lu pending=%lu bytes=%lu queued=%lu dropped=%lu valid=%lu bad_checksum=%lu rx_age=%ld valid_age=%ld fix=%d used=%d rtc_sync=%d read_error=%lu read_ms=%lu bus_status=%d\n",
+  char text[640];
+  snprintf(text,sizeof(text), "[GPS] polls=%lu tx_errors=%lu len_errors=%lu data_errors=%lu pending=%lu bytes=%lu queued=%lu dropped=%lu valid=%lu bad_checksum=%lu rx_age=%ld valid_age=%ld fix=%d used=%d rtc_sync=%d read_error=%lu read_ms=%lu bus_status=%d\n",
     (unsigned long)sGpsPolls.load(),(unsigned long)sGpsTxErrors.load(),(unsigned long)sGpsLenErrors.load(),
     (unsigned long)sGpsDataErrors.load(),(unsigned long)sGpsReadLength.load(),(unsigned long)sGpsBytes.load(),
     (unsigned long)sGpsQueued.load(),(unsigned long)sGpsDropped.load(),(unsigned long)sGpsValid.load(),
     (unsigned long)sGpsBadChecksum.load(),rx?(long)(now-rx):-1L,valid?(long)(now-valid):-1L,
     gHw.gpsFix,gHw.gpsSats,gHw.rtcSyncedFromGps,
     (unsigned long)sGpsLastReadError.load(),(unsigned long)sGpsLastReadMs.load(),round_i2c_gnss_status());
+  diagnosticLog("GPS", "%s", text);
+  if (usb) Serial.printf("%s",text);
 }
+
+void gpsPrintStatus() { gpsRecordStatus(true); }
 
 static double nmeaToDeg(const char *s, char hemi) {
   if (!s || !s[0]) return 0.0;
@@ -535,7 +516,7 @@ static void parseNmeaSentence(const char *line) {
         if (Y >= 2025 && Mo >= 1 && Mo <= 12 && D >= 1 && D <= 31) {
           rtcWriteUtcEpoch(civilToEpoch(Y, Mo, D, H, M, S));
           gHw.rtcSyncedFromGps = true;
-          Serial.printf("[GPS] Synced RTC UTC %04d-%02d-%02d %02d:%02d:%02d\n", Y, Mo, D, H, M, S);
+          diagnosticPrintf("[GPS] Synced RTC UTC %04d-%02d-%02d %02d:%02d:%02d\n", Y, Mo, D, H, M, S);
         }
       }
     }
@@ -564,8 +545,8 @@ static GpsIoResult gpsReadRegister(uint16_t offset, uint8_t *bytes, size_t count
     sGpsLastReadError.store(readError);sGpsLastReadMs.store(millis()-started);
   }
   i2cUnlock();
-  if(sGpsTrace.load() && (error || got!=count))
-    Serial.printf("[GPS IO] reg=%04x tx=%u got=%u want=%u read_error=%d read_ms=%lu\n",
+  if(error || got!=count)
+    diagnosticPrintf("[GPS IO] reg=%04x tx=%u got=%u want=%u read_error=%d read_ms=%lu\n",
       offset,error,(unsigned)got,(unsigned)count,readError,(unsigned long)sGpsLastReadMs.load());
   return error?GpsIoResult::WriteError:(!readError && got==count)?GpsIoResult::Ok:GpsIoResult::ReadError;
 }
@@ -592,14 +573,14 @@ static void gpsResetModule() {
     if(asserted && released) vTaskDelay(pdMS_TO_TICKS(1500));
     i2cUnlock();
   }
-  Serial.printf("[GPS] module reset asserted=%d released=%d low_ms=%d settle_ms=%d\n",asserted,released,asserted?120:0,asserted&&released?1500:0);
+  diagnosticPrintf("[GPS] module reset asserted=%d released=%d low_ms=%d settle_ms=%d\n",asserted,released,asserted?120:0,asserted&&released?1500:0);
 }
 
 static void gpsInit() {
   gpsResetModule();
   uint8_t length[4]={};
   GpsIoResult result=gpsReadRegister(8,length,sizeof(length));
-  Serial.printf("[GPS] init result=%d clock=%lu read_error=%lu\n",int(result),(unsigned long)Wire.getClock(),(unsigned long)sGpsLastReadError.load());
+  diagnosticPrintf("[GPS] init result=%d clock=%lu read_error=%lu\n",int(result),(unsigned long)Wire.getClock(),(unsigned long)sGpsLastReadError.load());
 }
 
 static void gpsTask(void *) {
@@ -621,7 +602,6 @@ static void gpsTask(void *) {
       else if(result==GpsIoResult::ReadError) ++sGpsLenErrors;
       vTaskDelay(pdMS_TO_TICKS(1000));continue;
     }
-    gHw.gpsOk=true;
     uint32_t available=(uint32_t)lengthBytes[0]|((uint32_t)lengthBytes[1]<<8)|
                         ((uint32_t)lengthBytes[2]<<16)|((uint32_t)lengthBytes[3]<<24);
     sGpsReadLength.store(available);
@@ -637,7 +617,7 @@ static void gpsTask(void *) {
     if(sGpsTrace.load()) {
       static uint32_t lastHead=0;
       if(millis()-lastHead>=1000) {
-        Serial.printf("[GPS DATA] pending=%lu got=%u head=",(unsigned long)available,(unsigned)count);
+        diagnosticPrintf("[GPS DATA] pending=%lu got=%u head=",(unsigned long)available,(unsigned)count);
         for(size_t i=0;i<min(count,(size_t)24);++i) Serial.printf("%02x",bytes[i]);
         Serial.println();lastHead=millis();
       }
@@ -648,6 +628,7 @@ static void gpsTask(void *) {
       if(c=='\n') {
         nmeaLine[linePos]='\0';
         if(linePos>6 && sNmeaQ) {
+          diagnosticLog("NMEA", "%s", nmeaLine);
           if(xQueueSend(sNmeaQ,nmeaLine,0)==pdTRUE) ++sGpsQueued;
           else ++sGpsDropped;
         }
@@ -784,7 +765,7 @@ void audioBegin() {
   sI2s.setPins(I2S_BCK_IO, I2S_WS_IO, I2S_DO_IO, I2S_DI_IO, I2S_MCK_IO);
   if (!sI2s.begin(I2S_MODE_STD, AUDIO_SR, I2S_DATA_BIT_WIDTH_16BIT,
                   I2S_SLOT_MODE_STEREO, I2S_STD_SLOT_BOTH)) {
-    Serial.println("[AUDIO] I2S begin failed");
+    diagnosticPrintln("[AUDIO] I2S begin failed");
     return;
   }
   bool ok = false;
@@ -793,7 +774,7 @@ void audioBegin() {
     i2cUnlock();
   }
   if (!ok) {
-    Serial.println("[AUDIO] ES8311 not found");
+    diagnosticPrintln("[AUDIO] ES8311 not found");
     return;
   }
   gHw.audioOk = true;
@@ -802,7 +783,7 @@ void audioBegin() {
   sAudioQ = xQueueCreate(3, sizeof(AudioEvent));
   uint32_t pcmBytes = 0;
   for (const AudioClip &clip : kAudioClips) pcmBytes += clip.count * sizeof(int16_t);
-  Serial.printf("[AUDIO] PCM %luHz 16bit clips=%u flash=%luB MCLK=%luHz\n",
+  diagnosticPrintf("[AUDIO] PCM %luHz 16bit clips=%u flash=%luB MCLK=%luHz\n",
                 (unsigned long)AUDIO_SAMPLE_RATE, AUDIO_CLIP_COUNT, (unsigned long)pcmBytes,
                 (unsigned long)AUDIO_SAMPLE_RATE * 256);
   xTaskCreatePinnedToCore(audioTask, "audio", 6144, nullptr, 1, nullptr, 0);
@@ -824,7 +805,7 @@ void audioStop() {
 }
 
 void audioPrintStatus() {
-  Serial.printf("[AUDIO] rate=%lu volume=%u played=%lu dropped=%lu write_errors=%lu\n",
+  diagnosticPrintf("[AUDIO] rate=%lu volume=%u played=%lu dropped=%lu write_errors=%lu\n",
                 (unsigned long)AUDIO_SAMPLE_RATE, sAudioVolume.load(), (unsigned long)sAudioPlayed.load(),
                 (unsigned long)sAudioDropped.load(), (unsigned long)sAudioWriteErrors.load());
 }
@@ -839,6 +820,7 @@ void hwInitPeripherals() {
     i2cUnlock();
   }
   sdInit();
+  diagnosticStart(gHw.sdOk);
   audioBegin();
   sNmeaQ = xQueueCreate(16, 128);
   xTaskCreatePinnedToCore(gpsTask, "lc76g", 4096, nullptr, 1, nullptr, 0);
@@ -851,12 +833,16 @@ void hwPoll(float dt, bool uiBusy) {
     sGpsResetPending.store(false);
   }
   uint32_t now = millis();
-  // Publish GNSS, breadcrumb and SD updates on the UI thread to avoid torn track reads.
+  // Publish GNSS and breadcrumb updates on the UI thread; storage receives queued points.
   char sentence[128];
   for (int i = 0; i < 6 && sNmeaQ && xQueueReceive(sNmeaQ, sentence, 0) == pdTRUE; ++i)
     parseNmeaSentence(sentence);
   now = millis();
+  uint32_t lastValid = sGpsLastValidMs.load();
+  gHw.gpsOk = lastValid && now - lastValid <= 5000;
   if (gHw.gpsFix && now - gHw.gpsFixMs > 5000) gHw.gpsFix = false;
+
+  if (uiBusy) return;
 
   // 1. Poll AXP2101 telemetry every 1.5s
   if (gHw.pmuOk && (now - sLastPmuPoll >= 1500)) {
@@ -932,11 +918,7 @@ bool hwPwrShortPressed(bool uiBusy) {
 }
 
 void hwPowerOff() {
-  if (sGpxOpen && sGpxFile) {
-    sGpxFile.println("</trkseg></trk></gpx>");
-    sGpxFile.close();
-    sGpxOpen = false;
-  }
+  diagnosticStop();
   cfgSave();
   delay(80);
   if (gHw.pmuOk && i2cLock(50)) {
@@ -946,10 +928,7 @@ void hwPowerOff() {
 }
 
 void hwRestart() {
-  if (sGpxOpen && sGpxFile) {
-    sGpxFile.print("</trkseg></trk></gpx>\n");
-    sGpxFile.close();
-  }
+  diagnosticStop();
   cfgSave();
   delay(80);
   ESP.restart();
